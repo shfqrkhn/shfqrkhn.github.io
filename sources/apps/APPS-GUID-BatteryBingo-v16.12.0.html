@@ -248,98 +248,7 @@ dialog details{margin-top:var(--s4)}dialog summary{min-height:44px;display:flex;
 <details id="archive-review"><summary id="archive-review-summary">Missing a game?</summary><div class="inside"><p id="archive-review-context"></p><div id="archive-review-list"></div><button id="archive-review-more" type="button" hidden>Show more</button></div></details>
 <details><summary>Sources and snapshot dates</summary><div class="inside"><p id="snapshot-info"></p><p>Legacy catalog records may contain U+ character-level transcriptions from an earlier ASCII profile; their original source bytes are not available in this candidate. Refresh those records from verified sources before relying on exact names. New imports preserve valid UTF-8 text.</p><p>Every game has Steam and Metacritic links. ROG Ally Life coverage is optional. Scores, prices and availability can change. Prices use US dollars. Generic Ally guides do not establish original Z1 Extreme performance. The filters cover recorded facts, not every source-site option. Multiplayer details use explicit PC publisher statements: capacity in a described mode, split-screen, co-op campaign and drop-in support. Unknowns do not pass positive filters. Co-Optimus helped identify useful feature groups; individual Co-Optimus game records were unavailable during this collection. LAN capacity requires an explicit source and refers to separate connected PCs, not couch play. ESRB labels, cross-play and other unsupported facets are not fabricated. Steam required age is a distinct store field, not an ESRB rating. Guide power/resolution/VRAM filters use recorded profiles only; estimates never qualify as source evidence.</p><div class="links"><a href="https://store.steampowered.com/search/" target="_blank" rel="noopener noreferrer">Steam</a><a href="https://www.metacritic.com/browse/game/" target="_blank" rel="noopener noreferrer">Metacritic</a><a href="https://rogallylife.com/rog-ally-game-settings/" target="_blank" rel="noopener noreferrer">ROG Ally Life</a><a href="https://www.co-optimus.com/system/4/pc.html" target="_blank" rel="noopener noreferrer">Co-Optimus PC directory</a></div></div></details>
 <details><summary>How estimated settings work</summary><div class="inside"><p>Every game has an estimated trial profile for the original Z1 Extreme. Similar guide-backed games are chosen by shared genres/developer, nearby release year, explicit publisher engine declarations and similar minimum RAM when available. Each contributes one resolution and VRAM vote. Published minimum RAM of 16 GB or more triggers a conservative texture/preset starting point and shared-memory advice; it is not an Ally compatibility test. Missing comparisons use a conservative generic baseline. Power, preset and FPS goal follow explicit tuning rules.</p><p>All estimates are low confidence. They are not optimal settings, benchmark results, exact-device verification or proof that an option exists. They never fill review scores, review counts, prices, offline status or controller capabilities. Missing facts have explicit next steps instead of invented values. Guide filters remain source-only.</p><p>Start at 25 W on AC, using a 30 W Turbo option only when supported by the dock/charger. Test a demanding scene and adjust one setting at a time. An FPS target is a goal to test, not a performance prediction. Analogy sources and ASUS hardware guidance are linked in each estimate.</p></div></details><details id="maintenance"><summary>Your file, updates & recovery</summary><div class="inside"><p>This HTML contains the app, current data, a previous data snapshot and your saved choices. It uses no account, server or automatic updates; it remembers look, shortlist and views in this browser only. Use <strong>Save HTML</strong> after changing your shortlist or filters, then keep the downloaded copy. Browser "Save page" is not the app's save workflow.</p><div class="two-col"><section><h3>Keep a dependable copy</h3><div class="actions"><button id="save-compatible" type="button" disabled title="A larger copy that opens even in a browser that cannot unpack compressed data">Save compatibility HTML</button><button id="self-check" type="button" disabled>Check this file</button><button id="reset-choices" type="button" disabled>Reset my choices</button></div><p class="endnote">A compatibility copy is larger and keeps the games as plain text, so it opens even in a browser that cannot unpack compressed (gzip) data. Reset clears filters, saved games and hidden games in this tab; Undo is available.</p><p id="check-result" role="status"></p></section><section><h3>Update the catalogue</h3><ol><li>Press Export data JSON, then edit the downloaded copy in a text editor (a worked example is in Help, under How to update this).</li><li>Select the edited file below and read the preview before you apply it.</li><li>Press Save HTML to keep the update.</li></ol><div class="actions"><button id="export-data" type="button" disabled>Export data JSON</button><button id="restore-backup" type="button" disabled>Preview previous data</button></div><label class="file-row">Select updated data JSON<input id="import-file" type="file" accept=".json,application/json"></label><p id="update-status" role="status"></p><section id="update-preview" class="notice" hidden><p id="update-summary"></p><details id="update-changes"><summary id="update-changes-heading">Review affected games</summary><div class="inside"><ul id="update-change-list"></ul><button id="update-changes-more" type="button" hidden>Show more changes</button></div></details><div class="actions"><button id="apply-update" type="button">Apply this update</button><button id="cancel-update" type="button">Cancel</button></div></section><p class="endnote">Files are limited to 12 MB. Validation checks structure and links, not whether supplied facts are true. The preview names affected games and fields, replaced settings, changed evidence and filters that would reset. Expand Review affected games to inspect the full list. If you change your choices after previewing, Apply refreshes the preview for another review first. A failed update restores the prior data, choices, page and Undo history. The previous snapshot remains available after you save.</p></section></div><details><summary>Maintenance notes</summary><div class="inside"><p>The readable code inside this HTML is grouped into Domain, Decision, Estimates, Provenance, Technical, Multiplayer, Archive review, Portable and Interface modules. Decision keeps evidence and setup eligibility separate from review ranking. Estimates recomputes a low-confidence trial profile from the current catalog; estimates never replace facts or count as test passes. Filters share one registry. The exported JSON uses format <code>rog-game-catalog</code>, schema <code>1</code>, and a <code>data</code> object with ordered <code>fields</code>, <code>rows</code>, <code>ratingsObserved</code> and <code>metadataObserved</code>. A row follows the field order exactly; unknown metrics use <code>null</code>. The guide field may be null; guide profiles, rating and date require a guide link. Keep each game's Steam ID stable so saved choices survive an update. An optional evidence map adds dated, scoped records by Steam ID; older schema 1 files without it remain supported and their missing checks stay unknown. Evidence notes explain inference explicitly. Failed pacing or visual records may carry exclusionTags with turn-based, pixel-art or voxel identifiers; the identifier must match the evidence kind. This drives badges, search and tag filtering without duplicating classification data. Profiles may include optional details (label, device, tdp, resolution, vram, settings) containing captured source text or explicitly labeled narrative summaries. Use v16.5 or later to preserve these details through updates and saves; older schema 1 profiles without details remain accepted. An optional provenance map groups source context by Steam ID and field names: provider, source, observed, outcome, confidence, platform, edition and note. Each field can occur only once per game. Missing provenance stays unknown; update previews warn before dropping field source context. An optional technical map retains dated publisher requirement excerpts, parsed minimum/recommended RAM and explicitly declared engines by Steam ID. Technical evidence also survives saves, imports and recovery; previews warn if it would be lost. An optional multiplayer map retains per-field PC source claims by Steam ID: localPlayers, onlinePlayers, lanPlayers, comboPlayers, splitScreen, dropIn and campaign. Each record has value, source, observed, platform, edition and note. Missing records mean unknown; numeric zero or boolean false require an explicit unsupported statement. Player counts describe a reported mode, not necessarily every mode. These facts survive saving and recovery; update previews disclose lost records. An optional archiveReview stores a dated historical candidate/guide inventory and omission explanations with source outcomes. It does not certify live availability or admit games. The Missing a game section shares the title search above. Older imports may omit this context; the preview warns before dropping explanations. Completeness is recomputed from the installed data.</p><p>Catalog, choices, exports and saved HTML preserve valid Unicode source strings. Legacy U+... labels are interpreted only in display and search, and interpreted displays carry the ⟦U+⟧ marker; stored labels remain unchanged. Imports reject malformed UTF-8 and unpaired UTF-16 surrogates. Search recognizes exact text and its accent-insensitive folded form, including the interpreted view of legacy U+ notation. An incomplete numeric/date entry or overlong search blocks matches and saving until corrected. Invalid saved choices reset to safe defaults. Damaged current data can recover from the embedded previous snapshot. Neither mechanism invents missing facts, repairs damaged application code, nor guarantees recovery from corruption of both copies. Keep an untouched HTML backup before editing code.</p><pre id="schema-notes"></pre></div></details></div></details>
-<details><summary>Licences</summary><div class="inside"><p>This file inlines no code libraries. The typo-tolerant search is original code in this file, described in Help; no search library is embedded. It embeds one font face as a subset (Basic Latin only; other characters use the system font). The subset keeps the original glyph data and names. Body text uses your system font.</p><dl class="lic"><dt>Fira Sans Condensed, SemiBold, version 4.301</dt><dd>SPDX: OFL-1.1. Holder: The Mozilla Foundation, Telefonica S.A., Carrois Corporate GbR and bBox Type GmbH (https://github.com/bBoxType/FiraSans). The font file's own copyright line declares the Reserved Font Name "Fira", so the embedded subset is renamed "Subset Condensed" inside the font file, as the OFL requires of a modified version. Embedded for titles and numbers.</dd></dl><p>The SIL Open Font License 1.1 permits embedding and requires this notice to travel with the fonts. The full licence text of the font follows. The font is not sold by itself.</p><details><summary>Fira Sans licence text</summary><div class="inside"><pre class="lic-text">Digitized data copyright 2012-2018: The Mozilla Foundation, Telefonica S.A., Carrois Corporate GbR and bBox Type GmbH.
-
-This Font Software is licensed under the SIL Open Font License, Version 1.1.
-This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
-
------------------------------------------------------------
-SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
------------------------------------------------------------
-
-PREAMBLE
-The goals of the Open Font License (OFL) are to stimulate worldwide
-development of collaborative font projects, to support the font creation
-efforts of academic and linguistic communities, and to provide a free and
-open framework in which fonts may be shared and improved in partnership
-with others.
-
-The OFL allows the licensed fonts to be used, studied, modified and
-redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded, 
-redistributed and/or sold with any software provided that any reserved
-names are not used by derivative works. The fonts and derivatives,
-however, cannot be released under any other type of license. The
-requirement for fonts to remain under this license does not apply
-to any document created using the fonts or their derivatives.
-
-DEFINITIONS
-"Font Software" refers to the set of files released by the Copyright
-Holder(s) under this license and clearly marked as such. This may
-include source files, build scripts and documentation.
-
-"Reserved Font Name" refers to any names specified as such after the
-copyright statement(s).
-
-"Original Version" refers to the collection of Font Software components as
-distributed by the Copyright Holder(s).
-
-"Modified Version" refers to any derivative made by adding to, deleting,
-or substituting -- in part or in whole -- any of the components of the
-Original Version, by changing formats or by porting the Font Software to a
-new environment.
-
-"Author" refers to any designer, engineer, programmer, technical
-writer or other person who contributed to the Font Software.
-
-PERMISSION &amp; CONDITIONS
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of the Font Software, to use, study, copy, merge, embed, modify,
-redistribute, and sell modified and unmodified copies of the Font
-Software, subject to the following conditions:
-
-1) Neither the Font Software nor any of its individual components,
-in Original or Modified Versions, may be sold by itself.
-
-2) Original or Modified Versions of the Font Software may be bundled,
-redistributed and/or sold with any software, provided that each copy
-contains the above copyright notice and this license. These can be
-included either as stand-alone text files, human-readable headers or
-in the appropriate machine-readable metadata fields within text or
-binary files as long as those fields can be easily viewed by the user.
-
-3) No Modified Version of the Font Software may use the Reserved Font
-Name(s) unless explicit written permission is granted by the corresponding
-Copyright Holder. This restriction only applies to the primary font name as
-presented to the users.
-
-4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
-Software shall not be used to promote, endorse or advertise any
-Modified Version, except to acknowledge the contribution(s) of the
-Copyright Holder(s) and the Author(s) or with their explicit written
-permission.
-
-5) The Font Software, modified or unmodified, in part or in whole,
-must be distributed entirely under this license, and must not be
-distributed under any other license. The requirement for fonts to
-remain under this license does not apply to any document created
-using the Font Software.
-
-TERMINATION
-This license becomes null and void if any of the above conditions are
-not met.
-
-DISCLAIMER
-THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
-OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
-COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
-INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
-DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
-OTHER DEALINGS IN THE FONT SOFTWARE.</pre></div></details><p>Catalog data: Steam and Metacritic figures and ROG Ally Life guide references are recorded facts with source links and dates, not redistributed content. See Sources and snapshot dates.</p></div></details>
+<details><summary>Licences</summary><div class="inside"><p>This file inlines no code libraries. The typo-tolerant search is original code in this file, described in Help; no search library is embedded. No font files are included. Text uses the fonts on your device.</p></div></details><p>Catalog data: Steam and Metacritic figures and ROG Ally Life guide references are recorded facts with source links and dates, not redistributed content. See Sources and snapshot dates.</p></div></details>
 </footer>
 <dialog id="help-dialog" aria-labelledby="help-title"><h2 id="help-title" tabindex="-1">Help</h2>
 <h3>How to update this</h3>
@@ -379,7 +288,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></div></details><p>Catalog data: Steam
 </dl></details>
 <details><summary>Technical notes</summary><div class="inside">
 <h3>Import size</h3><p>Import accepts a JSON file up to 12 MiB. An export of the catalogue is about 5 MB, so it imports with room to spare.</p>
-<h3>File size</h3><p id="file-size-note">This file is about 1.1 MB. The embedded catalogue of 739 games with their sources, its backup copy and the embedded fonts account for most of it, which is above the 1 MB tier for a single page. That is a recorded exception: the catalogue is the product and cannot be split into a lighter page without a server. It opens slowly on a slow connection.</p>
+<h3>File size</h3><p id="file-size-note">This file is about 1.1 MB. The embedded catalogue of 739 games with their sources, and its backup copy account for most of it, which is above the 1 MB tier for a single page. That is a recorded exception: the catalogue is the product and cannot be split into a lighter page without a server. It opens slowly on a slow connection.</p>
 <h3>How close spellings work</h3><p>When nothing matches exactly, each word may differ from the start of a word in the game by one edit when it has 5 to 8 letters, or two edits when it has 9 or more. An edit is an insertion, a deletion, a substitution or swapping two neighbouring letters (the optimal string alignment distance). Short words must match exactly. This is original code in this file, not a library.</p>
 <h3>Counts for power, resolution and VRAM</h3><p>These three are counted together: because all three must match one recorded guide profile, each option shows how many games would be listed if you chose it while keeping your other two choices. Single-choice lists such as release status add up to the total.</p>
 <h3>References</h3><ul class="refs"><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/History/replaceState" target="_blank" rel="noopener noreferrer">MDN: History.replaceState</a></li><li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage" target="_blank" rel="noopener noreferrer">MDN: Window.localStorage</a></li><li><a href="https://en.wikipedia.org/wiki/Damerau%E2%80%93Levenshtein_distance" target="_blank" rel="noopener noreferrer">Damerau-Levenshtein distance, optimal string alignment</a></li></ul>

@@ -379,105 +379,7 @@ The resized drawings in this app are shared under the same licence.
 Copyright (c) Cure53 and other contributors (https://github.com/cure53/DOMPurify)
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 
-Atkinson Hyperlegible Next, version 2.001, SPDX OFL-1.1.
-Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
-
-Barlow Condensed Bold, version 1.422, SPDX OFL-1.1.
-Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
-
-Both fonts are embedded as Latin subsets (Atkinson limited to weights 400 to 700). Neither declares a Reserved Font Name. Licence text, identical for both apart from the information URL:
-
-This Font Software is licensed under the SIL Open Font License, Version 1.1.
-This license is copied below, and is also available with a FAQ at:
-https://openfontlicense.org
-
-
------------------------------------------------------------
-SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
------------------------------------------------------------
-
-PREAMBLE
-The goals of the Open Font License (OFL) are to stimulate worldwide
-development of collaborative font projects, to support the font creation
-efforts of academic and linguistic communities, and to provide a free and
-open framework in which fonts may be shared and improved in partnership
-with others.
-
-The OFL allows the licensed fonts to be used, studied, modified and
-redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded, 
-redistributed and/or sold with any software provided that any reserved
-names are not used by derivative works. The fonts and derivatives,
-however, cannot be released under any other type of license. The
-requirement for fonts to remain under this license does not apply
-to any document created using the fonts or their derivatives.
-
-DEFINITIONS
-"Font Software" refers to the set of files released by the Copyright
-Holder(s) under this license and clearly marked as such. This may
-include source files, build scripts and documentation.
-
-"Reserved Font Name" refers to any names specified as such after the
-copyright statement(s).
-
-"Original Version" refers to the collection of Font Software components as
-distributed by the Copyright Holder(s).
-
-"Modified Version" refers to any derivative made by adding to, deleting,
-or substituting -- in part or in whole -- any of the components of the
-Original Version, by changing formats or by porting the Font Software to a
-new environment.
-
-"Author" refers to any designer, engineer, programmer, technical
-writer or other person who contributed to the Font Software.
-
-PERMISSION &amp; CONDITIONS
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of the Font Software, to use, study, copy, merge, embed, modify,
-redistribute, and sell modified and unmodified copies of the Font
-Software, subject to the following conditions:
-
-1) Neither the Font Software nor any of its individual components,
-in Original or Modified Versions, may be sold by itself.
-
-2) Original or Modified Versions of the Font Software may be bundled,
-redistributed and/or sold with any software, provided that each copy
-contains the above copyright notice and this license. These can be
-included either as stand-alone text files, human-readable headers or
-in the appropriate machine-readable metadata fields within text or
-binary files as long as those fields can be easily viewed by the user.
-
-3) No Modified Version of the Font Software may use the Reserved Font
-Name(s) unless explicit written permission is granted by the corresponding
-Copyright Holder. This restriction only applies to the primary font name as
-presented to the users.
-
-4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
-Software shall not be used to promote, endorse or advertise any
-Modified Version, except to acknowledge the contribution(s) of the
-Copyright Holder(s) and the Author(s) or with their explicit written
-permission.
-
-5) The Font Software, modified or unmodified, in part or in whole,
-must be distributed entirely under this license, and must not be
-distributed under any other license. The requirement for fonts to
-remain under this license does not apply to any document created
-using the Font Software.
-
-TERMINATION
-This license becomes null and void if any of the above conditions are
-not met.
-
-DISCLAIMER
-THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
-OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
-COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
-INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
-DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
-OTHER DEALINGS IN THE FONT SOFTWARE.
+No font files are included. Text uses the fonts on your device.
 
 free-exercise-db (exercise names, equipment, primary muscles, category, mechanic only; no images), https://github.com/yuhonas/free-exercise-db, pinned at commit f07b30eb0bfc52cc77112c4e1827d2f57c7b64dd, dist/exercises.json, Unlicense (public domain dedication):
 This is free and unencumbered software released into the public domain. Anyone is free to copy, modify, publish, use, compile, sell, or distribute this software, either in source code form or as a compiled binary, for any purpose, commercial or non-commercial, and by any means. See https://unlicense.org for the full text. The upstream images are not cleared for reuse and are not included.
@@ -1749,7 +1651,7 @@ async function resetAll(){if(!repo&&storageFault)return toast('This datastore re
 function embeddedIdentity(){return{version:document.querySelector('meta[name="strength-tracker-version"]')?.content||'',build:document.querySelector('meta[name="strength-tracker-build"]')?.content||'',schema:Number(document.querySelector('meta[name="strength-tracker-schema"]')?.content)}}
 function embeddedIdentityMatches(){const x=embeddedIdentity();return x.version===APP.version&&x.build===APP.build&&x.schema===APP.schema}
 function showHelp(){routeModal=true;document.title='Help \u00b7 '+APP.name;const c=document.getElementById('modal-content');setSafeHTML(c,`<h2>Help</h2><ol><li><strong>Log.</strong> Set load and reps with + and -, then tap Complete set. Rest timer runs after each pair.</li><li><strong>Back up.</strong> More, then Backup & verify. Export saves a file, Verify checks it. Files are not encrypted.</li><li><strong>Your data</strong> stays in this browser. Clearing site data or switching browser removes it. Export now and then.</li><li><strong>Delete.</strong> Remove one workout in History. Reset app data is in Settings.</li><li><strong>Plan.</strong> Fixed: Workout A and B. Tap Swap exercise for listed substitutes. Version ${esc(CONTENT.dataVersion)}, ${esc(CONTENT.date)}.</li></ol><details class="secondary"><summary>Edit plan and more</summary><ol><li>Save this page as a file, then open it in a plain text editor. Keep a spare copy.</li><li>Search for <code>&quot;dataVersion&quot;</code>. The block below it lists every exercise: name, reps, cue, substitutes.</li><li>Rename: search <code>&quot;name&quot;: &quot;Leg Press&quot;</code> and change the second quoted text. Do not change ids (they link your history), the Content-Security-Policy line, or code outside that block.</li><li>Colour: search <code>--acc&#58;#</code> and change the six characters after # (the first match is the light look; the later ones are the dark looks).</li><li>Blank page: undo your last edit. A missing quote or comma is the usual cause.</li><li>To update the app, replace the file. Saved data stays. A backup from a newer version is refused.</li></ol><p class="tiny muted">Old workouts keep their old names. Names with "DB ", "Assisted", "Push-Up", "Plank" or "Dead Bug" change how loads count.</p><h3>Update check</h3><p>Opened from a web address, the app re-fetches its own page to compare versions: at start, on tab return, and on Check for update. Nothing you logged is sent. As a file, no request is made.</p>${helpExtraHtml()}</details><div class="modal-actions"><button class="btn primary" data-action="close-modal">Close</button></div>`);activateModal()}
-function showLicences(){routeModal=true;document.title='Licences \u00b7 '+APP.name;const c=document.getElementById('modal-content'),src=document.getElementById('licences-src');setSafeHTML(c,`<h2>Licences</h2><p class="muted">Two embedded fonts, DOMPurify 3.5.1 and the free-exercise-db exercise list (names only, Unlicense, pinned commit f07b30e).</p><div class="licence-text" tabindex="0" role="region" aria-label="Licence text"></div><div class="modal-actions"><button class="btn primary" data-action="close-modal">Close licences</button></div>`);c.querySelector('.licence-text').textContent=src?src.content.textContent:'Licence text unavailable';activateModal()}
+function showLicences(){routeModal=true;document.title='Licences \u00b7 '+APP.name;const c=document.getElementById('modal-content'),src=document.getElementById('licences-src');setSafeHTML(c,`<h2>Licences</h2><p class="muted">DOMPurify 3.5.1 and the free-exercise-db exercise list (names only, Unlicense, pinned commit f07b30e).</p><div class="licence-text" tabindex="0" role="region" aria-label="Licence text"></div><div class="modal-actions"><button class="btn primary" data-action="close-modal">Close licences</button></div>`);c.querySelector('.licence-text').textContent=src?src.content.textContent:'Licence text unavailable';activateModal()}
 function updateStatusText(){if(!updateState.supported)return'Update checking unavailable outside HTTP(S) hosting';if(updateState.status==='available')return`Version ${updateState.remoteVersion} available`;if(updateState.status==='current')return`Running current deployed version ${APP.version}`;if(updateState.status==='offline')return'Offline; update check deferred';if(updateState.status==='error')return`Update check unavailable: ${updateState.error}`;return`Running ${APP.version}; deployment not checked yet`}
 async function checkUpdate(force=false){if(!updateState.supported)return;if(!navigator.onLine){updateState.status='offline';renderAll(false);return}if(!force&&Date.now()-updateState.lastChecked<15*60*1000)return;try{const u=new URL(location.href);u.hash='';u.searchParams.set('_st_check',Date.now());const r=await fetch(u.href,{cache:'no-store',credentials:'same-origin',redirect:'error'});if(!r.ok)throw new Error('HTTP '+r.status);const doc=new DOMParser().parseFromString(await r.text(),'text/html'),v=doc.querySelector('meta[name="strength-tracker-version"]')?.content||'',b=doc.querySelector('meta[name="strength-tracker-build"]')?.content||'',s=Number(doc.querySelector('meta[name="strength-tracker-schema"]')?.content);if(!v||!b||!Number.isInteger(s))throw new Error('Deployment identity unreadable');const cmp=compareVersions(v,APP.version);if(cmp>0){if(s<APP.schema)throw new Error('Newer app has older data schema');updateState.status='available'}else if(cmp<0)throw new Error('Deployment rollback detected');else if(b!==APP.build||s!==APP.schema)throw new Error('Same-version build/schema mismatch');else updateState.status='current';updateState.remoteVersion=v;updateState.remoteBuild=b;updateState.remoteSchema=s;updateState.error='';updateState.lastChecked=Date.now()}catch(e){updateState.status='error';updateState.error=e.message;updateState.lastChecked=Date.now()}renderUpdateBanner();if(currentView==='data'){const ae=document.activeElement,aid=ae&&ae.id;renderData();if(aid&&aid!=='main'){const n=document.getElementById(aid);if(n&&n!==document.activeElement)n.focus({preventScroll:true})}}}
 function updateSafeToReload(){return !db.draft&&!draftDirty&&!pendingConflict&&!storageFault&&!(Number.isInteger(updateState.remoteSchema)&&updateState.remoteSchema>APP.schema&&!hasCurrentVerifiedBackup())}
