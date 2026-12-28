@@ -98,6 +98,10 @@ def _extract_json_script(html_text: str, script_id: str) -> tuple[re.Match, obje
     return m, json.loads(m.group(2))
 
 
+# large vendored data only the body atlas and FlexxFiles use; neither is in the subset built here
+_UNUSED_VENDOR = ("bodyparts3d", "talktofit", "flexxfiles-pics.js")
+
+
 def _stage_disposable_workspace(tmp_root: Path) -> dict[str, str]:
     """Copy minimal workspace directories for an isolated build.py run (~5s)."""
     shutil.copytree(REPO_ROOT / "builder", tmp_root / "builder", dirs_exist_ok=True)
@@ -107,7 +111,8 @@ def _stage_disposable_workspace(tmp_root: Path) -> dict[str, str]:
 
     for sub in ("engine", "rebuild", "vendor", "kit"):
         if (REPO_ROOT / "sources" / sub).is_dir():
-            shutil.copytree(REPO_ROOT / "sources" / sub, tmp_root / "sources" / sub, dirs_exist_ok=True)
+            shutil.copytree(REPO_ROOT / "sources" / sub, tmp_root / "sources" / sub, dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns(*_UNUSED_VENDOR))
     for empty_sub in ("apps", "method", "nesteggninja"):
         d = tmp_root / "sources" / empty_sub
         d.mkdir(parents=True, exist_ok=True)
