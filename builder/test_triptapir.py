@@ -295,6 +295,114 @@ class TripTapir(unittest.TestCase):
         self.assertIn("1900", self.page.locator("#bSay").inner_text())
         self.assertEqual(self.page.locator("#bIdeas li").count(), 0)
 
+    def stored(self):
+        return self.page.evaluate("k => localStorage.getItem(k)", STORE)
+
+    def gpx(self, body):
+        self.page.locator("#gpx").set_input_files(
+            {"name": "synthetic.gpx", "mimeType": "application/gpx+xml", "buffer": body.encode()})
+
+    def test_breadcrumb_buddy_follows_a_gpx_trail(self):
+        self.tab("Trail")
+        points = "".join('<trkpt lat="0" lon="%s"/>' % x for x in ("0", "0.01", "0.02"))
+        self.gpx('<gpx xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>%s</trkseg></trk></gpx>' % points)
+        say = self.page.locator("#tSay")
+        self.page.wait_for_function("() => document.getElementById('tSay').textContent.includes('2.22 km')")
+        self.assertEqual(self.page.locator("#tMap polyline").count(), 1)
+        self.page.context.grant_permissions(["geolocation"])
+        self.page.context.set_geolocation({"latitude": 0.001, "longitude": 0.01})
+        self.click("Follow me")
+        self.page.wait_for_function("() => document.getElementById('tSay').textContent.includes('from the trail')")
+        self.assertIn("111 m from the trail", say.inner_text())
+        self.assertIn("1.11 km to the end", say.inner_text())
+        self.click("Stop following")
+        self.gpx("not a trail")
+        self.page.wait_for_function("() => document.getElementById('tSay').textContent.includes('could not be read')")
+        self.assertIsNone(self.stored())
+
+    def sky(self, prefix, lat, lon, day, time):
+        self.page.fill("#%sLat" % prefix, lat)
+        self.page.fill("#%sLon" % prefix, lon)
+        self.page.fill("#%sDate" % prefix, day)
+        self.page.fill("#%sTime" % prefix, time)
+        self.page.fill("#%sZone" % prefix, "0")
+
+    def test_twinkle_tracker_and_eclipses(self):
+        self.tab("Sky")
+        self.sky("sky", "45", "0", "2026-01-15", "22:00")
+        self.click("Show sky")
+        stars = self.page.locator("#skyStars li").all_inner_texts()
+        polaris = [s for s in stars if s.startswith("Polaris")]
+        self.assertRegex(polaris[0], r"^Polaris: (44|45|46)\u00b0 up, towards north$")
+        self.assertFalse([s for s in stars if s.startswith("Canopus")])  # never rises at 45 north
+        self.assertGreater(self.page.locator("#skyMap circle").count(), 8)
+        self.page.fill("#skyDate", "2025-01-01")
+        self.click("Show sky")
+        text = self.page.locator("#eclipses").inner_text()
+        # dates and kinds as published in NASA eclipse tables (typed from memory, checked only against this page)
+        for line in ("14 Mar 2025: total lunar", "29 Mar 2025: partial solar", "7 Sep 2025: total lunar",
+                     "17 Feb 2026: annular solar", "3 Mar 2026: total lunar", "12 Aug 2026: total solar",
+                     "28 Aug 2026: partial lunar"):
+            self.assertIn(line, text)
+        self.page.fill("#skyDate", "2027-03-01")
+        self.click("Show sky")
+        self.assertIn("2 Aug 2027: total solar", self.page.locator("#eclipses").inner_text())
+
+    def test_shady_seat_sleuth(self):
+        self.tab("Seat")
+        answer = self.page.locator("#seatSay")
+        self.sky("seat", "0", "0", "2026-03-20", "07:00")  # just after an equinox sunrise: sun due east
+        self.page.select_option("#heading", "0")
+        self.click("Which side?")
+        self.assertIn("Sit on the left", answer.inner_text())
+        self.assertRegex(answer.inner_text(), r"(89|90|91)\u00b0")
+        self.page.fill("#seatTime", "17:00")  # setting in the west
+        self.click("Which side?")
+        self.assertIn("Sit on the right", answer.inner_text())
+        self.page.select_option("#heading", "270")
+        self.click("Which side?")
+        self.assertIn("ahead", answer.inner_text())
+        self.page.fill("#seatTime", "00:00")
+        self.click("Which side?")
+        self.assertIn("below the horizon", answer.inner_text())
+
+    def test_halfway_huddle(self):
+        self.tab("Meet")
+        self.page.fill("#spots", "0, 0\n0, 10")
+        self.click("Find the middle")
+        out = self.page.locator("#meetOut").inner_text()
+        self.assertIn("0.000, 5.000", out)
+        self.assertEqual(out.count("556 km"), 2)
+        self.page.fill("#spots", "nowhere")
+        self.click("Find the middle")
+        self.assertIn("latitude, longitude", self.page.locator("#meetOut").inner_text())
+
+    def test_look_it_up_elsewhere_is_plain_links(self):
+        self.tab("Elsewhere")
+        links = self.page.locator("#tab-links a")
+        self.assertGreaterEqual(links.count(), 6)
+        for a in links.all():
+            self.assertTrue(a.get_attribute("href").startswith("https://"))
+            self.assertIn("noopener", a.get_attribute("rel"))
+            self.assertGreaterEqual(a.bounding_box()["height"], 43.5)
+
+    def test_new_parts_fit_a_narrow_screen(self):
+        self.page.set_viewport_size({"width": 360, "height": 800})
+        for name in ("Trail", "Sky", "Seat", "Meet", "Elsewhere"):
+            self.tab(name)
+            if name == "Sky":
+                self.sky("sky", "45", "0", "2026-01-15", "22:00")
+                self.click("Show sky")
+            self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 360, name)
+            small = self.page.evaluate("""() => [...document.querySelectorAll('button,select,input,textarea')]
+                .filter(e => e.type !== 'file' && e.offsetParent)
+                .filter(e => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5)
+                .map(e => e.outerHTML.slice(0, 80))""")
+            self.assertEqual(small, [], name)
+            unnamed = self.page.evaluate("""() => [...document.querySelectorAll('input,select,textarea')]
+                .filter(e => !e.labels.length && !e.getAttribute('aria-label')).map(e => e.outerHTML)""")
+            self.assertEqual(unnamed, [], name)
+
 
 if __name__ == "__main__":
     unittest.main()

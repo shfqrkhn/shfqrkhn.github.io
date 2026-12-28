@@ -170,3 +170,44 @@ test('a restored log keeps only good rows of the places it came with', () => {
   eq(L.cleanLog([{ id: 'a' }, { id: 'b' }], { a: [[DAY, 1, 0, 0, 0], ['x'], 5], gone: [[DAY, 1, 0, 0, 0]] }), { a: [[DAY, 1, 0, 0, 0]] });
   for (const bad of [undefined, null, 'x', []]) eq(L.cleanLog([{ id: 'a' }], bad), {});
 });
+
+test('playthings ask the archive only, with rounded coordinates', () => {
+  const p = { lat: 45.41117, lon: -75.69812 };
+  for (const u of [A.urls.months(p, 2021, 2025), A.urls.yearHighs(p, 2025), A.urls.sun(p, 2025, 35, -90)]) {
+    assert.equal(new URL(u).host, 'archive-api.open-meteo.com'); assert.match(u, /latitude=45\.41&longitude=-75\.7&/);
+  }
+  assert.match(A.urls.months(p, 2021, 2025), /daylight_duration.*start_date=2021-01-01&end_date=2025-12-31/);
+  assert.match(A.urls.sun(p, 2025, 35, -90), /hourly=global_tilted_irradiance&tilt=35&azimuth=-90/);
+});
+
+test('Month Matchmaker averages heat, wet days and daylight by month', () => {
+  const time = [], hi = [], lo = [], pr = [], dl = [];
+  for (const y of [2024, 2025]) for (let d = 1; d <= 4; d++) {
+    time.push(Date.parse(y + '-01-0' + d + 'T00:00Z') / 1000); hi.push(y === 2024 ? 2 : 4); lo.push(-6); pr.push(d === 1 ? 5 : d === 2 ? 0.9 : 0); dl.push(9 * 3600);
+  }
+  const m = L.monthly({ utc_offset_seconds: 0, daily: { time, temperature_2m_max: hi, temperature_2m_min: lo, precipitation_sum: pr, daylight_duration: dl } });
+  assert.equal(m.length, 12); eq(m[0], { hi: 3, lo: -6, wet: 1, light: 9 }); eq(m[1], { hi: null, lo: null, wet: null, light: null });
+  assert.throws(() => L.monthly({}));
+});
+
+test('Yarn Yearbook sorts each day high into a named yarn colour', () => {
+  const s = d => Date.parse(d + 'T00:00Z') / 1000;
+  const rows = L.blanket({ utc_offset_seconds: 0, daily: { time: [s('2025-01-01'), s('2025-01-02'), s('2025-07-01')], temperature_2m_max: [-12, null, 31] } });
+  eq(rows.map(r => [r.date, r.band === null ? null : L.YARN[r.band][1]]), [['2025-01-01', 'Navy'], ['2025-01-02', null], ['2025-07-01', 'Maroon']]);
+  eq(L.yarnRange(0, 'c'), 'below -10°'); eq(L.yarnRange(1, 'c'), '-10° to below 0°'); eq(L.yarnRange(7, 'f'), '86° or more');
+});
+
+test('Sunbeam Sums turns a year of tilted sunlight into energy, money and payback', () => {
+  eq(L.sunYear({ hourly: { global_tilted_irradiance: Array(8760).fill(150) } }), 1314);
+  assert.throws(() => L.sunYear({ hourly: { global_tilted_irradiance: Array(100).fill(150) } }));
+  eq(L.solar(1000, 5, 0.8, 0.2, 8000), { kwh: 4000, money: 800, years: 10 });
+  eq(L.solar(1000, 5, 0.8, 0, 8000).years, null);
+});
+
+test('Birthday Barometer picks the day of birth and recent birthdays the archive can hold', () => {
+  eq(L.birthdays('2020-02-29', '2026-05-10'), ['2020-02-29', '2021-02-28', '2022-02-28', '2023-02-28', '2024-02-29', '2025-02-28', '2026-02-28']);
+  const long = L.birthdays('1980-05-09', '2026-05-10');
+  eq([long.length, long[0], long[1], long[long.length - 1]], [11, '1980-05-09', '2016-05-09', '2025-05-09']);
+  eq(L.birthdays('1930-01-01', '2026-05-10')[0], '2017-01-01');
+  eq(L.birthdays('2030-01-01', '2026-05-10'), []);
+});

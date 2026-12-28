@@ -579,7 +579,46 @@
   const validBackup = b => Boolean(b && b.app === 'drizzlediva-weather' && b.schema === 1 && Array.isArray(b.places) && b.places.length <= MAX_PLACES && b.places.every(validPlace) && unique(b.places) &&
     UNITS.includes(b.units) && WARMTH.includes(b.warmth) && (b.places.length ? b.places.some(p => p.id === b.activeId) : b.activeId === null));
 
-  const api = { HOUR, OLD_MS, MAX_PLACES, SEARCH_MAX, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, parseSearch, searchQuery, filterSearch, readSearch, placeLabel, looksPostal, searchMiss, rankSearch, withSearchCode, fromLink, readState, cleanLog, validBackup,
+  /* ---- past-weather playthings ---- */
+  function monthly(j) {                                                   // twelve months of averages from daily archive rows
+    const d = j && j.daily, time = list(d, 'time'), off = num(j.utc_offset_seconds) || 0;
+    const m = Array.from({ length: 12 }, () => ({ hi: [], lo: [], light: [], wet: 0, seen: 0, years: new Set() }));
+    time.forEach((t, i) => {
+      const date = dayOf(t, off), x = m[+date.slice(5, 7) - 1], hi = cell(d, 'temperature_2m_max', i), lo = cell(d, 'temperature_2m_min', i), pr = cell(d, 'precipitation_sum', i), dl = cell(d, 'daylight_duration', i);
+      if (has(hi)) x.hi.push(hi); if (has(lo)) x.lo.push(lo); if (has(dl)) x.light.push(dl / 3600);
+      if (has(pr)) { x.seen++; x.years.add(date.slice(0, 4)); if (pr >= 1) x.wet++; }
+    });
+    return m.map(x => ({ hi: mean(x.hi), lo: mean(x.lo), wet: x.seen ? x.wet / x.years.size : null, light: mean(x.light) }));
+  }
+  const YARN_TOPS = [-10, 0, 10, 15, 20, 25, 30];                          // degrees Celsius; a day exactly on a line takes the warmer colour
+  const YARN = [['#1b2a5e', 'Navy'], ['#2f6fd6', 'Blue'], ['#17a2a0', 'Teal'], ['#3f9b45', 'Green'], ['#f2d024', 'Yellow'], ['#f08a1d', 'Orange'], ['#d0342c', 'Red'], ['#7a1230', 'Maroon']];
+  function yarnRange(i, units) {
+    const d = v => temp(v, units) + '\u00b0';
+    return i === 0 ? 'below ' + d(YARN_TOPS[0]) : i === YARN_TOPS.length ? d(YARN_TOPS[i - 1]) + ' or more' : d(YARN_TOPS[i - 1]) + ' to below ' + d(YARN_TOPS[i]);
+  }
+  function blanket(j) {
+    const d = j && j.daily, off = (j && num(j.utc_offset_seconds)) || 0;
+    return list(d, 'time').map((t, i) => { const v = cell(d, 'temperature_2m_max', i), at = has(v) ? YARN_TOPS.findIndex(top => v < top) : null; return { date: dayOf(t, off), temp: v, band: at === -1 ? YARN_TOPS.length : at }; });
+  }
+  function sunYear(j) {                                                    // kWh of sunlight on one square metre of the tilted face
+    const v = vals(list(j && j.hourly, 'global_tilted_irradiance').map(num));
+    if (v.length < 8000) throw new TypeError('not a whole year');
+    return round(v.reduce((s, x) => s + x, 0) / 1000);
+  }
+  function solar(sun, kw, ratio, price, cost) {
+    const kwh = round(sun * kw * ratio), money = round(kwh * price);
+    return { kwh, money, years: money > 0 && cost > 0 ? Math.round(cost / money * 10) / 10 : null };
+  }
+  // The day of birth (from 1940, where the archive starts) and up to ten recent birthdays, all at least a week old.
+  function birthdays(born, today) {
+    const last = addDays(today, -6), out = [];
+    if (born > last) return out;
+    for (let y = +last.slice(0, 4); y > +born.slice(0, 4) && out.length < 10; y--) { const d = pastDate(born, y); if (d <= last && d >= '1940-01-01') out.unshift(d); }
+    if (born >= '1940-01-01') out.unshift(born);
+    return out;
+  }
+
+  const api = { monthly, YARN, yarnRange, blanket, sunYear, solar, birthdays, HOUR, OLD_MS, MAX_PLACES, SEARCH_MAX, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, parseSearch, searchQuery, filterSearch, readSearch, placeLabel, looksPostal, searchMiss, rankSearch, withSearchCode, fromLink, readState, cleanLog, validBackup,
     soon, wetSoon, frost, airCountry, moved, rename, shift, keptName, sunHeight, goldenHour, goldenText, plantHint, GRID, readWind, windAt, windText, ortho, amount, water, dayText, logDay, csv, pastText, readAqhi, readAirModel, airText, readPrevious, sinceYesterday };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DDLogic = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

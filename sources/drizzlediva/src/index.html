@@ -85,6 +85,37 @@
       <p class="row"><label for="past">Look up a past date</label><input type="date" id="past" min="1940-01-01"></p>
       <p id="past-out" class="msg" role="status" hidden></p>
     </section>
+    <section id="play" class="card" aria-labelledby="play-h" hidden>
+      <h2 id="play-h">Past-weather playthings</h2>
+      <p class="mut">Rough guides from a weather archive: model estimates for an area, not station readings. Nothing you type here is saved.</p>
+      <details><summary><strong>Month Matchmaker</strong>: best time to go</summary>
+        <p class="mut">Compares up to 3 saved places month by month (heat is the average high and low; a wet day has 1 mm or more), averaged over the last 5 full years. Add places at the top of the page.</p>
+        <p class="row" id="mm-places" role="group" aria-label="Places to compare"></p>
+        <fieldset id="mm-what" class="opts"><legend>Show</legend><label class="opt" for="mm-what-heat"><input type="radio" name="mm-what" id="mm-what-heat" value="heat" checked><span>Heat</span></label><label class="opt" for="mm-what-wet"><input type="radio" name="mm-what" id="mm-what-wet" value="wet"><span>Wet days</span></label><label class="opt" for="mm-what-light"><input type="radio" name="mm-what" id="mm-what-light" value="light"><span>Daylight</span></label></fieldset>
+        <p class="row"><button type="button" id="mm-go" class="btn">Compare</button></p>
+        <div id="mm-out" aria-live="polite"></div>
+      </details>
+      <details><summary><strong>Yarn Yearbook</strong>: temperature blanket</summary>
+        <p class="mut">One row of knitting or crochet for each day of a year, coloured by that day&rsquo;s high at your place.</p>
+        <p class="row"><label for="yy-year">Year</label><input type="number" id="yy-year" min="1940" inputmode="numeric"><button type="button" id="yy-go" class="btn">Pick colours</button></p>
+        <div id="yy-out" aria-live="polite"></div>
+      </details>
+      <details><summary><strong>Sunbeam Sums</strong>: would solar panels pay here?</summary>
+        <p class="mut">Uses last year&rsquo;s sunlight on a tilted roof. It assumes every unit made saves or earns your price, and ignores shade, snow cover, ageing, interest and price changes. Not a quote or financial advice.</p>
+        <p class="row"><label for="ss-kw">Panel size (kW)</label><input type="number" id="ss-kw" min="0.1" max="1000" step="any" value="5" inputmode="decimal"></p>
+        <p class="row"><label for="ss-tilt">Roof tilt (degrees)</label><input type="number" id="ss-tilt" min="0" max="90" step="1" value="30" inputmode="numeric"></p>
+        <fieldset id="ss-face" class="opts"><legend>Panels face</legend><label class="opt" for="ss-face-0"><input type="radio" name="ss-face" id="ss-face-0" value="0" checked><span>South</span></label><label class="opt" for="ss-face--45"><input type="radio" name="ss-face" id="ss-face--45" value="-45"><span>South-east</span></label><label class="opt" for="ss-face-45"><input type="radio" name="ss-face" id="ss-face-45" value="45"><span>South-west</span></label><label class="opt" for="ss-face--90"><input type="radio" name="ss-face" id="ss-face--90" value="-90"><span>East</span></label><label class="opt" for="ss-face-90"><input type="radio" name="ss-face" id="ss-face-90" value="90"><span>West</span></label><label class="opt" for="ss-face-180"><input type="radio" name="ss-face" id="ss-face-180" value="180"><span>North</span></label></fieldset>
+        <p class="row"><label for="ss-ratio">Share of rated output delivered (%)</label><input type="number" id="ss-ratio" min="30" max="100" step="1" value="80" inputmode="numeric"></p>
+        <p class="row"><label for="ss-price">Price of one kWh</label><input type="number" id="ss-price" min="0" max="100" step="any" inputmode="decimal"></p>
+        <p class="row"><label for="ss-cost">Cost to install</label><input type="number" id="ss-cost" min="0" step="any" inputmode="decimal"><button type="button" id="ss-go" class="btn">Work it out</button></p>
+        <div id="ss-out" aria-live="polite"></div>
+      </details>
+      <details><summary><strong>Birthday Barometer</strong>: weather on your birthdays</summary>
+        <p class="mut">The day you were born (from 1940) and up to 10 recent birthdays, at the place shown at the top, which may not be where you were. Looking back sends those dates, including your date of birth, to Open-Meteo.</p>
+        <p class="row"><label for="bb-born">Date of birth</label><input type="date" id="bb-born"><button type="button" id="bb-go" class="btn">Look back</button></p>
+        <div id="bb-out" aria-live="polite"></div>
+      </details>
+    </section>
     <section id="settings" data-demo-tour class="card" aria-labelledby="set-h" tabindex="-1">
       <h2 id="set-h">Settings</h2>
       <fieldset><legend>Units</legend><div class="opts">
@@ -132,6 +163,7 @@
   <p><strong>GustyGlobe</strong> shows current wind 10 m above ground. It asks only when you tap it, in one request for 126 grid points and your place; Open-Meteo counts each point towards its free limit. Coastlines are rough.</p>
   <p><strong>Thunder Tattle</strong> names the first hour with a thunderstorm in the forecast, under the clothing line. A forecast without one does not rule one out.</p>
   <p>In Places, <strong>Nickname Nook</strong> renames a saved place and <strong>Shuffle Shelf</strong> moves it up or down. A nickname for your location is dropped if you locate again from about 20 km or more away.</p>
+  <p><strong>Past-weather playthings</strong> ask Open-Meteo&rsquo;s weather archive only when you tap their buttons, sending the place&rsquo;s rounded coordinates and the dates wanted; Birthday Barometer&rsquo;s dates include your birth date. Long ranges count several times towards its free limit.</p>
   <p>Air quality in Canada is Environment Canada's measured AQHI from a station within 50 km. Elsewhere, and where there is no station, it is a model estimate. A past date is an estimate from a weather archive.</p>
   <p>The wind chill, humidex and UV notes use Canada's official scales for every country. &ldquo;Feels like&rdquo; is a different calculation, so the numbers can differ.</p>
   <p>This is not a safety service. Follow your official weather service in dangerous weather.</p>
