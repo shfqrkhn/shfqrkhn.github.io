@@ -347,6 +347,11 @@ class GizmoGecko(unittest.TestCase):
         self.assertIn("300 ohms", self.text("#ledOut"))
         self.assertIn("330", self.text("#ledOut"))
 
+    def test_notes_do_not_overstate_real_breadboards_or_thunderbolt(self):
+        source = SOURCE.read_text(encoding="utf-8")
+        self.assertIn("centre gap splits each row", source)
+        self.assertIn("1 and 2 used the Mini DisplayPort shape", source)
+
     def test_breadboard_buddy_judges_the_circuit(self):
         self.click("Circuits")
         def wire(**holes):

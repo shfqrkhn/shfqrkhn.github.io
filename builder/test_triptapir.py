@@ -1,6 +1,7 @@
 """TripTapir source page, served as is over a local port, so its own CSP applies. Synthetic data."""
 import functools
 import json
+import re
 import shutil
 import tempfile
 import threading
@@ -347,6 +348,15 @@ class TripTapir(unittest.TestCase):
         self.page.fill("#skyDate", "2027-03-01")
         self.click("Show sky")
         self.assertIn("2 Aug 2027: total solar", self.page.locator("#eclipses").inner_text())
+
+    def test_eclipse_peak_is_shown_in_utc_not_the_astronomers_clock(self):
+        self.tab("Sky")
+        self.sky("sky", "45", "0", "2026-08-01", "00:00")
+        self.click("Show sky")
+        line = [t for t in self.page.locator("#eclipses li").all_inner_texts() if t.startswith("12 Aug 2026")][0]
+        hour, minute = map(int, re.search(r"peak about (\d\d):(\d\d) UTC", line).groups())
+        # NASA lists greatest eclipse at 17:47:06 on its uniform clock, about 17:45:55 UTC
+        self.assertLessEqual(abs(hour * 60 + minute - (17 * 60 + 46)), 0)
 
     def test_sky_notes_say_what_the_lists_hold(self):
         self.tab("Sky")

@@ -574,6 +574,41 @@ class DoodleDandy(unittest.TestCase):
         self.page.select_option("#knot", label="Round turn and two half hitches")
         self.assertIn("twice round the post", self.page.inner_text("#knotText"))
 
+    def rope(self, knot, step):
+        line = SOURCE.read_text(encoding="utf-8").split('["%s"' % knot)[1].split('["%s' % step)[1]
+        return [tuple(map(float, p.split(","))) for p in re.search(r'"([0-9., -]{40,})"', line).group(1).split()]
+
+    def test_both_half_hitches_end_in_a_tuck_under_a_crossing(self):
+        def side(a, b, c):
+            return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+        pts = self.rope("Round turn and two half hitches", "Go round")
+        tucks = []
+        for i in range(len(pts) - 1):
+            for j in range(i + 2, len(pts) - 1):
+                a, b, c, d = pts[i], pts[i + 1], pts[j], pts[j + 1]
+                if a[1] == b[1] == 42:
+                    continue  # the long part itself
+                if min(a[0], b[0], c[0], d[0]) > 32 and side(a, b, c) * side(a, b, d) < 0 and side(c, d, a) * side(c, d, b) < 0:
+                    tucks.append((j, (c[2] + d[2]) < (a[2] + b[2])))
+        self.assertGreaterEqual(len(tucks), 2)
+        self.assertTrue(max(tucks)[1], "the end must finish under the strand it crosses")
+
+    def test_overhand_loop_is_made_with_the_end_that_moves(self):
+        self.click("Knots")
+        self.click("Next knot step")
+        self.assertIn("left-hand end", self.page.inner_text("#knotText"))
+
+    def test_dog_ears_are_where_folding_the_corner_puts_them(self):
+        step = SOURCE.read_text(encoding="utf-8").split("Fold the two top corners down to make ears.")[1].split("]]")[0]
+        flap = re.search(r'"F(\d+),(\d+) (\d+),(\d+) (\d+),(\d+)(?: [\d, ]+)?"', step)
+        ax, ay, bx, by, tx, ty = map(float, flap.groups())
+        # reflect the left corner of the triangle (10,30) across the crease a-b
+        dx, dy = bx - ax, by - ay
+        t = ((10 - ax) * dx + (30 - ay) * dy) / (dx * dx + dy * dy)
+        self.assertAlmostEqual(tx, 2 * (ax + t * dx) - 10, delta=1.5)
+        self.assertAlmostEqual(ty, 2 * (ay + t * dy) - 30, delta=1.5)
+
     def test_posable_pretzel_pal_moves_turns_and_is_kept(self):
         self.click("Poser")
         shot = lambda: self.page.eval_on_selector("#figure", "c => c.toDataURL()")
