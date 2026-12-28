@@ -223,5 +223,83 @@ class FizzFerret(unittest.TestCase):
                 self.assertEqual(unnamed, [], name)
 
 
+    def toy(self, name):
+        self.page.locator(".modes").get_by_role("button", name=name, exact=True).click()
+
+    def test_marble_mayhem_rolls_down_drawn_ramps(self):
+        self.toy("Marbles")
+        self.click("Pause")
+        self.click("Clear ramps")
+        self.click("Drop marble")
+        y = lambda: float(self.page.get_attribute("#run", "data-y"))
+        for _ in range(200):
+            self.page.evaluate("document.getElementById('runStep').click()")
+        self.assertEqual(self.page.get_attribute("#run", "data-marbles"), "0")
+        self.click("Starter run")
+        self.click("Drop marble")
+        for _ in range(60):
+            self.page.evaluate("document.getElementById('runStep').click()")
+        x = float(self.page.get_attribute("#run", "data-x"))
+        self.assertGreater(x, 45)
+        self.assertLess(y(), 200)
+
+    def test_periodic_picnic(self):
+        self.toy("Elements")
+        cells = self.page.locator("#ptable button")
+        self.assertEqual(cells.count(), 118)
+        self.page.locator("#ptable").get_by_role("button", name="Iron, 26").click()
+        shown = self.page.locator("#element").inner_text()
+        for part in ("Iron", "Fe", "26", "Group 8", "Period 4", "transition metal"):
+            self.assertIn(part, shown)
+        self.page.locator("#ptable").get_by_role("button", name="Uranium, 92").click()
+        self.assertIn("actinide", self.page.locator("#element").inner_text())
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 360)
+
+    def test_kitchen_cauldron_has_safety_notes(self):
+        self.toy("Lab")
+        items = self.page.locator("#tab-lab details")
+        self.assertGreaterEqual(items.count(), 6)
+        for n in range(items.count()):
+            items.nth(n).evaluate("d => d.open = true")
+            self.assertIn("Safety:", items.nth(n).inner_text())
+        self.assertIn("adult", self.page.locator("#tab-lab").inner_text())
+
+    def test_draught_dragon_needs_two_openings(self):
+        self.toy("Air")
+        self.assertIn("toy", self.page.locator("#tab-air").inner_text())
+        out = lambda: self.page.locator("#airOut").inner_text()
+        for box in self.page.locator("#tab-air input[type=checkbox]").all():
+            if box.is_checked():
+                box.uncheck()
+        self.assertIn("No air moves", out())
+        self.page.get_by_label("West window").check()
+        self.assertIn("No air moves", out())
+        self.page.get_by_label("East window").check()
+        self.assertIn("No air moves", out())
+        for name in ("Hall door", "Bedroom door"):
+            self.page.get_by_label(name).check()
+        self.assertNotIn("No air moves", out())
+
+    def test_wobble_walkers_learn(self):
+        self.toy("Walkers")
+        far = lambda: float(self.page.get_attribute("#walk", "data-best"))
+        first = far()
+        self.click("Evolve 10 rounds")
+        self.page.wait_for_function("() => document.getElementById('walk').dataset.round === '10'")
+        self.assertGreater(far(), first)
+        self.assertLess(far(), 2000)
+
+    def test_new_toys_fit_and_save_nothing(self):
+        for name in ("Marbles", "Elements", "Lab", "Air", "Walkers"):
+            self.toy(name)
+            self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 360, name)
+            small = self.page.evaluate("""() => [...document.querySelectorAll('button,input,summary')]
+                .filter(e => e.offsetParent)
+                .filter(e => (e.type === 'checkbox' ? e.closest('label') : e).getBoundingClientRect().height < 43.5)
+                .map(e => e.outerHTML.slice(0, 80))""")
+            self.assertEqual(small, [], name)
+        self.assertEqual(self.page.evaluate("localStorage.length + sessionStorage.length"), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
