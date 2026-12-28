@@ -426,7 +426,7 @@ def tsvg(slug, cls=""):
     return '<svg class="tb%s" viewBox="0 0 24 24" aria-hidden="true" focusable="false">%s</svg>' % (" " + cls if cls else "", tinner(slug))
 UI = lambda k, cls="": tsvg(TMAP["ui"][k], cls)
 # Display groups for the hub: an ordered, authored view over topics. Topics, kinds and addresses stay as they are.
-GROUPS = [("health-habits", "Health and Habits", ("health", "food"), "health"), ("home-gear", "Home and Gear", ("home", "money", "games"), "home"),
+GROUPS = [("health-habits", "Health and Habits", ("health", "food"), "health"), ("home-gear", "Home, Hoard and Hijinks", ("home", "money", "games"), "home"),
           ("ai-tools", "AI and Tools", ("ai",), "ai"), ("learning", "Learning", ("learning",), "learning")]
 GROUP_OF = {t: g for g in GROUPS for t in g[2]}
 LEAD = {"learning": ["playlistprof-youtube-channels"]}  # pinned first in a group (PlaylistProf leads Learning); the rest follow by name
