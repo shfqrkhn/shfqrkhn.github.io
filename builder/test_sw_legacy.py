@@ -70,10 +70,16 @@ class LegacyCaches(unittest.TestCase):
             self.server = None
 
     def ask(self, message, answer):
-        """Post a message to the controlling worker and wait for the reply of the given type."""
-        return self.page.evaluate("""([m,t])=>new Promise((done,fail)=>{setTimeout(()=>fail(new Error('no reply to '+t)),15000);
+        """Post a message to the controlling worker and return its last finished reply of the given type.
+
+        A run ends with two identical reports, so the first one seen may be left over from the run before:
+        wait until no further reply has arrived for a second.
+        """
+        return self.page.evaluate("""([m,t])=>new Promise((done,fail)=>{let last,quiet;
+            const late=setTimeout(()=>fail(new Error('no reply to '+t)),15000);
             navigator.serviceWorker.addEventListener('message',function on(e){
-              if(e.data.type!==t||e.data.running)return;navigator.serviceWorker.removeEventListener('message',on);done(e.data);});
+              if(e.data.type!==t||e.data.running)return;last=e.data;clearTimeout(quiet);
+              quiet=setTimeout(()=>{clearTimeout(late);navigator.serviceWorker.removeEventListener('message',on);done(last);},1000);});
             navigator.serviceWorker.controller.postMessage(m);})""", [message, answer])
 
     def install_first_release(self):
