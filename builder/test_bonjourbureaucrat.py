@@ -224,6 +224,20 @@ class BonjourBureaucrat(unittest.TestCase):
                 .filter(e => !e.labels.length && !e.getAttribute('aria-label')).map(e => e.outerHTML)""")
             self.assertEqual(unnamed, [], dark)
 
+    def test_allergy_alpaca_card_in_the_chosen_language(self):
+        self.assertEqual(self.page.locator("#allergyCard").inner_text(), "")
+        self.page.locator("#allergyPick summary").click()
+        self.page.check("#al-peanut")
+        self.page.check("#al-milk")
+        card = self.page.locator("#allergyCard").inner_text()
+        self.assertIn("cacahu\u00e8tes", card)
+        self.assertIn("lait", card)
+        self.assertIn("I am allergic to: milk, peanuts", card)
+        self.assertIn("confirm", self.page.locator("#allergyPick").inner_text().lower())
+        self.page.select_option("#lang", "de")
+        self.assertIn("Erdn\u00fcsse", self.page.locator("#allergyCard").inner_text())
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 360)
+
 
 class Safety(unittest.TestCase):
     """Facts a traveller could be hurt by."""
@@ -236,6 +250,7 @@ class Safety(unittest.TestCase):
         self.assertIn("gluten (soy sauce), egg", self.page)
         self.assertIn("gluten (in the pasta)", self.page)
         self.assertNotIn("shellfish, molluscs", self.page)
+
 
 if __name__ == "__main__":
     unittest.main()

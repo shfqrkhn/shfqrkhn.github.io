@@ -299,5 +299,82 @@ class GizmoGecko(unittest.TestCase):
             .map(e => e.outerHTML.slice(0, 80))"""), [])
 
 
+    def narrow_enough(self, name):
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 360, name)
+        small = self.page.evaluate("""() => [...document.querySelectorAll('button,a,input,select,summary')]
+            .filter(e => e.offsetParent && !e.classList.contains('skip') && !e.closest('p'))
+            .filter(e => (e.type === 'checkbox' ? e.closest('label') : e).getBoundingClientRect().height < 43.5)
+            .map(e => e.outerHTML.slice(0, 80))""")
+        self.assertEqual(small, [], name)
+
+    def test_part_parade_takes_drawn_machines_apart(self):
+        self.click("Guts")
+        parade = self.page.locator("#parade figure")
+        self.assertEqual(parade.count(), 3)
+        part = parade.first.locator("svg [data-dx]").first
+        self.assertIsNone(part.get_attribute("transform"))
+        button = parade.first.get_by_role("button", name="Take apart")
+        button.click()
+        self.assertIn("translate", part.get_attribute("transform"))
+        parade.first.get_by_role("button", name="Put together").click()
+        self.assertIsNone(part.get_attribute("transform"))
+        for n in range(3):
+            self.assertGreaterEqual(parade.nth(n).locator("figcaption li").count(), 3)
+        self.narrow_enough("guts")
+
+    def test_gate_gaggle_and_truth_table(self):
+        self.click("Circuits")
+        self.page.get_by_label("Gate").select_option("AND")
+        self.assertIn("off", self.text("#gateOut"))
+        self.page.get_by_label("Input A").check()
+        self.page.get_by_label("Input B").check()
+        self.assertIn("on", self.text("#gateOut"))
+        self.assertEqual(self.page.locator("#truth tbody tr").count(), 4)
+        self.page.get_by_label("Gate").select_option("XOR")
+        self.assertIn("off", self.text("#gateOut"))
+        self.page.get_by_label("Gate").select_option("NOT")
+        self.assertEqual(self.page.locator("#truth tbody tr").count(), 2)
+        self.narrow_enough("circuits")
+
+    def test_resistor_rainbow(self):
+        self.click("Circuits")
+        for name, value in (("Band 1", "4"), ("Band 2", "7"), ("Multiplier", "2"), ("Tolerance", "5")):
+            self.page.get_by_label(name).select_option(value)
+        self.assertIn("4.7 kilohms", self.text("#bandOut"))
+        self.page.get_by_label("Supply volts").fill("5")
+        self.page.get_by_label("LED volts").fill("2")
+        self.page.get_by_label("LED milliamps").fill("10")
+        self.assertIn("300 ohms", self.text("#ledOut"))
+        self.assertIn("330", self.text("#ledOut"))
+
+    def test_breadboard_buddy_judges_the_circuit(self):
+        self.click("Circuits")
+        def wire(**holes):
+            for key, value in holes.items():
+                self.page.locator("#" + key).select_option(value)
+            return self.text("#boardOut")
+        self.assertIn("lights", wire(r1="+", r2="1", led1="1", led2="-", w1="", w2=""))
+        self.assertIn("backwards", wire(led1="-", led2="1"))
+        self.assertIn("No resistor", wire(led1="+", led2="-"))
+        self.assertIn("Short circuit", wire(w1="+", w2="-"))
+        self.assertIn("same row", wire(w1="", w2="", led1="2", led2="2"))
+        self.assertIn("lights", wire(led1="3", led2="-", r1="1", r2="3", w1="+", w2="1"))
+
+    def test_care_guides_are_honest_and_link_to_official_pages(self):
+        self.click("Care")
+        page = self.page.locator("#tab-care")
+        for name in ("CableConundrum", "BloatBouncer", "UpdateUmpire", "SnoopSniffer"):
+            self.assertIn(name, page.inner_text())
+        for n in range(page.locator("details").count()):
+            page.locator("details").nth(n).evaluate("d => d.open = true")
+        text = page.inner_text()
+        for part in ("cannot prove a phone is safe", "USB-C is a plug shape", "Windows 10", "14 October 2025",
+                     "usually safe to disable"):
+            self.assertIn(part, text)
+        hosts = page.locator("a").evaluate_all("a => a.map(e => new URL(e.href).hostname)")
+        self.assertTrue(set(hosts) >= {"support.microsoft.com", "support.apple.com", "support.google.com"})
+        self.narrow_enough("care")
+
+
 if __name__ == "__main__":
     unittest.main()

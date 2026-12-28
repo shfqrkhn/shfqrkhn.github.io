@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xmf1xneOJcyz0aH5GAh4aFnrnHclFv53lZmUMZWh49c='; style-src 'sha256-kkyoP4y35HVpkcl9zjsEUWiB1J4KkBA0xJKq42OhKGQ='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QKZhRehhgD1O+w3glvM5xwOL2SzneGyYwhcxoqnVxXM='; style-src 'sha256-kkyoP4y35HVpkcl9zjsEUWiB1J4KkBA0xJKq42OhKGQ='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Pantry dates, kitchen measures, seasons, dinner timing and labels, kept on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -174,6 +174,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn" type="button" data-tab="season">Season</button>
       <button class="btn" type="button" data-tab="dinner">Dinner</button>
       <button class="btn" type="button" data-tab="labels">Labels</button>
+      <button class="btn" type="button" data-tab="diet">Allergens</button>
     </nav>
     <p id="msg" role="status"></p>
 
@@ -273,6 +274,15 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
         <p class="note">Home preserving needs a tested recipe. A label does not make food safe.</p>
       </div>
       <div id="sheet"></div>
+    </section>
+
+    <section class="card noprint" id="tab-diet" hidden>
+      <h2>Allergen Anteater: spot words to check in a recipe</h2>
+      <p><strong>This can miss things.</strong> It only looks for the English words it knows, and may flag safe foods such as coconut milk. Always read each package label and ask whoever cooked. Never treat no match as safe. Nothing here is saved.</p>
+      <div id="dietPick" class="fields"></div>
+      <label class="field">Paste the ingredients <textarea id="dietText" rows="6" maxlength="4000"></textarea></label>
+      <div class="row"><button class="btn main" type="button" id="dietCheck">Check ingredients</button></div>
+      <div id="dietOut" role="status"></div>
     </section>
 
     <section class="card noprint">
@@ -579,6 +589,44 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   }
 
   // ----- controls -----
+  // ----- allergen anteater -----
+  var MILK = "milk buttermilk butter cheese cream yogurt yoghurt whey casein ghee custard parmesan mozzarella lactose mascarpone quark cantal fromage frais";
+  var EGG = "egg yolk albumen mayonnaise meringue aioli";
+  var FISH = "fish anchovy tuna salmon cod sardine haddock trout mackerel herring pollock hake tilapia halibut swordfish surimi roe caviar worcestershire bass flounder";
+  var CRUST = "shellfish prawn shrimp crab lobster crayfish scampi langoustine krill";
+  var MOLL = "shellfish mussel clam oyster scallop squid calamari cuttlefish octopus snail whelk cockle winkle periwinkle";
+  var MEAT = "meat beef pork chicken turkey duck goose veal venison rabbit lamb mutton bacon ham sausage salami pepperoni chorizo prosciutto pancetta gelatin gelatine lard suet stock rennet";
+  var DIETS = [["gluten", "Gluten", "wheat barley rye oat oatmeal flour bread breadcrumb pasta noodle couscous semolina spelt bulgur farro durum triticale emmer einkorn freekeh khorasan kamut udon malt seitan soy sauce"],
+    ["milk", "Milk", MILK], ["egg", "Egg", EGG], ["peanut", "Peanuts", "nut peanut groundnut satay"],
+    ["treenut", "Tree nuts", "nut almond walnut cashew pecan hazelnut filbert chestnut pistachio macadamia brazil nut pine nut praline marzipan nougat gianduja pesto"],
+    ["soy", "Soy", "soy soya tofu tempeh miso edamame"], ["fish", "Fish", FISH],
+    ["crustacean", "Crustaceans", CRUST], ["mollusc", "Molluscs", MOLL],
+    ["sesame", "Sesame", "sesame gingelly tahini hummus halva"], ["mustard", "Mustard", "mustard"], ["sulphite", "Sulphites", "sulphite sulfite metabisulphite metabisulfite bisulphite bisulfite sulphur dioxide sulfur dioxide wine vinegar dried apricot"],
+    ["celery", "Celery", "celery celeriac stock"], ["lupin", "Lupin", "lupin lupine"],
+    ["vegetarian", "Not vegetarian", [MEAT, FISH, CRUST, MOLL].join(" ")],
+    ["vegan", "Not vegan", [MEAT, FISH, CRUST, MOLL, MILK, EGG, "honey"].join(" ")]];
+  DIETS.forEach(function (d) {
+    var l = el("label", null, "tick"), c = document.createElement("input"); c.type = "checkbox"; c.id = "diet-" + d[0];
+    l.appendChild(c); l.appendChild(document.createTextNode(" " + (d[0] === "vegetarian" ? "Vegetarian" : d[0] === "vegan" ? "Vegan" : d[1]))); $("dietPick").appendChild(l);
+  });
+  var PAIRS = ["soy sauce", "brazil nut", "pine nut", "dried apricot", "fromage frais", "sulphur dioxide", "sulfur dioxide"];
+  function dietWords(list) {
+    var rest = " " + list + " ", out = [];
+    PAIRS.forEach(function (w) { if (rest.indexOf(" " + w + " ") >= 0) { out.push(w); rest = rest.replace(" " + w + " ", " "); } });
+    return out.concat(rest.trim().split(" "));
+  }
+  $("dietCheck").addEventListener("click", function () {
+    var text = $("dietText").value.toLowerCase(), out = $("dietOut"), chosen = DIETS.filter(function (d) { return $("diet-" + d[0]).checked; }), found = 0;
+    out.textContent = "";
+    if (!chosen.length || !text.trim()) { out.appendChild(el("p", "Tick at least one box and paste some ingredients.")); return; }
+    chosen.forEach(function (d) {
+      var hits = [];
+      dietWords(d[2]).forEach(function (w) { var m = text.match(new RegExp("\\b" + w.replace(/y$/, "(?:y|ie)") + "(?:e?s)?\\b")); if (m && hits.indexOf(m[0]) < 0) hits.push(m[0]); });
+      if (hits.length) { found++; out.appendChild(el("p", d[1] + ": " + hits.join(", "))); }
+    });
+    if (!found) out.appendChild(el("p", "No listed word was found. This is not a promise that the food is safe: check every label."));
+  });
+
   function show(name) {
     all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
   }

@@ -473,6 +473,14 @@ class YarnYeti(unittest.TestCase):
                     .filter(e => !e.labels.length && !e.getAttribute('aria-label')).map(e => e.outerHTML)""")
                 self.assertEqual(unnamed, [], name)
 
+    def test_wonder_walrus_shows_questions_to_talk_about(self):
+        self.click("Wonder")
+        first = self.text("#wonderQ")
+        self.assertTrue(first.endswith("?"))
+        self.click("Another question")
+        self.assertNotEqual(self.text("#wonderQ"), first)
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
+
 
 if __name__ == "__main__":
     unittest.main()

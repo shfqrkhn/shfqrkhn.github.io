@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FMaAp36dpZE8KSkHeP07axfkwSAJaeNFc9gxmpUmyis='; style-src 'sha256-mrmBrFl3XDo8vfUr6my73O+S00Iob0GlTYNyW9XC268='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zIQJJPzbPVvtZCJ2LnuCj9QBML1OyWfyDXXEOKE6Gvc='; style-src 'sha256-mU7+mXJ35vn1lIZSVgSl17zym3/CGw7E4FDs3w+yfUw='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Travel pocket card with phrases and emergency numbers, plus a menu decoder.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -145,6 +145,7 @@ textarea{min-height:5em;resize:vertical}
 #printed p{white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0 var(--s2)}
 #printed{display:none}
 @media print{header,.ph .ib,.row,#menu,#data,#entry,#msg,.screen,footer{display:none!important}#printed{display:block}.page section.card{border:0;box-shadow:none;padding:0;margin:var(--s2) 0}.num{border:0;min-height:0;min-width:0;padding:0}.list li{padding:3px 0}body{font-size:12px}}
+#allergyBoxes label{display:flex;gap:8px;align-items:center;min-height:44px}#allergyBoxes input{width:44px;height:44px;flex:none}#allergyPick summary{min-height:44px;display:flex;align-items:center}#allergyCard .alsay{font-size:1.25rem}
 </style>
 </head>
 <body>
@@ -177,6 +178,12 @@ textarea{min-height:5em;resize:vertical}
       <h3 id="phrases-h">Phrases</h3>
       <p class="note">Say the second line as if it were English; stress the parts in capitals. It is only a rough guide.</p>
       <ul class="list" id="phrases"></ul>
+      <details id="allergyPick">
+        <summary class="screen">Allergy Alpaca: an allergy card in the chosen language</summary>
+        <p class="screen"><strong>Confirm the translation with a fluent speaker before you rely on it.</strong> It was written without a native-speaker check. Carry your medicine and your doctor's advice. Ticks are not saved.</p>
+        <div id="allergyBoxes" class="screen"></div>
+      </details>
+      <div id="allergyCard" aria-live="polite"></div>
       <div id="printed"></div>
     </section>
 
@@ -287,11 +294,52 @@ textarea{min-height:5em;resize:vertical}
       ["Churros", "Fried dough sticks, often with thick chocolate.", "flour, water, oil, sugar", "gluten, milk in the chocolate"]]]
   };
 
+  // ----- allergy card: same order as the languages below. Written from general knowledge, not checked by a native speaker -----
+  var ALLERGENS = [
+    ["gluten", "gluten (wheat, barley, rye)", "gluten (blé, orge, seigle)", "Gluten (Weizen, Gerste, Roggen)", "glutine (grano, orzo, segale)", "グルテン（小麦・大麦・ライ麦）", "glúten (trigo, cevada, centeio)", "gluten (trigo, cebada, centeno)"],
+    ["milk", "milk", "lait", "Milch", "latte", "乳", "leite", "leche"],
+    ["egg", "eggs", "œufs", "Eier", "uova", "卵", "ovos", "huevos"],
+    ["peanut", "peanuts", "cacahuètes", "Erdnüsse", "arachidi", "ピーナッツ（落花生）", "amendoins", "cacahuetes"],
+    ["treenut", "tree nuts", "fruits à coque", "Schalenfrüchte (Nüsse)", "frutta a guscio", "木の実（ナッツ類）", "frutos de casca rija", "frutos de cáscara"],
+    ["soy", "soy", "soja", "Soja", "soia", "大豆", "soja", "soja"],
+    ["fish", "fish", "poisson", "Fisch", "pesce", "魚", "peixe", "pescado"],
+    ["crustacean", "crustaceans (shrimp, crab)", "crustacés", "Krebstiere", "crostacei", "甲殻類（えび・かに）", "crustáceos", "crustáceos"],
+    ["mollusc", "molluscs (mussels, squid)", "mollusques", "Weichtiere", "molluschi", "軟体動物（貝・いか）", "moluscos", "moluscos"],
+    ["sesame", "sesame", "sésame", "Sesam", "sesamo", "ごま", "sésamo", "sésamo"],
+    ["mustard", "mustard", "moutarde", "Senf", "senape", "からし", "mostarda", "mostaza"],
+    ["celery", "celery", "céleri", "Sellerie", "sedano", "セロリ", "aipo", "apio"],
+    ["sulphite", "sulphites", "sulfites", "Sulfite", "solfiti", "亜硫酸塩", "sulfitos", "sulfitos"],
+    ["lupin", "lupin", "lupin", "Lupinen", "lupini", "ルピナス", "tremoço", "altramuces"]];
+  var ALORDER = ["fr", "de", "it", "ja", "pt", "es"];
+  var ALSAY = {
+    fr: ["Je suis allergique à : ", "Cela peut me rendre très malade. Ce plat en contient-il, même en petite quantité ?"],
+    de: ["Ich bin allergisch gegen: ", "Das kann mich sehr krank machen. Enthält dieses Gericht etwas davon, auch in kleinen Mengen?"],
+    it: ["Sono allergico/a a: ", "Può farmi stare molto male. Questo piatto ne contiene, anche in piccole quantità?"],
+    ja: ["私は次のものにアレルギーがあります：", "食べると重い症状が出ることがあります。この料理に少しでも入っていますか。"],
+    pt: ["Tenho alergia a: ", "Pode deixar-me muito doente. Este prato contém algum destes, mesmo em pequena quantidade?"],
+    es: ["Tengo alergia a: ", "Puede sentarme muy mal. ¿Este plato contiene alguno, aunque sea en poca cantidad?"] };
+
   function $(id) { return document.getElementById(id); }
   function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
   function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function say(t) { $("msg").textContent = t; if (t) $("msg").scrollIntoView({ block: "nearest" }); }
+  function paintAllergy() {
+    var lang = $("lang").value, at = ALORDER.indexOf(lang), box = $("allergyCard");
+    box.textContent = "";
+    var chosen = ALLERGENS.filter(function (a) { return $("al-" + a[0]).checked; });
+    if (!chosen.length || at < 0) return;
+    var there = el("p", ALSAY[lang][0] + chosen.map(function (a) { return a[2 + at]; }).join(lang === "ja" ? "、" : ", ") + (lang === "ja" ? "。" : ". ") + ALSAY[lang][1]);
+    there.lang = lang; there.className = "alsay"; box.appendChild(there);
+    box.appendChild(el("p", "I am allergic to: " + chosen.map(function (a) { return a[1]; }).join(", ") + ". It can make me very ill. Does this dish contain any, even a little?"));
+  }
+  ALLERGENS.forEach(function (a) {
+    var l = el("label", null, "tick"), c = document.createElement("input"); c.type = "checkbox"; c.id = "al-" + a[0];
+    c.addEventListener("change", paintAllergy);
+    l.appendChild(c); l.appendChild(document.createTextNode(" " + a[1]));
+    $("allergyBoxes").appendChild(l);
+  });
+  $("lang").addEventListener("change", paintAllergy);
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
 
   // ----- stored data -----

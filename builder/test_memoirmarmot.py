@@ -288,6 +288,25 @@ class MemoirMarmot(unittest.TestCase):
         self.page.wait_for_function("() => document.querySelectorAll('#faces li.face').length === 1")
         self.assertEqual([m["name"] for m in self.media()], ["Sam"])
 
+    def test_tap_a_photo_to_call(self):
+        self.click("Faces")
+        self.page.fill("#facePhone", "555-0100")
+        self.face("Rosa", "Your daughter")
+        self.face("Sam", "Your neighbour")
+        link = self.page.locator("#callBook a")
+        self.assertEqual(link.count(), 1)
+        self.assertEqual(link.get_attribute("href"), "tel:5550100")
+        self.assertIn("Call Rosa", link.inner_text())
+        self.assertGreater(link.bounding_box()["height"], 120)
+        self.page.evaluate("window.prompt = () => '555 0111 #2'")
+        self.click("Phone number for Sam")
+        self.page.wait_for_function("() => document.querySelectorAll('#callBook a').length === 2")
+        self.page.reload()
+        self.click("Faces")
+        self.page.wait_for_function("() => document.querySelectorAll('#callBook a').length === 2")
+        self.assertEqual(self.page.locator("#callBook a").last.get_attribute("href"), "tel:5550111%232")
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
+
     def test_recordings_and_photos_are_in_the_locked_copy(self):
         self.add("Ada Example")
         self.click("Stories")

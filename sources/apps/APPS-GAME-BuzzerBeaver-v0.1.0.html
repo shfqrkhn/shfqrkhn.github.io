@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dw9+bl2/xOx4oNN2I5ZugXVsT9M+EUeUIM5WzmpD+a0='; style-src 'sha256-HWkFsLdp3Ns1z7aND6pBh7Xi7u3z4GZuxkk+F3kBeos='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZgcksRIXLgmwvLmWVpeTze2F1QESuMJUhyrblBqzRXo='; style-src 'sha256-HWkFsLdp3Ns1z7aND6pBh7Xi7u3z4GZuxkk+F3kBeos='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Party night tools on one phone: bracket, blind timer, name picker, word game, bingo cards.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -177,6 +177,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn" type="button" data-tab="words">Words</button>
       <button class="btn" type="button" data-tab="bingo">Bingo</button>
       <button class="btn" type="button" data-tab="imposta">Imposter</button>
+      <button class="btn" type="button" data-tab="herd">Herd</button>
     </nav>
     <p id="msg" role="status"></p>
 
@@ -242,6 +243,18 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <p class="mid" id="turn" aria-live="polite"></p>
       <p class="big" id="secret" aria-live="polite"></p>
       <div class="row"><button class="btn main" type="button" id="impShow" hidden>Show my word</button><button class="btn main" type="button" id="impHide" hidden>Hide and pass on</button><button class="btn main" type="button" id="impReveal" hidden>Reveal the imposter</button></div>
+    </section>
+
+    <section class="card" id="tab-herd" hidden>
+      <h2>Herd Hunch Hippo: guess what most people say</h2>
+      <p class="note">Pass the phone round. Each player secretly types what they think most others will say. Everyone in the biggest matching group scores 1. Rounds are not saved.</p>
+      <label class="field">Players (3 to 12) <input id="herdPlayers" type="number" min="3" max="12" step="1" value="4" inputmode="numeric"></label>
+      <button class="btn" type="button" id="herdStart">Start a question</button>
+      <p class="mid" id="herdTurn" aria-live="polite"></p>
+      <p class="big" id="herdQuestion"></p>
+      <label class="field" id="herdRow" hidden>Your answer <input id="herdAnswer" type="text" maxlength="40" autocomplete="off"></label>
+      <div class="row"><button class="btn main" type="button" id="herdShow" hidden>Show the question</button><button class="btn main" type="button" id="herdHide" hidden>Hide and pass it on</button><button class="btn main" type="button" id="herdReveal" hidden>Reveal the herd</button></div>
+      <div id="herdResult"></div>
     </section>
 
     <section class="card">
@@ -667,6 +680,47 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   impStep("impHide", function () { imp.open = false; imp.at++; });
   impStep("impReveal", function () { imp.told = true; });
 
+  // ----- herd hunch hippo -----
+  var HERD = ["Name a pizza topping.", "Name a farm animal.", "Name a thing you take to the beach.", "Name a fruit.", "Name something you do before bed.", "Name a colour.", "Name a winter clothing item.", "Name a board game.", "Name a drink with breakfast.", "Name an animal at the zoo.", "Name something in a school bag.", "Name a sport with a ball.", "Name a room in a home.", "Name an ice cream flavour.", "Name something that flies."];
+  var herd = null, herdScore = [], herdUsed = -1;
+  function herdNorm(t) { return t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim(); }
+  function paintHerd() {
+    var h = herd, all_in = h && h.answers.length === h.count;
+    $("herdTurn").textContent = !h ? "" : all_in ? "Everyone has answered." : "Pass the phone to player " + (h.answers.length + 1) + ".";
+    $("herdQuestion").textContent = h && (h.open || h.told) ? h.q : h ? "Question hidden." : "";
+    $("herdRow").hidden = !(h && h.open);
+    $("herdShow").hidden = !(h && !all_in && !h.open);
+    $("herdHide").hidden = !(h && h.open);
+    $("herdReveal").hidden = !(h && all_in && !h.told);
+  }
+  $("herdStart").addEventListener("click", function () {
+    var n = Number($("herdPlayers").value);
+    if (!(n >= 3 && n <= 12 && Math.floor(n) === n)) { say("Give 3 to 12 players."); return; }
+    say("");
+    var i = rand(HERD.length); if (i === herdUsed) i = (i + 1) % HERD.length; herdUsed = i;
+    if (herdScore.length !== n) { herdScore = []; for (var k = 0; k < n; k++) herdScore.push(0); }
+    herd = { count: n, q: HERD[i], answers: [], open: false, told: false };
+    $("herdResult").textContent = ""; paintHerd();
+  });
+  $("herdShow").addEventListener("click", function () { herd.open = true; paintHerd(); $("herdAnswer").focus(); });
+  $("herdHide").addEventListener("click", function () {
+    var a = $("herdAnswer").value.trim();
+    if (!herdNorm(a)) { say("Type an answer first."); return; }
+    say(""); herd.answers.push(a); herd.open = false; $("herdAnswer").value = ""; paintHerd();
+  });
+  $("herdReveal").addEventListener("click", function () {
+    var groups = new Map();
+    herd.answers.forEach(function (a, i) { var k = herdNorm(a); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); });
+    var top = 0; groups.forEach(function (g) { top = Math.max(top, g.length); });
+    var out = $("herdResult"); out.textContent = "";
+    groups.forEach(function (g) {
+      out.appendChild(el("p", herd.answers[g[0]] + ": player " + g.map(function (i) { return i + 1; }).join(", ")));
+      if (top > 1 && g.length === top) g.forEach(function (i) { herdScore[i]++; });
+    });
+    herdScore.forEach(function (s, i) { out.appendChild(el("p", "Player " + (i + 1) + ": " + s)); });
+    herd.told = true; paintHerd();
+  });
+
   // ----- look -----
   function sys() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }
   function readLook() { var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) return null; var l = p.look === "light" ? "paper" : p.look === "dark" ? "charcoal" : p.look === "oled" ? "black" : p.look; return (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink") ? l : null; }
@@ -682,6 +736,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
     document.body.classList.toggle("bingo-open", name === "bingo");
     if (imp) { imp.open = false; paintImp(); }
+    if (herd) { herd.open = false; paintHerd(); }
   }
   all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { say(""); show(b.getAttribute("data-tab")); }); });
   function paint() { paintBracket(); paintBlinds(); paintPicker(); paintWords(); paintBingo(); }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VPppzJq8p+p+zd6SCGlimoFuTV0uLDm1xLbfXqBM/dc='; style-src 'sha256-tmeevHyXercemy+QiIJgYqbFOfn7srEegGqoSaWbo4k='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Gd+3Lt/YLWuZtjg6NNuOSbVJPNoZilD+qXA0hmOEyAg='; style-src 'sha256-MjwVYBBbQbvGGHZ1znu+w4dMj2NF2k+Wa+HRKsYxgjQ='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Help to decide: pairs, ranges, seats and club votes. Stays on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -138,7 +138,7 @@ input[type=file]{padding:var(--s1)}
 input[type=file]::file-selector-button{min-height:34px;font:inherit}
 label{display:block;min-width:0;flex:1 1 7rem}
 .row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:flex-end;margin:var(--s2) 0}
-.tabbar{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s1);margin:var(--s2) 0}
+.tabbar{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s1);margin:var(--s2) 0}
 .tabbar .btn{padding:var(--s2) var(--s1)}
 .items{list-style:none;padding:0;margin:var(--s2) 0}
 .items li{display:flex;gap:var(--s2);align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:var(--s1) 0}
@@ -170,6 +170,7 @@ label{display:block;min-width:0;flex:1 1 7rem}
       <button class="btn" type="button" id="tab-ranges" aria-pressed="false">Ranges</button>
       <button class="btn" type="button" id="tab-seats" aria-pressed="false">Seats</button>
       <button class="btn" type="button" id="tab-club" aria-pressed="false">Club</button>
+      <button class="btn" type="button" id="tab-odds" aria-pressed="false">Odds</button>
     </nav>
 
     <section id="p-pairs">
@@ -252,6 +253,14 @@ label{display:block;min-width:0;flex:1 1 7rem}
       <div id="motions"></div>
       <div class="row"><label>Notes <textarea id="mt-notes" rows="4" maxlength="5000"></textarea></label></div>
       <div class="row"><button class="btn" type="button" id="minutes">Download minutes</button></div>
+    </section>
+
+    <section id="p-odds" hidden>
+      <h2>Predictable Pigeon: how random are you?</h2>
+      <p>Tap Left or Right, as randomly as you can. Before each tap the pigeon guesses from your earlier taps. A guess rate near 50% means it cannot read you; short runs swing a lot. Nothing is saved.</p>
+      <div class="pick"><button class="btn" type="button" id="odds-left">Left</button><button class="btn" type="button" id="odds-right">Right</button></div>
+      <p id="odds-score" role="status"></p>
+      <button class="btn" type="button" id="odds-reset">Start again</button>
     </section>
 
     <section class="box">
@@ -722,7 +731,7 @@ label{display:block;min-width:0;flex:1 1 7rem}
   $("minutes").addEventListener("click", function () { download("minutes.txt", minutes(), "text/plain;charset=utf-8"); });
 
   /* ---- tabs, look, data ---- */
-  var TABS = ["pairs", "ranges", "seats", "club"];
+  var TABS = ["pairs", "ranges", "seats", "club", "odds"];
   TABS.forEach(function (name) {
     $("tab-" + name).addEventListener("click", function () {
       TABS.forEach(function (t) { $("p-" + t).hidden = t !== name; $("tab-" + t).setAttribute("aria-pressed", String(t === name)); });
@@ -769,6 +778,24 @@ label{display:block;min-width:0;flex:1 1 7rem}
     try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf("omn.apps.ditherdodo.") === 0) localStorage.removeItem(k); }); } catch (e) {}
     data = blank(); locked = false; drawAll(); say("data-msg", "All deleted.");
   });
+  var taps = "", guessed = 0;
+  function guess() {   // the longest recent run of taps that has been seen before, and what usually followed it
+    for (var k = 4; k >= 0; k--) {
+      if (taps.length <= k) continue;
+      var tail = taps.slice(taps.length - k), l = 0, r = 0;
+      for (var i = 0; i + k < taps.length; i++) if (taps.substr(i, k) === tail) { if (taps.charAt(i + k) === "L") l++; else r++; }
+      if (l !== r) return l > r ? "L" : "R";
+    }
+    return Math.random() < 0.5 ? "L" : "R";
+  }
+  function oddsPaint() {
+    $("odds-score").textContent = taps.length + " taps. The pigeon guessed " + guessed + (taps.length ? " (" + Math.round(100 * guessed / taps.length) + "%)." : ".");
+  }
+  function oddsTap(side) { if (guess() === side) guessed++; taps = (taps + side).slice(-2000); oddsPaint(); }
+  $("odds-left").addEventListener("click", function () { oddsTap("L"); });
+  $("odds-right").addEventListener("click", function () { oddsTap("R"); });
+  $("odds-reset").addEventListener("click", function () { taps = ""; guessed = 0; oddsPaint(); });
+  oddsPaint();
   paint(); drawAll();
   if (notice) say("data-msg", notice);
 })();

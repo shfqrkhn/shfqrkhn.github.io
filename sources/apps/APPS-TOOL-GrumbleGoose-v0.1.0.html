@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r0HAhGg9CLIr5tB8vfI9wbPybhRjS0hpPeRYT4oB2Ls='; style-src 'sha256-DWsrhWziDNQIHIYQ87/oT6b6v8H1HLvVNwxS4oaKFW4='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WmKUxLf05tpwIVZUVzS/ak+08ddiEDsskxR5QRWIXPU='; style-src 'sha256-DWsrhWziDNQIHIYQ87/oT6b6v8H1HLvVNwxS4oaKFW4='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Letters, a rental condition report and a noise diary that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -168,7 +168,8 @@ ul#noise_list{list-style:none;margin:0;padding:0}
       <summary><h2>Letters</h2></summary>
       <div class="card">
         <p class="note">Fixed templates that you fill in. These are drafts, not legal advice. Check every line before you send one.</p>
-        <label class="fl">Kind of letter<select id="let_type"><option value="complaint">Complaint</option><option value="refund">Refund</option><option value="cancel">Cancel a service</option><option value="delete">Delete my data</option></select></label>
+        <label class="fl">Kind of letter<select id="let_type"><option value="complaint">Complaint</option><option value="refund">Refund</option><option value="cancel">Cancel a service</option><option value="delete">Delete my data</option><option value="delete-ca">Erasure Eel: delete my data (Canada)</option></select></label>
+        <p class="note" id="let_eel" hidden>Erasure Eel is a rough guide for writing to a private business under PIPEDA, not legal advice. PIPEDA gives no general right to have everything erased, and some provinces, such as Quebec, Alberta and British Columbia, have their own privacy laws. The 30 days is the time limit for answering a request to see your information. The Office of the Privacy Commissioner of Canada can help.</p>
         <div class="f2">
           <label class="fl">Your name<input id="let_name" maxlength="200" autocomplete="name"></label>
           <label class="fl">Your email (optional)<input id="let_email" maxlength="200" inputmode="email" autocomplete="email"></label>
@@ -383,11 +384,13 @@ ul#noise_list{list-style:none;margin:0;padding:0}
       list.appendChild(li);
     });
   }
+  function eel() { $("let_eel").hidden = $("let_type").value !== "delete-ca"; }
+  $("let_type").addEventListener("change", eel);
   function load() {
     INPUTS.forEach(function (k) { $(k).value = value(k); });
     if (!value("let_type")) $("let_type").value = "complaint";
     if (!value("let_date")) $("let_date").value = today();
-    rooms(); noise();
+    eel(); rooms(); noise();
   }
 
   function changed(e) {
@@ -403,7 +406,7 @@ ul#noise_list{list-style:none;margin:0;padding:0}
     function v(k) { return $(k).value.trim(); }
     function or(k, gap) { return v(k) || "[" + gap + "]"; }
     var kind = $("let_type").value, what = or("let_what", "product or service"), day = v("let_when") ? nice(v("let_when")) : "";
-    var days = /^[1-9]\d*$/.test(v("let_days")) ? v("let_days") : "14";
+    var days = /^[1-9]\d*$/.test(v("let_days")) ? v("let_days") : kind === "delete-ca" ? "30" : "14";
     var subject, body;
     if (kind === "refund") {
       subject = "Refund request: " + what;
@@ -413,6 +416,12 @@ ul#noise_list{list-style:none;margin:0;padding:0}
       subject = "Cancellation: " + what;
       body = ["Please cancel " + what + " " + (day ? "with effect from " + day : "as soon as possible") + ".",
         v("let_detail"), "Please confirm the cancellation in writing, with the date it takes effect and any final amount. Please take no further payments for it after that date."];
+    } else if (kind === "delete-ca") {
+      subject = "My personal information: deletion request under PIPEDA";
+      body = ["I am writing under Canada's Personal Information Protection and Electronic Documents Act (PIPEDA) about the personal information you hold about me" + (v("let_what") ? " in connection with " + what : "") + ".",
+        v("let_detail"), "I withdraw my consent to your collecting, using and disclosing it, subject to legal or contractual restrictions and reasonable notice. Please tell me what this withdrawal will affect.",
+        "Please destroy, erase or make anonymous any of it that you no longer need for the purposes it was collected for and that the law does not require you to keep.",
+        "Under the Individual Access principle (Principle 4.9), please also tell me what information of mine you hold, how you have used it and who you have disclosed it to. If you keep any of it, please tell me what you keep and why."];
     } else if (kind === "delete") {
       subject = "Request to delete my personal data";
       body = ["Please delete the personal data you hold about me" + (v("let_what") ? " in connection with " + what : "") + ".",

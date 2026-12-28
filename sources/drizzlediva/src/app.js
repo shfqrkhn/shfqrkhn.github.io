@@ -135,7 +135,8 @@
   }
   function draw() {
     const p = place(), d = p && data(p.id), t = now();
-    show($('first'), !p); for (const id of ['today', 'hours', 'week', 'glimmer', 'gusty', 'years']) show($(id), !!p);
+    show($('first'), !p); for (const id of ['today', 'hours', 'week', 'glimmer', 'gusty', 'years', 'play']) show($(id), !!p);
+    drawPlay(p);
     say($('store-msg'), blocked ? 'This browser is not saving data, so your places last only for this visit.' : '');
     const f = $('finder'), want = p || $('places').open ? $('dialog-slot') : $('first-slot'); if (f.parentNode !== want) want.append(f);
     $('units-' + state.units).checked = true; $('warm-' + state.warmth).checked = true;
@@ -265,6 +266,81 @@
     try { const j = await client.get(A.urls.past(p, day)); if (past === mine) { mine.j = j; render(); } }
     catch (e) { if (past === mine) say($('past-out'), 'That day could not be loaded. ' + (WHY[e.kind] || WHY.bad), 'Retry', lookUp); }
   }
+
+  /* ---- past-weather playthings: asked only on a tap, shown for the place that asked, never saved ---- */
+  let playFor = '', months = null, yarn = null;
+  let picked = null; // null until a place button is tapped: then the current place and the next two
+  const lastYear = () => new Date(now()).getFullYear() - 1;
+  const cellRow = (tag, cells) => h('tr', null, ...cells.map((c, i) => h(i && tag !== 'th' ? 'td' : 'th', { scope: tag === 'th' ? 'col' : i ? null : 'row' }, c)));
+  const table = (head, rows) => h('div', { class: 'tw' }, h('table', null, h('thead', null, cellRow('th', head)), h('tbody', null, ...rows.map(r => cellRow('td', r)))));
+  const comparing = () => (picked ? picked.filter(x => state.places.some(q => q.id === x)) : [place(), ...state.places.filter(q => q !== place())].slice(0, 3).map(q => q.id));
+  function drawPlay(p) {
+    const id = p ? spot(p) + state.units : '';
+    if (p && id !== playFor) { playFor = id; months = yarn = null; for (const x of ['mm-out', 'yy-out', 'ss-out', 'bb-out']) put($(x)); }
+    calm($('mm-places'), ...state.places.map(q => h('button', { type: 'button', class: 'btn', id: 'mm-' + q.id, 'aria-pressed': String(comparing().includes(q.id)), on: () => {
+      const set = comparing().filter(x => x !== q.id);
+      if (set.length === comparing().length) { if (set.length >= 3) return; set.push(q.id); }
+      picked = set; $('mm-' + q.id).setAttribute('aria-pressed', String(set.includes(q.id)));
+    } }, q.name)));
+    if (!$('yy-year').value) $('yy-year').value = lastYear();
+    $('yy-year').max = lastYear();
+  }
+  // One button, one job: refuses in the demo, says it is working, and drops an answer for a place no longer shown.
+  async function play(out, work) {
+    if (demo) return say($(out), 'This is off in the demo.');
+    const mine = playFor; say($(out), 'Looking it up\u2026');
+    try { const show = await work(); if (mine === playFor) { $(out).hidden = false; put($(out), ...show); } }
+    catch (e) { if (mine === playFor) say($(out), 'That could not be loaded. ' + (WHY[e.kind] || WHY.bad)); }
+  }
+  function drawMonths() {
+    if (!months) return;
+    const what = document.querySelector('input[name=mm-what]:checked').value, show = m => (what === 'heat' ? (has(m.hi) ? deg(m.hi) + ' / ' + deg(m.lo) : '\u2013') : has(m[what]) ? L.round(m[what]) + (what === 'light' ? ' h' : ' days') : '\u2013');
+    put($('mm-out'), table(['Month', ...months.map(x => x.name)], Array.from({ length: 12 }, (_, i) => [new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' }).format(Date.UTC(2001, i, 1)), ...months.map(x => show(x.m[i]))])));
+  }
+  function matchMonths() {
+    const chosen = state.places.filter(q => comparing().includes(q.id)), to = lastYear();
+    if (!chosen.length) { $('mm-out').hidden = false; return say($('mm-out'), 'Choose at least one place.'); }
+    return play('mm-out', async () => {
+      const got = await Promise.all(chosen.map(async q => ({ name: q.name, m: L.monthly(await client.get(A.urls.months(q, to - 4, to))) })));
+      months = got; setTimeout(drawMonths); return [];
+    });
+  }
+  function drawYarn(rows, year) {
+    const svg = s('svg', { viewBox: '0 0 ' + rows.length + ' 40', preserveAspectRatio: 'none', role: 'img', 'aria-label': 'One stripe for each day, January on the left. The counts are listed below.' });
+    rows.forEach((r, i) => { if (r.band !== null) svg.append(s('rect', { x: i, y: 0, width: 1.05, height: 40, fill: L.YARN[r.band][0] })); });
+    const count = L.YARN.map((y, i) => [y, i, rows.filter(r => r.band === i).length]).filter(x => x[2]), gaps = rows.filter(r => r.band === null).length;
+    return [h('p', null, year + ': ' + rows.length + ' rows' + (gaps ? ', ' + gaps + ' with no reading' : '') + '.'), svg,
+      h('ul', { class: 'plain' }, ...count.map(([y, i, n]) => { const dot = h('span', { class: 'swatch', 'aria-hidden': 'true' }); dot.style.background = y[0]; return h('li', null, dot, y[1] + ', ' + L.yarnRange(i, state.units) + ': ' + n + (n === 1 ? ' row' : ' rows')); })),
+      h('button', { type: 'button', class: 'btn', id: 'yy-save', on: () => download('yarn-yearbook-' + year + '.csv', 'text/csv', 'row,date,high_' + state.units + ',colour\n' + rows.map((r, i) => [i + 1, r.date, r.temp === null ? '' : L.temp(r.temp, state.units), r.band === null ? '' : L.YARN[r.band][1]].join(',')).join('\n') + '\n') }, 'Save the row list (CSV)')];
+  }
+  function yarnYear() {
+    const p = place(), year = Number($('yy-year').value);
+    if (!(Number.isInteger(year) && year >= 1940 && year <= lastYear())) { $('yy-out').hidden = false; return say($('yy-out'), 'Choose a full year from 1940 to ' + lastYear() + '.'); }
+    return play('yy-out', async () => drawYarn(L.blanket(await client.get(A.urls.yearHighs(p, year))), year));
+  }
+  function sunSums() {
+    const p = place(), num = id => ($(id).value === '' ? NaN : Number($(id).value)), kw = num('ss-kw'), tilt = num('ss-tilt'), ratio = num('ss-ratio'), price = num('ss-price'), cost = num('ss-cost'), year = lastYear();
+    if (!(kw > 0 && kw <= 1000 && tilt >= 0 && tilt <= 90 && ratio >= 30 && ratio <= 100 && price >= 0 && cost >= 0)) { $('ss-out').hidden = false; return say($('ss-out'), 'Fill in every box, including your price and cost.'); }
+    return play('ss-out', async () => {
+      const sun = L.sunYear(await client.get(A.urls.sun(p, year, Math.round(tilt), document.querySelector('input[name=ss-face]:checked').value))), r = L.solar(sun, kw, ratio / 100, price, cost);
+      return [h('p', null, h('strong', null, 'About ' + r.kwh + ' kWh a year'), ', worth about ' + r.money + ' at your price (' + year + ' sunlight: ' + sun + ' kWh per square metre of panel face).'),
+        h('p', null, r.years === null ? 'No payback time: give a price and a cost above zero.' : 'Simple payback: about ' + r.years + ' years.')];
+    });
+  }
+  function birthdayWeather() {
+    const p = place(), born = $('bb-born').value, todayDate = L.zoned(now(), p.tz || Intl.DateTimeFormat().resolvedOptions().timeZone).date;
+    const dates = born ? L.birthdays(born, todayDate) : [];
+    if (!dates.length) { $('bb-out').hidden = false; return say($('bb-out'), 'Choose a date of birth at least a week ago.'); }
+    const nice = d => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(d + 'T12:00Z'));
+    return play('bb-out', async () => {
+      const rows = await Promise.all(dates.map(async d => {
+        try { const x = (await client.get(A.urls.past(p, d))).daily, one = k => (typeof x[k][0] === 'number' ? x[k][0] : null); return [nice(d), deg(one('temperature_2m_max')), deg(one('temperature_2m_min')), has(one('precipitation_sum')) ? L.amount(one('precipitation_sum'), 0, state.units) || 'dry' : '\u2013']; }
+        catch (e) { if (e.kind === 'busy') throw e; return [nice(d), '\u2013', '\u2013', '\u2013']; }
+      }));
+      return [h('p', null, 'You have been here about ' + Math.round((Date.parse(todayDate) - Date.parse(born)) / 864e5).toLocaleString('en') + ' days.'), table(['Date', 'High', 'Low', 'Rain or melted snow'], rows)];
+    });
+  }
+  $('mm-go').addEventListener('click', matchMonths); $('mm-what').addEventListener('change', drawMonths); $('yy-go').addEventListener('click', yarnYear); $('ss-go').addEventListener('click', sunSums); $('bb-go').addEventListener('click', birthdayWeather);
 
   /* ---- places ---- */
   let renaming = null;

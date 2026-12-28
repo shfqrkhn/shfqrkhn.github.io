@@ -357,6 +357,23 @@ class BuzzerBeaver(unittest.TestCase):
         self.page.keyboard.press("Enter")
         self.assertTrue(self.page.evaluate("() => !!document.activeElement.closest('#rounds')"))
 
+    def test_herd_hunch_hippo_scores_the_common_answer(self):
+        self.click("Herd")
+        self.page.fill("#herdPlayers", "3")
+        self.click("Start a question")
+        self.assertTrue(self.text("#herdQuestion"))
+        for answer in ("Pizza", " pizza! ", "soup"):
+            self.click("Show the question")
+            self.page.fill("#herdAnswer", answer)
+            self.click("Hide and pass it on")
+            self.assertEqual(self.page.input_value("#herdAnswer"), "")
+        self.click("Reveal the herd")
+        shown = self.text("#herdResult")
+        self.assertIn("Player 1: 1", shown)
+        self.assertIn("Player 2: 1", shown)
+        self.assertIn("Player 3: 0", shown)
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
+
 
 if __name__ == "__main__":
     unittest.main()

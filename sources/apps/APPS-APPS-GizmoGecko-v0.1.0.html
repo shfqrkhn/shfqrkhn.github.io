@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ugdjw4LAGeHKSxiqCFPEnadktBh6y+FYdjbneRuYC8Y='; style-src 'sha256-Gi72ucksth4bMfYyLqFHDJOelYJHfwoyXuF64wIf8V0='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Hmq03LSr9IyGsHhgQroPxm5Nx1rb/sxD3Ey98vq5y2s='; style-src 'sha256-O6wfuA9zUhAuvRPv49ib2tFuF6gA+MPl2BORyTArSKI='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Test your keyboard, mouse, touch screen, game controller, screen and speakers.">
+<meta name="description" content="Test your gadgets, see inside them, try simple circuits and read plain care guides.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
 <title>GizmoGecko</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
@@ -126,6 +126,15 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 :root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
 :root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
 /* OMNEVUM KIT:END */
+select,input[type=number]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 var(--s2)}
+#tab-care summary,#tab-circuits summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+#tab-care li{margin:2px 0}
+.out{display:flex;align-items:center;min-height:44px;color:var(--acc);overflow-wrap:anywhere}
+figure{margin:var(--s3) 0}
+figure svg{display:block;width:100%;max-width:320px;height:auto;margin:0 auto;fill:var(--card);stroke:var(--fg);stroke-width:2;stroke-linejoin:round}
+figure svg text{fill:var(--fg);stroke:var(--card);stroke-width:4;paint-order:stroke;font-size:13px;font-weight:700}
+@media(prefers-reduced-motion:no-preference){figure svg g{transition:transform .4s}}
 .btn{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
 .btn[aria-pressed=true],.btn.main{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
 .btn:disabled{opacity:.55;cursor:not-allowed}
@@ -186,6 +195,8 @@ html:has(dialog[open]){scrollbar-gutter:auto;overflow:hidden}
       <button class="btn" type="button" data-tab="device">Device</button>
       <button class="btn" type="button" data-tab="help">Help</button>
       <button class="btn" type="button" data-tab="guts">Guts</button>
+      <button class="btn" type="button" data-tab="circuits">Circuits</button>
+      <button class="btn" type="button" data-tab="care">Care</button>
     </nav>
 
     <section class="card" id="tab-keys">
@@ -268,6 +279,36 @@ html:has(dialog[open]){scrollbar-gutter:auto;overflow:hidden}
       <details><summary>Fridge</summary><dl><dt>Compressor</dt><dd>Pumps the coolant round.</dd><dt>Condenser coils</dt><dd>Let the heat out into the room.</dd><dt>Expansion valve or thin tube</dt><dd>Drops the pressure so the coolant turns cold.</dd><dt>Evaporator coils</dt><dd>Soak up heat from inside.</dd><dt>Thermostat</dt><dd>Turns the compressor on and off.</dd></dl></details>
       <details><summary>LED torch</summary><dl><dt>Battery</dt><dd>Stores the power.</dd><dt>Switch</dt><dd>Opens and closes the circuit.</dd><dt>LED</dt><dd>Gives light when current flows.</dd><dt>Resistor or driver</dt><dd>Keeps the current at a safe level for the LED.</dd><dt>Reflector or lens</dt><dd>Shapes the beam.</dd></dl></details>
       <details><summary>Headphones</summary><dl><dt>Drivers</dt><dd>A coil, magnet and thin sheet that shake the air to make sound.</dd><dt>Cushions</dt><dd>Sit on or in the ear and block some noise.</dd><dt>Cable or Bluetooth chip</dt><dd>Brings the signal in.</dd><dt>Battery</dt><dd>Only in wireless or noise-cancelling models.</dd><dt>Microphones</dt><dd>In some models, for calls or noise cancelling.</dd></dl></details>
+      <h3>PartParade: drawn take-apart views</h3>
+      <p class="note">Simplified drawings, not repair instructions. Real models differ.</p>
+      <div id="parade"></div>
+    </section>
+
+    <section class="card" id="tab-circuits" hidden>
+      <h2>GateGaggle: logic gates</h2>
+      <label class="field">Gate <select id="gate"><option value="AND">AND</option><option value="OR">OR</option><option value="NOT">NOT</option><option value="NAND">NAND</option><option value="NOR">NOR</option><option value="XOR">XOR</option><option value="XNOR">XNOR</option></select></label>
+      <ul class="chk"><li><label><input type="checkbox" id="inA"><span>Input A</span></label></li><li id="bRow"><label><input type="checkbox" id="inB"><span>Input B</span></label></li></ul>
+      <p class="big" id="gateOut" role="status"></p>
+      <div class="tw"><table id="truth"><thead></thead><tbody></tbody></table></div>
+      <h3>ResistorRainbow: colour bands</h3>
+      <div class="pair"><label class="field">Band 1 <select id="b1"><option value="1">brown</option><option value="2">red</option><option value="3">orange</option><option value="4">yellow</option><option value="5">green</option><option value="6">blue</option><option value="7">violet</option><option value="8">grey</option><option value="9">white</option></select></label><label class="field">Band 2 <select id="b2"><option value="0">black</option><option value="1">brown</option><option value="2">red</option><option value="3">orange</option><option value="4">yellow</option><option value="5">green</option><option value="6">blue</option><option value="7">violet</option><option value="8">grey</option><option value="9">white</option></select></label><label class="field">Multiplier <select id="mult"><option value="0">black</option><option value="1">brown</option><option value="2">red</option><option value="3">orange</option><option value="4">yellow</option><option value="5">green</option><option value="6">blue</option><option value="-1">gold</option><option value="-2">silver</option></select></label><label class="field">Tolerance <select id="tol"><option value="1">brown</option><option value="2">red</option><option value="5">gold</option><option value="10">silver</option></select></label></div>
+      <p class="big" id="bandOut" role="status"></p>
+      <h3>Resistor for one LED</h3>
+      <div class="pair"><label class="field">Supply volts <input id="vs" type="number" min="0" step="any" value="5" inputmode="decimal"></label><label class="field">LED volts <input id="vf" type="number" min="0" step="any" value="2" inputmode="decimal"></label><label class="field">LED milliamps <input id="ma" type="number" min="0" step="any" value="10" inputmode="decimal"></label></div>
+      <p id="ledOut" role="status"></p>
+      <h3>BreadboardBuddy: does the LED light?</h3>
+      <p class="note">Holes in the same numbered row are joined, and so is each power rail. Choose where each leg goes. This pretend board ignores exact voltages. On a real one use low-voltage batteries only, never mains.</p>
+      <div class="pair"><label class="field">Resistor end 1 <select id="r1"><option value="+">+ rail</option><option value="-">- rail</option><option value="1">row 1</option><option value="2">row 2</option><option value="3">row 3</option><option value="4">row 4</option><option value="5">row 5</option><option value="6">row 6</option></select></label><label class="field">Resistor end 2 <select id="r2"><option value="+">+ rail</option><option value="-">- rail</option><option value="1">row 1</option><option value="2">row 2</option><option value="3">row 3</option><option value="4">row 4</option><option value="5">row 5</option><option value="6">row 6</option></select></label><label class="field">LED long leg <select id="led1"><option value="+">+ rail</option><option value="-">- rail</option><option value="1">row 1</option><option value="2">row 2</option><option value="3">row 3</option><option value="4">row 4</option><option value="5">row 5</option><option value="6">row 6</option></select></label><label class="field">LED short leg <select id="led2"><option value="+">+ rail</option><option value="-">- rail</option><option value="1">row 1</option><option value="2">row 2</option><option value="3">row 3</option><option value="4">row 4</option><option value="5">row 5</option><option value="6">row 6</option></select></label><label class="field">Wire end 1 <select id="w1"><option value="">not used</option><option value="+">+ rail</option><option value="-">- rail</option><option value="1">row 1</option><option value="2">row 2</option><option value="3">row 3</option><option value="4">row 4</option><option value="5">row 5</option><option value="6">row 6</option></select></label><label class="field">Wire end 2 <select id="w2"><option value="">not used</option><option value="+">+ rail</option><option value="-">- rail</option><option value="1">row 1</option><option value="2">row 2</option><option value="3">row 3</option><option value="4">row 4</option><option value="5">row 5</option><option value="6">row 6</option></select></label></div>
+      <p class="big" id="boardOut" role="status"></p>
+    </section>
+
+    <section class="card" id="tab-care" hidden>
+      <h2>Care guides</h2>
+      <p class="note">Rough general guides. Menus and models differ, and details change. Ticks are not saved.</p>
+      <details><summary>CableConundrum: which cable is which</summary><ul class="plain"><li>USB-C is a plug shape, not a speed or a power level. Two cables that look the same can differ a lot.</li><li>USB data speeds run from 480 Mbit/s (USB 2.0, common on charging cables) to 5, 10, 20, 40 or 80 Gbit/s. Look for the number on the box or plug.</li><li>Charging with USB-C: cables are rated for up to 60 W, or more (100 W or 240 W) if marked so. The charger and device set the real speed.</li><li>Thunderbolt uses the USB-C shape. Thunderbolt 3 and 4 run at up to 40 Gbit/s, Thunderbolt 5 at 80 or more. You need support at both ends and a suitable cable.</li><li>HDMI: High Speed suits 1080p and some 4K; Premium High Speed (18 Gbit/s) suits 4K at 60 Hz with HDR; Ultra High Speed (48 Gbit/s) suits 4K at 120 Hz and 8K.</li><li>A dearer HDMI cable of the same certified type does not improve the picture.</li></ul></details>
+      <details><summary>BloatBouncer: apps you can usually switch off</summary><p>General advice on what is usually safe to disable. Disabling can be undone, so try one at a time and turn it back on if something breaks.</p><ul class="plain"><li>Usually safe to disable if you do not use them: preinstalled games, shopping, streaming, social and news apps, extra browsers, galleries or music players, and the maker's voice assistant.</li><li>Leave alone: Phone, your messaging app, Settings, System UI, the keyboard and home screen you use, Google Play services, the app store, and find-my-device and security apps.</li><li>If you do not know what something is, leave it.</li><li>Android, on many phones: Settings, Apps, pick the app, Disable or Uninstall.</li><li>iPhone: many built-in apps can be deleted and downloaded again from the App Store.</li></ul></details>
+      <details><summary>UpdateUmpire: is my device still getting updates?</summary><ul class="plain"><li>Look for the update screen in Settings and note the model and system version, then check the maker's page.</li><li>Windows 10 support ended on 14 October 2025. Plan: 1. Check whether the PC can run Windows 11 (the PC Health Check app). 2. If so, back up, then upgrade. 3. If not, see Microsoft's Extended Security Updates, which are time limited, while you plan a new PC or another system. 4. Do not rely on an unsupported system for banking.</li></ul><a class="out" href="https://support.microsoft.com/en-us/windows/deployment/updates-lifecycle/windows-10-support-has-ended-on-october-14-2025" rel="noopener noreferrer">Microsoft: Windows 10 end of support</a><a class="out" href="https://support.apple.com/100100" rel="noopener noreferrer">Apple: security releases</a><a class="out" href="https://support.google.com/pixelphone/answer/4457705" rel="noopener noreferrer">Google: Pixel update dates</a><a class="out" href="https://support.google.com/android/answer/7680439" rel="noopener noreferrer">Google: check your Android version</a><a class="out" href="https://security.samsungmobile.com/workScope.smsb" rel="noopener noreferrer">Samsung: security update list</a></details>
+      <details><summary>SnoopSniffer: phone spying checklist</summary><p><strong>This checklist cannot prove a phone is safe.</strong> Finding nothing does not mean nothing is there.</p><p><strong>If someone may be abusing or stalking you,</strong> changing things can alert them. Consider getting help first, from a device they cannot reach.</p><ul class="chk"><li><label><input type="checkbox"><span>Check which apps can use location, microphone and camera.</span></label></li><li><label><input type="checkbox"><span>Look for apps you do not recognise, including in device admin and accessibility settings (Android).</span></label></li><li><label><input type="checkbox"><span>Check which devices are signed in to your Apple or Google account.</span></label></li><li><label><input type="checkbox"><span>Check who you share your location with, in maps, photos and family settings.</span></label></li><li><label><input type="checkbox"><span>iPhone: run Safety Check (iOS 16 or later). Android: run a Play Protect scan.</span></label></li><li><label><input type="checkbox"><span>Take unknown tracker alerts seriously.</span></label></li><li><label><input type="checkbox"><span>Install updates, and change your screen lock and account passwords.</span></label></li></ul><a class="out" href="https://support.apple.com/guide/personal-safety/welcome/web" rel="noopener noreferrer">Apple: Personal Safety User Guide</a><a class="out" href="https://myaccount.google.com/security-checkup" rel="noopener noreferrer">Google: Security Checkup</a><a class="out" href="https://stopstalkerware.org/" rel="noopener noreferrer">Coalition Against Stalkerware</a></details>
     </section>
 
     <section class="card" id="tab-help" hidden>
@@ -550,6 +591,109 @@ Will not turn on: plug in the charger and wait 15 minutes.</textarea></label>
   $("hPrint").addEventListener("click", function () { window.print(); });
   paintSheet();
 
+  // ----- PartParade: simplified drawings; each part slides by data-dx, data-dy when taken apart -----
+  var MACHINES = [
+    ["LED torch", [["Battery", 0, 0, [["rect", { x: 55, y: 92, width: 70, height: 36, rx: 4 }]]],
+      ["Body tube", 0, -62, [["rect", { x: 45, y: 82, width: 95, height: 56, rx: 8, "fill-opacity": 0 }]]],
+      ["End cap with switch", -30, 45, [["rect", { x: 28, y: 86, width: 18, height: 48, rx: 4 }]]],
+      ["LED", 20, 45, [["circle", { cx: 148, cy: 110, r: 9 }]]],
+      ["Reflector and lens", 55, 0, [["path", { d: "M160 95 L190 76 V144 L160 125 Z" }]]]]],
+    ["Electric kettle", [["Lid", 0, -35, [["path", { d: "M80 62 Q110 40 140 62 Z" }]]],
+      ["Jug", 0, -12, [["path", { d: "M80 66 H140 L150 150 H70 Z" }]]],
+      ["Heating element", 0, 18, [["path", { d: "M80 154 q10 -10 20 0 t20 0 t20 0", "fill-opacity": 0 }]]],
+      ["Thermostat", 65, 8, [["rect", { x: 138, y: 118, width: 16, height: 24, rx: 3 }]]],
+      ["Power base", 0, 35, [["rect", { x: 64, y: 160, width: 92, height: 14, rx: 6 }]]]]],
+    ["Computer mouse", [["Top shell", 0, -55, [["path", { d: "M55 118 Q65 68 115 70 Q160 75 165 118 Z" }]]],
+      ["Scroll wheel", -45, -5, [["ellipse", { cx: 85, cy: 112, rx: 8, ry: 16 }]]],
+      ["Button switches", 55, -5, [["rect", { x: 105, y: 105, width: 14, height: 10 }], ["rect", { x: 124, y: 105, width: 14, height: 10 }]]],
+      ["Circuit board and sensor", 0, 25, [["rect", { x: 65, y: 120, width: 92, height: 10 }], ["circle", { cx: 111, cy: 134, r: 5 }]]],
+      ["Bottom shell", 0, 55, [["path", { d: "M55,140 H165 Q155,158 110,158 Q65,158 55,140 Z" }]]]]]];
+  var NS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs) { var n = document.createElementNS(NS, tag); Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); }); return n; }
+  MACHINES.forEach(function (m) {
+    var fig = el("figure"), cap = el("figcaption", m[0]), list = el("ol"), btn = el("button", "Take apart", "btn"), open = false;
+    var svg = svgEl("svg", { viewBox: "-10 0 270 220", role: "img", "aria-label": m[0] + " parts, numbered as in the list" }), groups = [];
+    m[1].forEach(function (part, i) {
+      var g = svgEl("g", { "data-dx": part[1], "data-dy": part[2] });
+      part[3].forEach(function (x) { g.appendChild(svgEl(x[0], x[1])); });
+      svg.appendChild(g); groups.push(g); list.appendChild(el("li", part[0]));
+    });
+    groups.forEach(function (g, i) { var t = svgEl("text", {}); t.textContent = String(i + 1); g.appendChild(t); });
+    btn.type = "button";
+    btn.addEventListener("click", function () {
+      open = !open; btn.textContent = open ? "Put together" : "Take apart";
+      groups.forEach(function (g) {
+        if (open) g.setAttribute("transform", "translate(" + g.getAttribute("data-dx") + " " + g.getAttribute("data-dy") + ")"); else g.removeAttribute("transform");
+      });
+    });
+    cap.appendChild(list); fig.appendChild(btn); fig.appendChild(svg); fig.appendChild(cap); $("parade").appendChild(fig);
+    fig.place = function () {   // number each part at its top left corner; it can be measured only when shown
+      groups.forEach(function (g) {
+        var t = g.lastChild, b = g.firstChild.getBBox();
+        t.setAttribute("x", b.x + 3); t.setAttribute("y", b.y + 12);
+      });
+    };
+  });
+
+  // ----- logic gates -----
+  var GATES = { AND: function (a, b) { return a && b; }, OR: function (a, b) { return a || b; }, NOT: function (a) { return !a; },
+    NAND: function (a, b) { return !(a && b); }, NOR: function (a, b) { return !(a || b); }, XOR: function (a, b) { return a !== b; }, XNOR: function (a, b) { return a === b; } };
+  function paintGate() {
+    var name = $("gate").value, f = GATES[name], one = name === "NOT", a = $("inA").checked, b = $("inB").checked;
+    $("bRow").hidden = one;
+    $("gateOut").textContent = "Output lamp: " + (f(a, b) ? "on (1)" : "off (0)");
+    var head = document.querySelector("#truth thead"), body = document.querySelector("#truth tbody");
+    head.textContent = ""; body.textContent = "";
+    var h = head.appendChild(el("tr"));
+    (one ? ["A", "Output"] : ["A", "B", "Output"]).forEach(function (t) { h.appendChild(el("th", t)); });
+    (one ? [[0], [1]] : [[0, 0], [0, 1], [1, 0], [1, 1]]).forEach(function (row) {
+      var tr = body.appendChild(el("tr")), now = !!row[0] === a && (one || !!row[1] === b);
+      row.forEach(function (v) { tr.appendChild(el("td", String(v))); });
+      tr.appendChild(el("td", (f(!!row[0], !!row[1]) ? "1" : "0") + (now ? " (now)" : "")));
+    });
+  }
+  ["gate", "inA", "inB"].forEach(function (id) { $(id).addEventListener("change", paintGate); });
+
+  // ----- resistors -----
+  function ohms(v) {
+    var unit = v >= 1e6 ? [1e6, " megohms"] : v >= 1000 ? [1000, " kilohms"] : [1, " ohms"];
+    return Number((v / unit[0]).toPrecision(3)) + unit[1];
+  }
+  function paintBands() {
+    $("bandOut").textContent = ohms((10 * $("b1").value + Number($("b2").value)) * Math.pow(10, Number($("mult").value))) + ", plus or minus " + $("tol").value + "%";
+  }
+  var E12 = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82];
+  function paintLed() {
+    var vs = Number($("vs").value), vf = Number($("vf").value), ma = Number($("ma").value), r = (vs - vf) * 1000 / ma;
+    if (!(ma > 0 && vf >= 0 && r > 0 && r < 1e7)) { $("ledOut").textContent = "The supply must be higher than the LED volts, and the current above zero."; return; }
+    var pick = 0;
+    for (var d = 0.1; !pick; d *= 10) E12.forEach(function (e) { if (!pick && e * d >= r * 0.999) pick = e * d; });
+    $("ledOut").textContent = "Needed: " + ohms(r) + ". Next common value up: " + ohms(pick) + ".";
+  }
+  ["b1", "b2", "mult", "tol"].forEach(function (id) { $(id).addEventListener("change", paintBands); });
+  ["vs", "vf", "ma"].forEach(function (id) { $(id).addEventListener("input", paintLed); });
+
+  // ----- pretend breadboard: a wire joins two holes, the resistor is the only safe way to feed the LED -----
+  function judge() {
+    var w1 = $("w1").value, w2 = $("w2").value;
+    function joined(h) { return w1 && w2 && h === w2 ? w1 : h; }
+    function at(id) { return joined($(id).value); }
+    var plus = joined("+"), minus = joined("-");
+    if (plus === minus) return "Short circuit: the wire joins + straight to -. The battery would get hot. Remove it.";
+    var a = at("led1"), c = at("led2"), x = at("r1"), y = at("r2");
+    if (a === c) return "Dark: both LED legs are in the same row or joined, so current goes round it.";
+    if (a === plus && c === minus) return "No resistor in the way: too much current. A real LED could burn out.";
+    if (a === minus && c === plus) return "Dark: the LED is backwards. The long leg goes towards +.";
+    function joins(p, q) { return (x === p && y === q) || (x === q && y === p); }
+    if ((c === minus && joins(plus, a)) || (a === plus && joins(c, minus))) return "Success: the LED lights, with the resistor protecting it.";
+    if ((c === plus && joins(minus, a)) || (a === minus && joins(c, plus))) return "Dark: the LED is backwards. The long leg goes towards +.";
+    return "Dark: there is no complete loop from + through the resistor and LED to -.";
+  }
+  function paintBoard() { $("boardOut").textContent = judge(); }
+  ["r1", "r2", "led1", "led2", "w1", "w2"].forEach(function (id) { $(id).addEventListener("change", paintBoard); });
+  $("r1").value = "+"; $("r2").value = "1"; $("led1").value = "2"; $("led2").value = "-"; $("mult").value = "2";
+  paintGate(); paintBands(); paintLed(); paintBoard();
+
   // ----- tabs -----
   function show(name) {
     tab = name;
@@ -558,6 +702,7 @@ Will not turn on: plug in the charger and wait 15 minutes.</textarea></label>
     document.body.classList.toggle("help-open", name === "help");
     if (name === "touch") sizeCanvas();
     if (name === "device") paintFacts();
+    if (name === "guts") all("#parade figure").forEach(function (f) { f.place(); });
     watchPads();
   }
   all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-tab")); }); });

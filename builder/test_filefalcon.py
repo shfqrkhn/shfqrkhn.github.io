@@ -9,6 +9,7 @@ import tempfile
 import io
 import sys
 import threading
+from xml.etree import ElementTree
 import unittest
 import zipfile
 import zlib
@@ -640,6 +641,80 @@ class FileFalcon(unittest.TestCase):
         self.page.locator("#look").click()
         self.assertEqual(self.page.evaluate("() => Object.keys(localStorage)"), ["hub.prefs.v1"])
         self.assertNotIn("secret", self.page.evaluate("() => localStorage.getItem('hub.prefs.v1')"))
+
+    def test_edit_hints_are_hints_not_proof(self):
+        def tag(n, value, at):
+            return struct.pack("<HHII", n, 2, len(value) + 1, at)
+        ifd0 = 8 + 2 + 3 * 12 + 4
+        soft, changed, taken = b"Pixel Mangler 9\0", b"2002:01:01 00:00:00\0", b"2001:02:03 04:05:06\0"
+        sub = ifd0 + len(soft) + len(changed)
+        tiff = (b"II*\0" + struct.pack("<IH", 8, 3) + tag(0x131, soft[:-1], ifd0) + tag(0x132, changed[:-1], ifd0 + len(soft))
+                + struct.pack("<HHII", 0x8769, 4, 1, sub) + struct.pack("<I", 0) + soft + changed
+                + struct.pack("<H", 1) + tag(0x9003, taken[:-1], sub + 18) + struct.pack("<I", 0) + taken)
+
+        def app1(body):
+            return b"\xff\xe1" + struct.pack(">H", len(body) + 2) + body
+        xmp = (b"http://ns.adobe.com/xap/1.0/\0<x:xmpmeta><rdf:Description xmp:CreatorTool=\"Retoucher <b>X</b>\" "
+               b"photoshop:ColorMode=\"3\"/><xmpMM:History/></x:xmpmeta>")
+        plain = self.jpeg()
+        self.open("edited.jpg", plain[:2] + app1(b"Exif\0\0" + tiff) + app1(xmp) + b"\xff\xeb\x00\x08jumbc2pa" + plain[2:])
+        hints = self.text("#edits")
+        for part in ("Pixel Mangler 9", "2002:01:01 00:00:00", "Retoucher <b>X</b>", "Photoshop", "editing history", "Content Credentials"):
+            self.assertIn(part, hints)
+        self.assertIn("not proof", self.text("#details"))
+        self.open("trip.jpg", self.jpeg())
+        self.assertIn("No editing traces", self.text("#edits"))
+        self.assertIn("not mean", self.text("#edits"))
+
+    def test_chat_keepsake_book(self):
+        self.paper("Keepsake Kookaburra")
+        chat = ("[2024-01-02, 10:15:30 PM] Sam: hello <img src=x onerror=alert(1)>\n"
+                "second line\n"
+                "1/3/24, 09:00 - Alex: morning\n"
+                "1/3/24, 09:01 - Alex added Sam\n")
+        self.page.fill("#chatTitle", "Our chat")
+        self.page.locator("#chatFile").set_input_files({"name": "c.txt", "mimeType": "text/plain", "buffer": chat.encode()})
+        self.page.wait_for_selector("#paperOut .msg")
+        book = self.text("#paperOut")
+        for part in ("Our chat", "2024-01-02", "Sam", "hello <img src=x onerror=alert(1)>", "second line", "morning", "Alex added Sam"):
+            self.assertIn(part, book)
+        self.assertEqual(self.page.locator("#paperOut .msg").count(), 2)
+        self.assertEqual(self.page.locator("#paperOut img").count(), 0)
+        self.assertIn("2 messages", self.text("#paperNote"))
+        self.paper_fits()
+        self.print_out()
+
+    def test_chat_keepsake_book_needs_a_chat(self):
+        self.paper("Keepsake Kookaburra")
+        self.page.fill("#chatText", "just some words")
+        self.page.locator("#chatText").dispatch_event("change")
+        self.assertIn("No chat messages", self.text("#paperNote"))
+        self.paper_nothing_prints()
+
+    def test_chat_book_controls_and_preview_are_styled_on_screen(self):
+        self.paper("Keepsake Kookaburra")
+        self.page.fill("#chatText", "1/3/24, 09:00 - Sam: hello\nsecond line")
+        self.page.locator("#chatText").dispatch_event("change")
+        got = self.page.evaluate("""() => { const f = document.getElementById('chatFile'), c = document.querySelector('#paperOut .chat');
+            return [f.getBoundingClientRect().height >= 43.5, getComputedStyle(c).whiteSpace]; }""")
+        self.assertEqual(got, [True, "pre-wrap"])
+
+    def test_slideshow_sloth_saves_powerpoint(self):
+        self.page.fill("#deckText", "Trip <plan> & \"notes\"\nPack bags\n- Buy snacks\n\nSecond slide\nThe end\x01")
+        with self.page.expect_download() as got:
+            self.page.click("#deckSave")
+        self.assertEqual(got.value.suggested_filename, "slides.pptx")
+        with zipfile.ZipFile(got.value.path()) as z:
+            self.assertIsNone(z.testzip())
+            parts = {n: ElementTree.fromstring(z.read(n)) for n in z.namelist()}
+        for name in ("[Content_Types].xml", "ppt/presentation.xml", "ppt/slideMasters/slideMaster1.xml",
+                     "ppt/slideLayouts/slideLayout1.xml", "ppt/theme/theme1.xml", "ppt/slides/slide2.xml"):
+            self.assertIn(name, parts)
+        self.assertNotIn("ppt/slides/slide3.xml", parts)
+        words = [t.text for t in parts["ppt/slides/slide1.xml"].iter("{http://schemas.openxmlformats.org/drawingml/2006/main}t")]
+        self.assertEqual(words, ["Trip <plan> & \"notes\"", "Pack bags", "Buy snacks"])
+        self.assertIn("2 slides", self.text("#deckNote"))
+        self.assertEqual(self.page.evaluate("() => Object.keys(localStorage)"), [])
 
     def test_fits_narrow_screen_in_light_and_dark(self):
         wide = ",".join("column%d" % n for n in range(30))

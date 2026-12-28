@@ -399,6 +399,61 @@ class PantryPanda(unittest.TestCase):
                     .filter(e => !e.labels.length && !e.getAttribute('aria-label')).map(e => e.outerHTML)""")
                 self.assertEqual(unnamed, [], name)
 
+    def test_allergen_anteater_catches_common_names(self):
+        self.tab("Allergens")
+        for box in ("gluten", "milk", "egg", "peanut", "treenut", "fish", "crustacean", "mollusc", "vegetarian", "vegan"):
+            self.page.check("#diet-" + box)
+        cases = {
+            "mixed nuts": ["Peanuts", "Tree nuts"],
+            "rolled oats, oatmeal, bulgur, farro, durum": ["Gluten"],
+            "haddock": ["Fish", "Not vegetarian", "Not vegan"],
+            "trout, mackerel": ["Fish"],
+            "tuna": ["Fish", "Not vegetarian", "Not vegan"],
+            "crab": ["Crustaceans", "Not vegetarian", "Not vegan"],
+            "scampi, langoustine": ["Crustaceans"],
+            "calamari": ["Molluscs", "Not vegetarian", "Not vegan"],
+            "duck": ["Not vegetarian", "Not vegan"],
+            "veal, worcestershire": ["Not vegetarian", "Not vegan"],
+            "chestnut nougat": ["Tree nuts"],
+            "buttermilk, parmesan, mozzarella, custard, lactose": ["Milk", "Not vegan"],
+            "shellfish": ["Crustaceans", "Molluscs"],
+        }
+        for text, wanted in cases.items():
+            with self.subTest(text):
+                self.page.fill("#dietText", text)
+                self.click("Check ingredients")
+                said = self.page.locator("#dietOut").inner_text()
+                for name in wanted:
+                    self.assertIn(name + ": ", said)
+
+    def test_allergen_anteater_knows_official_names(self):
+        self.tab("Allergens")
+        for box in ("gluten", "milk", "fish", "mollusc", "sesame", "sulphite"):
+            self.page.check("#diet-" + box)
+        for text, group in (("khorasan flour", "Gluten"), ("kamut", "Gluten"), ("mascarpone", "Milk"), ("quark", "Milk"),
+                            ("fromage frais", "Milk"), ("cantal", "Milk"), ("sea bass", "Fish"), ("flounder", "Fish"),
+                            ("winkles", "Molluscs"), ("periwinkle", "Molluscs"), ("gingelly oil", "Sesame"),
+                            ("sodium metabisulphite", "Sulphites"), ("sodium bisulfite", "Sulphites"),
+                            ("preservative: sulphur dioxide", "Sulphites"), ("sulfur dioxide", "Sulphites")):
+            self.page.fill("#dietText", text)
+            self.click("Check ingredients")
+            self.assertIn(group + ": ", self.page.locator("#dietOut").inner_text(), text)
+
+    def test_allergen_anteater_flags_listed_words_and_promises_nothing(self):
+        self.tab("Allergens")
+        self.page.check("#diet-milk")
+        self.page.check("#diet-peanut")
+        self.page.fill("#dietText", "Plain flour, BUTTER, eggplant, peanuts")
+        self.click("Check ingredients")
+        said = self.page.locator("#dietOut").inner_text()
+        self.assertIn("Milk: butter", said)
+        self.assertIn("Peanuts: peanuts", said)
+        self.assertNotIn("Egg", said)
+        self.page.fill("#dietText", "rice, water")
+        self.click("Check ingredients")
+        self.assertIn("not a promise", self.page.locator("#dietOut").inner_text())
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
+
 
 if __name__ == "__main__":
     unittest.main()

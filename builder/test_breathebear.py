@@ -354,6 +354,40 @@ class BreatheBear(unittest.TestCase):
         self.click("Stop")
         self.assertLessEqual(self.saved()["log"][-1]["seconds"], 300)
 
+    def test_huff_hamster_listens_and_lets_go_of_the_microphone(self):
+        # SPY fakes AudioContext, so the microphone and the analyser are faked here too
+        self.page.evaluate("""() => { window.__tracks = [{ readyState: 'live', stop() { this.readyState = 'ended'; } }];
+            window.AudioContext = class {
+              createAnalyser() { return { getFloatTimeDomainData(b) { b.fill(0.1); } }; }
+              createMediaStreamSource() { return { connect() {} }; }
+              resume() {} close() {} };
+            navigator.mediaDevices.getUserMedia = async () => ({ getTracks: () => window.__tracks }); }""")
+        self.click("Listen to my breathing")
+        for _ in range(20):
+            self.page.wait_for_timeout(100)
+            self.page.clock.run_for(200)
+        self.assertGreater(self.page.evaluate("Number(document.getElementById('huffLevel').value)"), 0)
+        self.click("Stop listening")
+        self.assertEqual(self.page.evaluate("window.__tracks.map(t => t.readyState)"), ["ended"])
+        note = self.page.locator("#huff").inner_text().lower()
+        self.assertIn("not medical", note)
+        self.assertIn("never", note)
+
+    def test_huff_hamster_lets_go_if_the_tab_is_hidden_before_the_microphone_arrives(self):
+        self.page.evaluate("""() => { window.__tracks = [{ readyState: 'live', stop() { this.readyState = 'ended'; } }];
+            navigator.mediaDevices.getUserMedia = () => new Promise(done => window.__give = () => done({ getTracks: () => window.__tracks })); }""")
+        self.click("Listen to my breathing")
+        self.page.evaluate("""() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+            document.dispatchEvent(new Event('visibilitychange')); window.__give(); }""")
+        self.page.wait_for_function("() => window.__tracks[0].readyState === 'ended'")
+        self.assertTrue(self.page.locator("#huffStop").is_disabled())
+        self.assertFalse(self.page.locator("#huffStart").is_disabled())
+
+    def test_huff_hamster_says_when_the_microphone_is_refused(self):
+        self.page.evaluate("() => { navigator.mediaDevices.getUserMedia = async () => { throw new Error('no'); }; }")
+        self.click("Listen to my breathing")
+        self.page.wait_for_function("() => document.getElementById('huffSay').textContent.includes('could not')")
+
 
 if __name__ == "__main__":
     unittest.main()

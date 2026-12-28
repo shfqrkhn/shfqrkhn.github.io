@@ -889,6 +889,62 @@ class Suite:
             t.p.screenshot(path=str(pathlib.Path(self.shots) / (name + ".png")), full_page=full)
 
 
+@journey
+def playthings(s):
+    m = Mock()
+    stamp = lambda d: int(dt.datetime.fromisoformat(d).replace(tzinfo=dt.timezone.utc).timestamp())
+
+    def days(q):
+        a, b = (dt.date.fromisoformat(q[k]) for k in ("start_date", "end_date"))
+        return [stamp((a + dt.timedelta(i)).isoformat()) for i in range((b - a).days + 1)]
+
+    def past(route, q):
+        t = days(q)
+        body = dict(time=t, temperature_2m_max=[21] * len(t), temperature_2m_min=[9] * len(t), precipitation_sum=[4] * len(t))
+        if "daylight_duration" in q["daily"]:
+            body["daylight_duration"] = [36000] * len(t)
+        m.json(route, dict(utc_offset_seconds=0, daily=body))
+
+    def history(route, q):
+        t = days(q)
+        if "hourly" in q:
+            return m.json(route, dict(hourly=dict(global_tilted_irradiance=[150] * 8760)))
+        if q["daily"] == "temperature_2m_max":
+            return m.json(route, dict(utc_offset_seconds=0, daily=dict(time=t, temperature_2m_max=[21] * len(t))))
+        m.json(route, m.history(q))
+
+    m.plan["past"], m.plan["history"] = past, history
+    t = Tab(s, m)
+    t.add("Ottawa"); t.add("Tokyo"); t.idle()
+    calls = len(m.calls)
+    check("the playthings ask nothing until opened and tapped", not any("daylight" in u or "tilted" in u for _, u in m.calls), m.calls)
+    for name in ("Month Matchmaker", "Yarn Yearbook", "Sunbeam Sums", "Birthday Barometer"):
+        t.p.locator("#play summary", has_text=name).click()
+    check("opening them asks nothing either", len(m.calls) == calls, m.calls[calls:])
+    t.p.click("#mm-go")
+    check("Month Matchmaker compares the saved places month by month", t.has("#mm-out", "Jan") and "Ottawa" in t.text("#mm-out") and "Tokyo" in t.text("#mm-out"), t.text("#mm-out"))
+    check("each month shows heat", "21\u00b0" in t.text("#mm-out"), t.text("#mm-out"))
+    t.p.click("label[for=mm-what-light]")
+    check("and daylight on a second look", t.has("#mm-out", "10 h"), t.text("#mm-out"))
+    t.p.fill("#yy-year", "2025"); t.p.click("#yy-go")
+    check("Yarn Yearbook counts rows by colour", t.has("#yy-out", "Orange") and "365 rows" in t.text("#yy-out"), t.text("#yy-out"))
+    check("and draws one stripe a day", t.p.locator("#yy-out svg rect").count() == 365)
+    with t.p.expect_download() as d:
+        t.p.click("#yy-save")
+    rows = pathlib.Path(d.value.path()).read_text("utf-8").strip().splitlines()
+    check("the row list can be saved", len(rows) == 366 and rows[1].startswith("1,2025-01-01,21,Orange"), rows[:3])
+    t.p.fill("#ss-kw", "4"); t.p.fill("#ss-price", "0.2"); t.p.fill("#ss-cost", "8000"); t.p.click("#ss-go")
+    check("Sunbeam Sums gives energy, savings and payback", t.has("#ss-out", "4205 kWh") and "841" in t.text("#ss-out") and "9.5 years" in t.text("#ss-out"), t.text("#ss-out"))
+    t.p.fill("#bb-born", "2000-06-01"); t.p.click("#bb-go")
+    check("Birthday Barometer tells the weather on past birthdays", t.has("#bb-out", "1 Jun 2000") and "days" in t.text("#bb-out"), t.text("#bb-out"))
+    check("no sideways scroll with everything open", t.p.evaluate("document.documentElement.scrollWidth<=360"))
+    check("controls are at least 44 px high", t.p.evaluate("[...document.querySelectorAll('#play summary,#play button,#play label.opt,#play input:not([type=radio])')].every(e=>e.getBoundingClientRect().height>=43.5)"))
+    kept = json.dumps(t.saved())
+    check("nothing from the playthings is saved", "2000-06-01" not in kept and "ss-" not in kept and '"cost"' not in kept, kept)
+    check("no errors or stray calls", not t.errors and not m.stray, (t.errors, m.stray))
+    t.close()
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--only", default=""); ap.add_argument("--page", default="apps/drizzlediva-weather/index.html"); ap.add_argument("--engine", default="chromium"); ap.add_argument("--shots"); ap.add_argument("--shard", default="1/1")
     a = ap.parse_args(); s = Suite(); s.shots = a.shots

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pbDhOJ8s7279ebljr68Eueif0s7smeu4YYbDeG72hjA='; style-src 'sha256-8dY7lFeyLjfZVUgHuTdWAzn8FEOohmkCqL/wYF2Z97k='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rcWPBvejXk1m7UOUiFJ7NpUrF7B7+g41yDKgJC23W68='; style-src 'sha256-fZLM9KOu2D9OQN9Egu7NePAv4U3h53tp6LgTH5zhi7o='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Sums and lists that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -126,7 +126,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 :root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
 :root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
 /* OMNEVUM KIT:END */
-select,input[type=text],input[type=number]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+select,textarea,input[type=text],input[type=number],input[type=date],input[type=time]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .btn{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
 .btn[aria-pressed=true],.btn.main{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin:var(--s2) 0}
@@ -156,6 +156,12 @@ select,input[type=text],input[type=number]{font:inherit;color:inherit;min-height
 .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:var(--s2) 0}
 #warn{margin:var(--s2) 0;padding-left:1.2em}
 #msg{min-height:1.5em;margin:var(--s2) 0}
+#tMap,#skyMap{display:block;width:100%;height:auto;max-height:70vh;background:var(--card);border:1px solid var(--line);fill:none;stroke:var(--fg)}
+#tMap .path{stroke:var(--acc);stroke-width:2px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+#tMap .me{fill:var(--fg);stroke:var(--bg)}
+#skyMap .star{fill:var(--fg);stroke:none}
+#skyMap text{fill:var(--fg);stroke:none;font:7px var(--type-ui)}
+a.out{display:flex;align-items:center;min-height:44px;color:var(--acc)}
 input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 </style>
 </head>
@@ -178,6 +184,11 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn" type="button" data-tab="food">Food</button>
       <button class="btn" type="button" data-tab="camp">Camp</button>
       <button class="btn" type="button" data-tab="bridge">Long weekends</button>
+      <button class="btn" type="button" data-tab="trail">Trail</button>
+      <button class="btn" type="button" data-tab="sky">Sky</button>
+      <button class="btn" type="button" data-tab="seat">Seat</button>
+      <button class="btn" type="button" data-tab="meet">Meet</button>
+      <button class="btn" type="button" data-tab="links">Elsewhere</button>
     </nav>
     <p id="msg" role="status"></p>
 
@@ -252,6 +263,74 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <ul class="foods" id="bHolidays"></ul>
       <p class="note">Check with your employer before booking. Dates are worked out by rule, using today's holidays for every year, so other years may differ. A holiday that falls on a weekend is assumed to move to the next free weekday; your employer may choose another day or pay instead. Workplace and union agreements can add or swap days. This is not legal advice.</p>
       <p class="note">Sources: Vacations and holidays (federally regulated): canada.ca/en/services/jobs/workplace/federal-labour-standards/vacations-holidays.html. Ontario, Your guide to the Employment Standards Act, public holidays: ontario.ca/document/your-guide-employment-standards-act/public-holidays. The Ontario page was not read directly when this list was made; check it.</p>
+    </section>
+
+    <section class="card" id="tab-trail" hidden>
+      <h2>Breadcrumb Buddy: follow a recorded trail</h2>
+      <p class="note">Open a GPX file and see where you are against it. There is no background map, and a phone position can be tens of metres out. Do not rely on this alone in the wild. Nothing here is saved.</p>
+      <label class="field">Trail file (GPX) <input id="gpx" type="file" accept=".gpx,application/gpx+xml"></label>
+      <p id="tSay" role="status"></p>
+      <svg id="tMap" viewBox="0 0 100 100" role="img" aria-label="Shape of the trail, north at the top. Ring: start. Square: end. Dot: you."></svg>
+      <div class="row"><button class="btn" type="button" id="follow" disabled>Follow me</button></div>
+    </section>
+
+    <section class="card" id="tab-sky" hidden>
+      <h2>Twinkle Tracker: star map</h2>
+      <p class="note">About fifty bright stars for a place and time. A rough guide: no planets or Moon, and nothing about cloud or hills. Nothing here is saved.</p>
+      <div class="fields">
+        <label>Latitude (north is plus) <input id="skyLat" type="number" min="-90" max="90" step="any"></label>
+        <label>Longitude (east is plus) <input id="skyLon" type="number" min="-180" max="180" step="any"></label>
+        <label>Date <input id="skyDate" type="date"></label>
+        <label>Time <input id="skyTime" type="time"></label>
+        <label>Hours ahead of UTC <input id="skyZone" type="number" min="-14" max="14" step="0.25"></label>
+        <button class="btn" type="button" data-here="sky">Use my position</button>
+      </div>
+      <div class="row"><button class="btn main" type="button" id="skyGo">Show sky</button></div>
+      <p id="skySay" role="status"></p>
+      <svg id="skyMap" viewBox="0 0 200 200" role="img" aria-label="Round sky map: overhead in the middle, horizon at the rim, north at the top, east on the left. The stars are listed below." hidden></svg>
+      <ul class="plain" id="skyStars"></ul>
+      <h3>Eclipse Expectations: the next eight</h3>
+      <p class="note">Worked out on this device from the date above, using mean orbit formulas. A guide to dates only. For a lunar eclipse it says whether your Sun is down at the peak; where a solar eclipse can be seen is not worked out, so check an official source. Never look at the Sun without proper eclipse glasses.</p>
+      <ul class="foods" id="eclipses"></ul>
+    </section>
+
+    <section class="card" id="tab-seat" hidden>
+      <h2>Shady Seat Sleuth: which side gets the sun?</h2>
+      <p class="note">For a bus, train or plane seat, at one place, time and direction of travel. Roads turn and flights curve, so treat it as a guide. Nothing here is saved.</p>
+      <div class="fields"><label>Travelling towards <select id="heading"><option value="0">North</option><option value="45">North-east</option><option value="90">East</option><option value="135">South-east</option><option value="180">South</option><option value="225">South-west</option><option value="270">West</option><option value="315">North-west</option></select></label></div>
+      <div class="fields">
+        <label>Latitude (north is plus) <input id="seatLat" type="number" min="-90" max="90" step="any"></label>
+        <label>Longitude (east is plus) <input id="seatLon" type="number" min="-180" max="180" step="any"></label>
+        <label>Date <input id="seatDate" type="date"></label>
+        <label>Time <input id="seatTime" type="time"></label>
+        <label>Hours ahead of UTC <input id="seatZone" type="number" min="-14" max="14" step="0.25"></label>
+        <button class="btn" type="button" data-here="seat">Use my position</button>
+      </div>
+      <div class="row"><button class="btn main" type="button" id="seatGo">Which side?</button></div>
+      <p id="seatSay" role="status"></p>
+    </section>
+
+    <section class="card" id="tab-meet" hidden>
+      <h2>Halfway Huddle: a fair meeting point</h2>
+      <p class="note">The point that keeps the longest trip as short as possible, in straight lines over the globe. It ignores roads, water and timetables, so it may not be somewhere you can go. Nothing here is saved.</p>
+      <label class="field">2 to 6 starting points, one per line: latitude, longitude <textarea id="spots" rows="6" placeholder="45.42, -75.70&#10;43.65, -79.38"></textarea></label>
+      <div class="row"><button class="btn main" type="button" id="meetGo">Find the middle</button></div>
+      <ul class="foods" id="meetOut" aria-live="polite"></ul>
+    </section>
+
+    <section class="card" id="tab-links" hidden>
+      <h2>Look it up elsewhere</h2>
+      <p class="note">These need live records that TripTapir does not fetch. Each link opens another website in a new tab. TripTapir sends it nothing about you.</p>
+      <ul class="foods">
+        <li><b>Plants and animals nearby</b><a class="out" href="https://www.inaturalist.org/" target="_blank" rel="noopener noreferrer">iNaturalist</a> <span class="note">(a shared record of sightings by the public)</span></li>
+        <li><b>Rocks underfoot</b><a class="out" href="https://macrostrat.org/map" target="_blank" rel="noopener noreferrer">Macrostrat geologic map</a> <span class="note">(a university research project)</span></li>
+        <li><b>History near you, Canada</b><a class="out" href="https://www.pc.gc.ca/apps/dfhd/" target="_blank" rel="noopener noreferrer">Parks Canada: Directory of Federal Heritage Designations</a></li>
+        <li><b>History near you, United States</b><a class="out" href="https://www.nps.gov/subjects/nationalregister/index.htm" target="_blank" rel="noopener noreferrer">US National Register of Historic Places</a></li>
+        <li><b>Where water runs, Canada</b><a class="out" href="https://wateroffice.ec.gc.ca/" target="_blank" rel="noopener noreferrer">Water Office: river levels and flows</a></li>
+        <li><b>Weather along a route, Canada</b><a class="out" href="https://weather.gc.ca/" target="_blank" rel="noopener noreferrer">Environment and Climate Change Canada</a> <span class="note">(look up each stop)</span></li>
+        <li><b>Weather along a route, United States</b><a class="out" href="https://www.weather.gov/" target="_blank" rel="noopener noreferrer">US National Weather Service</a> <span class="note">(look up each stop)</span></li>
+        <li><b>Where your town was long ago, United States</b><a class="out" href="https://ngmdb.usgs.gov/topoview/" target="_blank" rel="noopener noreferrer">USGS topoView: old topographic maps</a></li>
+      </ul>
     </section>
 
     <section class="card">
@@ -611,11 +690,201 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   ["input", "change"].forEach(function (name) { ["bYear", "bArea", "bTake"].forEach(function (id) { $(id).addEventListener(name, paintBridge); }); });
   paintBridge();
 
+  // ----- shared sums: positions, distances, the Sun -----
+  var RAD = Math.PI / 180;
+  function mod(a, n) { return ((a % n) + n) % n; }
+  function metres(a, b) {   // great circle, [lat, lon] in degrees
+    var x = Math.sin((b[0] - a[0]) * RAD / 2), y = Math.sin((b[1] - a[1]) * RAD / 2);
+    return 12742017.6 * Math.asin(Math.min(1, Math.sqrt(x * x + Math.cos(a[0] * RAD) * Math.cos(b[0] * RAD) * y * y)));
+  }
+  function far(m) { return m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(m < 100000 ? 2 : 0) + " km"; }
+  function days(ms) { return ms / 86400000 - 10957.5; }   // days from 1 January 2000, 12:00 UTC
+  function altAz(ms, lat, lon, ra, dec) {   // ra and dec in degrees; azimuth from north through east
+    var lst = 280.46061837 + 360.98564736629 * days(ms) + lon, H = (lst - ra) * RAD, p = lat * RAD, d = dec * RAD;
+    var alt = Math.asin(Math.sin(d) * Math.sin(p) + Math.cos(d) * Math.cos(p) * Math.cos(H));
+    var az = Math.atan2(-Math.sin(H) * Math.cos(d), Math.sin(d) * Math.cos(p) - Math.cos(d) * Math.cos(H) * Math.sin(p));
+    return { alt: alt / RAD, az: mod(az / RAD, 360) };
+  }
+  function sunAt(ms, lat, lon) {   // low-precision solar position
+    var d = days(ms), g = (357.529 + 0.98560028 * d) * RAD, l = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD, e = (23.439 - 0.00000036 * d) * RAD;
+    return altAz(ms, lat, lon, Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)) / RAD, Math.asin(Math.sin(e) * Math.sin(l)) / RAD);
+  }
+  var POINTS = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
+  function towards(az) { return POINTS[Math.round(az / 45) % 8]; }
+  function moment(p) {   // the place and time typed in one set of boxes, or null
+    var v = function (k) { return $(p + k).value; };
+    var lat = Number(v("Lat")), lon = Number(v("Lon")), zone = Number(v("Zone")), ms = Date.parse(v("Date") + "T" + v("Time") + "Z") - zone * 3600000;
+    if (v("Lat") === "" || v("Lon") === "" || v("Zone") === "" || !(Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && Math.abs(zone) <= 14 && isFinite(ms))) return null;
+    return { lat: lat, lon: lon, ms: ms };
+  }
+  var NEEDS = "Fill in latitude, longitude, date, time and hours from UTC.";
+  function position(ok, fail) { if (!navigator.geolocation) fail(); else navigator.geolocation.getCurrentPosition(ok, fail, { timeout: 15000 }); }
+  var clock = new Date(), two = function (n) { return (n < 10 ? "0" : "") + n; };
+  ["sky", "seat"].forEach(function (p) {
+    $(p + "Date").value = clock.getFullYear() + "-" + two(clock.getMonth() + 1) + "-" + two(clock.getDate());
+    $(p + "Time").value = two(clock.getHours()) + ":" + two(clock.getMinutes());
+    $(p + "Zone").value = -clock.getTimezoneOffset() / 60;
+  });
+  all("[data-here]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var p = b.getAttribute("data-here");
+      position(function (at) { $(p + "Lat").value = at.coords.latitude.toFixed(3); $(p + "Lon").value = at.coords.longitude.toFixed(3); },
+        function () { say("Your position is not available. Type it in instead."); });
+    });
+  });
+
+  // ----- Breadcrumb Buddy -----
+  var trail = null, watch = null, view = null;
+  function readTrail(text) {   // read as text: the browser's XML parser writes inline styles on a bad file, which this page's policy refuses
+    var before;
+    do { before = text; text = text.replace(/<!--[\s\S]*?-->/g, ""); } while (text !== before);
+    if (!/<(\w+:)?gpx\b/.test(text)) return null;
+    var found = text.match(/<(\w+:)?trkpt\b[^>]*>/g) || text.match(/<(\w+:)?rtept\b[^>]*>/g) || [];
+    if (found.length < 2 || found.length > 50000) return null;
+    var out = [];
+    for (var i = 0; i < found.length; i++) {
+      var la = /\slat\s*=\s*["']([^"']+)["']/.exec(found[i]), lo = /\slon\s*=\s*["']([^"']+)["']/.exec(found[i]);
+      if (!la || !lo || !(Math.abs(Number(la[1])) <= 90 && Math.abs(Number(lo[1])) <= 180)) return null;
+      out.push([Number(la[1]), Number(lo[1])]);
+    }
+    var total = [0]; for (var k = 1; k < out.length; k++) total.push(total[k - 1] + metres(out[k - 1], out[k]));
+    return { points: out, total: total, length: total[total.length - 1] };
+  }
+  function flat(ref, p) { return [mod(p[1] - ref[1] + 180, 360) - 180, p[0] - ref[0]].map(function (v, i) { return v * 111195 * (i ? 1 : Math.cos(ref[0] * RAD)); }); }
+  function drawTrail(me) {
+    var svg = $("tMap"); svg.textContent = ""; if (!trail) return;
+    var ref = trail.points[0], xy = trail.points.map(function (p) { return flat(ref, p); }), box = [Infinity, Infinity, -Infinity, -Infinity];
+    xy.forEach(function (p) { box = [Math.min(box[0], p[0]), Math.min(box[1], p[1]), Math.max(box[2], p[0]), Math.max(box[3], p[1])]; });
+    var span = Math.max(box[2] - box[0], box[3] - box[1], 1), mid = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
+    view = function (p) { return [clamp(50 + (p[0] - mid[0]) * 90 / span, 2, 98), clamp(50 - (p[1] - mid[1]) * 90 / span, 2, 98)]; };
+    var step = Math.ceil(xy.length / 2000), line = xy.filter(function (p, i) { return i % step === 0 || i === xy.length - 1; }).map(function (p) { return view(p).join(","); });
+    node("polyline", { points: line.join(" "), "class": "path" }, svg);
+    var a = view(xy[0]), z = view(xy[xy.length - 1]);
+    node("circle", { cx: a[0], cy: a[1], r: 2.5 }, svg); node("rect", { x: z[0] - 2.5, y: z[1] - 2.5, width: 5, height: 5 }, svg);
+    if (me) { var m = view(flat(ref, me)); node("circle", { cx: m[0], cy: m[1], r: 2.5, "class": "me" }, svg); }
+  }
+  function placeOnTrail(me) {   // nearest point of any leg, and what is left of the trail from there
+    var best = Infinity, left = 0;
+    for (var i = 1; i < trail.points.length; i++) {
+      var a = flat(me, trail.points[i - 1]), b = flat(me, trail.points[i]), dx = b[0] - a[0], dy = b[1] - a[1], len = dx * dx + dy * dy;
+      var t = len ? clamp(-(a[0] * dx + a[1] * dy) / len, 0, 1) : 0, off = Math.hypot(a[0] + t * dx, a[1] + t * dy);
+      if (off < best) { best = off; left = trail.length - trail.total[i - 1] - t * (trail.total[i] - trail.total[i - 1]); }
+    }
+    return { off: best, left: left };
+  }
+  function stopFollowing() { if (watch !== null) navigator.geolocation.clearWatch(watch); watch = null; $("follow").textContent = "Follow me"; }
+  $("follow").addEventListener("click", function () {
+    if (watch !== null) { stopFollowing(); return; }
+    if (!navigator.geolocation) { $("tSay").textContent = "This browser cannot give your position."; return; }
+    $("follow").textContent = "Stop following"; $("tSay").textContent = "Finding you…";
+    watch = navigator.geolocation.watchPosition(function (at) {
+      var me = [at.coords.latitude, at.coords.longitude], r = placeOnTrail(me);
+      $("tSay").textContent = "You are " + far(r.off) + " from the trail, with " + far(r.left) + " to the end. Position good to about " + far(at.coords.accuracy || 0) + ".";
+      drawTrail(me);
+    }, function () { stopFollowing(); $("tSay").textContent = "Your position is not available."; }, { enableHighAccuracy: true, timeout: 20000 });
+  });
+  $("gpx").addEventListener("change", function () {
+    var file = $("gpx").files[0]; if (!file) return;
+    var use = function (text) {
+      stopFollowing(); trail = text === null ? null : readTrail(text); $("follow").disabled = !trail; drawTrail();
+      $("tSay").textContent = trail ? "Trail loaded: " + far(trail.length) + ", " + trail.points.length + " points." : "That file could not be read as a GPX trail (limit 10 MB and 50,000 points).";
+    };
+    if (file.size > 10000000) use(null); else file.text().then(use, function () { use(null); });
+    $("gpx").value = "";
+  });
+
+  // ----- Twinkle Tracker and Eclipse Expectations -----
+  // name, right ascension (hours), declination (degrees), brightness (magnitude); J2000, rounded
+  var STARS = ("Sirius,6.75,-16.7,-1.5;Canopus,6.40,-52.7,-0.7;Rigil Kentaurus,14.66,-60.8,-0.3;Arcturus,14.26,19.2,0;Vega,18.62,38.8,0;Capella,5.28,46.0,0.1;Rigel,5.24,-8.2,0.1;" +
+    "Procyon,7.66,5.2,0.3;Achernar,1.63,-57.2,0.5;Betelgeuse,5.92,7.4,0.5;Hadar,14.06,-60.4,0.6;Altair,19.85,8.9,0.8;Acrux,12.44,-63.1,0.8;Aldebaran,4.60,16.5,0.9;Antares,16.49,-26.4,1.1;" +
+    "Spica,13.42,-11.2,1.0;Pollux,7.76,28.0,1.1;Fomalhaut,22.96,-29.6,1.2;Deneb,20.69,45.3,1.3;Mimosa,12.80,-59.7,1.3;Regulus,10.14,12.0,1.4;Adhara,6.98,-29.0,1.5;Castor,7.58,31.9,1.6;" +
+    "Shaula,17.56,-37.1,1.6;Bellatrix,5.42,6.3,1.6;Elnath,5.44,28.6,1.7;Alnilam,5.60,-1.2,1.7;Alnitak,5.68,-1.9,1.8;Alioth,12.90,56.0,1.8;Dubhe,11.06,61.8,1.8;Mirfak,3.41,49.9,1.8;" +
+    "Alkaid,13.79,49.3,1.9;Mizar,13.40,54.9,2.0;Polaris,2.53,89.3,2.0;Saiph,5.80,-9.7,2.1;Alpheratz,0.14,29.1,2.1;Mintaka,5.53,-0.3,2.2;Schedar,0.68,56.5,2.2;Caph,0.15,59.2,2.3;" +
+    "Merak,11.03,56.4,2.4;Phecda,11.90,53.7,2.4;Gamma Cassiopeiae,0.95,60.7,2.5;Ruchbah,1.43,60.2,2.7;Megrez,12.26,57.0,3.3").split(";").map(function (r) { var p = r.split(","); return [p[0], Number(p[1]) * 15, Number(p[2]), Number(p[3])]; });
+  function paintSky() {
+    var m = moment("sky"), svg = $("skyMap"), list = $("skyStars"); list.textContent = ""; svg.textContent = ""; svg.toggleAttribute("hidden", !m);
+    if (!m) { $("skySay").textContent = NEEDS; $("eclipses").textContent = ""; return; }
+    var sun = sunAt(m.ms, m.lat, m.lon).alt;
+    $("skySay").textContent = sun > -6 ? "The Sun is up or only just down, so few or none of these would show." : "The sky is dark enough for bright stars, weather and lights permitting.";
+    node("circle", { cx: 100, cy: 100, r: 90 }, svg);
+    [["N", 100, 8], ["S", 100, 198], ["E", 4, 102], ["W", 196, 102]].forEach(function (c) { node("text", { x: c[1], y: c[2], "text-anchor": "middle" }, svg).textContent = c[0]; });
+    STARS.forEach(function (st) {
+      var p = altAz(m.ms, m.lat, m.lon, st[1], st[2]); if (p.alt <= 0) return;
+      var r = 90 - p.alt, x = 100 - r * Math.sin(p.az * RAD), y = 100 - r * Math.cos(p.az * RAD);
+      node("circle", { cx: x, cy: y, r: Math.max(0.8, 2.8 - st[3] * 0.7), "class": "star" }, svg);
+      if (st[3] < 1 || st[0] === "Polaris") node("text", { x: x + 4, y: y + 2 }, svg).textContent = st[0];
+      list.appendChild(el("li", st[0] + ": " + Math.round(p.alt) + "° up, towards " + towards(p.az)));
+    });
+    paintEclipses(m);
+  }
+  // Mean-phase eclipse test after Jean Meeus, Astronomical Algorithms, chapters 49 and 54. k: whole for new Moon, half for full.
+  function eclipse(k) {
+    var T = k / 1236.85, lunar = mod(k, 1) !== 0, E = 1 - 0.002516 * T - 0.0000074 * T * T;
+    var F = (160.7108 + 390.67050284 * k - 0.0016118 * T * T) * RAD; if (Math.abs(Math.sin(F)) > 0.36) return null;
+    var M = (2.5534 + 29.1053567 * k - 0.0000014 * T * T) * RAD, P = (201.5643 + 385.81693528 * k + 0.0107582 * T * T) * RAD;
+    var O = (124.7746 - 1.56375588 * k + 0.0020672 * T * T) * RAD, F1 = F - 0.02665 * RAD * Math.sin(O), A = (299.77 + 0.107408 * k - 0.009173 * T * T) * RAD;
+    var sin = Math.sin, cos = Math.cos;
+    var jde = 2451550.09766 + 29.530588861 * k + 0.00015437 * T * T + (lunar ? -0.4065 : -0.4075) * sin(P) + (lunar ? 0.1727 : 0.1721) * E * sin(M) + 0.0161 * sin(2 * P) - 0.0097 * sin(2 * F1) +
+      0.0073 * E * sin(P - M) - 0.005 * E * sin(P + M) - 0.0023 * sin(P - 2 * F1) + 0.0021 * E * sin(2 * M) + 0.0012 * sin(P + 2 * F1) + 0.0006 * E * sin(2 * P + M) - 0.0004 * sin(3 * P) - 0.0003 * E * sin(M + 2 * F1) +
+      0.0003 * sin(A) - 0.0002 * E * sin(M - 2 * F1) - 0.0002 * E * sin(2 * P - M) - 0.0002 * sin(O);
+    var p = 0.207 * E * sin(M) + 0.0024 * E * sin(2 * M) - 0.0392 * sin(P) + 0.0116 * sin(2 * P) - 0.0073 * E * sin(P + M) + 0.0067 * E * sin(P - M) + 0.0118 * sin(2 * F1);
+    var q = 5.2207 - 0.0048 * E * cos(M) + 0.002 * E * cos(2 * M) - 0.3299 * cos(P) - 0.006 * E * cos(P + M) + 0.0041 * E * cos(P - M);
+    var g = Math.abs((p * cos(F1) + q * sin(F1)) * (1 - 0.0048 * Math.abs(cos(F1))));
+    var u = 0.0059 + 0.0046 * E * cos(M) - 0.0182 * cos(P) + 0.0004 * cos(2 * P) - 0.0005 * cos(M + P), kind;
+    if (lunar) kind = (1.0128 - u - g) / 0.545 >= 1 ? "total" : 1.0128 - u - g > 0 ? "partial" : 1.5573 + u - g > 0 ? "faint (penumbral)" : null;
+    else kind = g > 1.5433 + u ? null : g > 0.9972 ? "partial" : u < 0 ? "total" : u > 0.0047 || u >= 0.00464 * Math.sqrt(1 - g * g) ? "annular" : "annular-total";
+    return kind && { ms: (jde - 2440587.5) * 86400000, lunar: lunar, kind: kind };
+  }
+  function paintEclipses(m) {
+    var box = $("eclipses"); box.textContent = "";
+    var k = Math.floor((days(m.ms) / 365.25) * 12.3685 * 2) / 2 - 1, found = 0;
+    for (var i = 0; i < 200 && found < 8; i++, k += 0.5) {
+      var e = eclipse(k); if (!e || e.ms < m.ms) continue;
+      var d = new Date(e.ms), seen = e.lunar ? (sunAt(e.ms, m.lat, m.lon).alt < 0 ? ". Sun down where you are at the peak, so the Moon should be up" : ". Daytime where you are at the peak") : "";
+      box.appendChild(el("li", d.getUTCDate() + " " + MON[d.getUTCMonth()] + " " + d.getUTCFullYear() + ": " + e.kind + (e.lunar ? " lunar" : " solar") + " eclipse, peak about " + two(d.getUTCHours()) + ":" + two(d.getUTCMinutes()) + " UTC" + seen)); found++;
+    }
+  }
+  $("skyGo").addEventListener("click", paintSky);
+
+  // ----- Shady Seat Sleuth -----
+  $("seatGo").addEventListener("click", function () {
+    var m = moment("seat"), out = $("seatSay");
+    if (!m) { out.textContent = NEEDS; return; }
+    var sun = sunAt(m.ms, m.lat, m.lon);
+    if (sun.alt <= 0) { out.textContent = "The Sun is below the horizon then, so either side will do."; return; }
+    var rel = mod(sun.az - Number($("heading").value), 360), where = "Sun " + Math.round(sun.alt) + "° up, at compass bearing " + Math.round(sun.az) + "°. ";
+    var answer = rel < 15 || rel > 345 ? "It is nearly straight ahead, so neither side is much shadier." : Math.abs(rel - 180) < 15 ? "It is behind you, ahead of neither side, so neither is much shadier."
+      : "It is on the " + (rel < 180 ? "right: Sit on the left" : "left: Sit on the right") + " for shade.";
+    out.textContent = where + answer + (sun.alt > 65 ? " It is high, so the roof may shade both sides." : "");
+  });
+
+  // ----- Halfway Huddle: smallest circle over the globe, by stepping toward the farthest point -----
+  function vec(p) { var a = p[0] * RAD, o = p[1] * RAD; return [Math.cos(a) * Math.cos(o), Math.cos(a) * Math.sin(o), Math.sin(a)]; }
+  function latLon(v) { return [Math.atan2(v[2], Math.hypot(v[0], v[1])) / RAD, Math.atan2(v[1], v[0]) / RAD]; }
+  $("meetGo").addEventListener("click", function () {
+    var out = $("meetOut"); out.textContent = "";
+    var spots = $("spots").value.split("\n").filter(function (t) { return t.trim(); }).map(function (t) {
+      var p = t.split(",").map(function (x) { return x.trim() === "" ? NaN : Number(x); });
+      return p.length === 2 && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180 ? p : null;
+    });
+    if (spots.length < 2 || spots.length > 6 || spots.indexOf(null) >= 0) { out.appendChild(el("li", "Type 2 to 6 lines, each as latitude, longitude, for example 45.42, -75.70")); return; }
+    var c = vec(spots[0]);
+    for (var i = 1; i <= 20000; i++) {
+      var mid = latLon(c), worst = 0, d = 0;
+      spots.forEach(function (p, k) { var x = metres(mid, p); if (x > d) { d = x; worst = k; } });
+      var w = vec(spots[worst]); c = c.map(function (v, j) { return v + (w[j] - v) / (i + 1); });
+      var n = Math.hypot(c[0], c[1], c[2]); if (n < 1e-9) break; c = c.map(function (v) { return v / n; });
+    }
+    var best = latLon(c);
+    out.appendChild(el("li", "Meet near " + best[0].toFixed(3) + ", " + best[1].toFixed(3)));
+    spots.forEach(function (p, k) { out.appendChild(el("li", "Start " + (k + 1) + ": " + far(metres(best, p)) + " in a straight line")); });
+  });
+
   // ----- controls -----
   function show(name) {
     all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
   }
-  all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { say(""); show(b.getAttribute("data-tab")); }); });
+  all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { say(""); stopFollowing(); show(b.getAttribute("data-tab")); }); });
   function paint() { paintPack(); paintSteps(); paintFood(); paintSite(); }
   function enter(input, button) { $(input).addEventListener("keydown", function (e) { if (e.key === "Enter") $(button).click(); }); }
   $("make").addEventListener("click", makeList);

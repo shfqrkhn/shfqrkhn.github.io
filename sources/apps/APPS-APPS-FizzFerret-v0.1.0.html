@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6ft8xtE0t0jmh1hfecZN7gIpv9xg+urshAWiFkRIANc='; style-src 'sha256-8kzVxWjVrSEQ0ZLwTWSw6XQX0LtJT7H9gGabYoV3La0='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y35TdvsV6eggSkpZ4zvWpfcXnsE3PXc1JxzsfshJjyA='; style-src 'sha256-MenNWIJWyD7vitUequk7nuaw95F1kf83h0phSDpaws0='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Science toys: falling sand, snow crystals and sound patterns.">
+<meta name="description" content="Science toys: sand, snow, sound, marbles, elements, home experiments, airflow and walkers.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
 <title>FizzFerret</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
@@ -132,6 +132,21 @@ input[type=range]{width:100%;min-width:0;min-height:44px;margin:0;accent-color:v
 .btn[aria-pressed=true],.btn.main{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
 .modes,.mats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:var(--s2) 0}
 .page h2{margin-top:0}
+.modes{grid-template-columns:repeat(4,1fr)}
+.modes .btn{padding:6px 2px}
+select{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.checks{display:flex;flex-wrap:wrap;gap:0 var(--s4);margin:var(--s2) 0}
+.checks label{display:flex;align-items:center;gap:var(--s2);min-height:44px}
+.checks input{width:24px;height:24px;accent-color:var(--acc)}
+#tab-lab summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.scroll{overflow-x:auto;margin:var(--s2) 0}
+#ptable{display:grid;grid-template-columns:repeat(18,44px);gap:2px;width:max-content}
+#ptable .btn{padding:0;min-height:48px;line-height:1.15;border-width:2px;border-radius:6px;white-space:pre-line}
+#ptable .btn[aria-pressed=false]{border-color:hsl(var(--c,0) 55% 45%)}
+#element{min-height:3em}
+#run{aspect-ratio:10/13;touch-action:none;max-width:360px}
+#air{aspect-ratio:3/2}
+#walk{aspect-ratio:2/1}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--s2);align-items:end;margin:var(--s2) 0}
 .fields label{display:flex;flex-direction:column;gap:2px;font-size:.9rem;min-width:0}
 .row{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s2) 0}
@@ -157,6 +172,11 @@ canvas{display:block;width:100%;max-width:480px;height:auto;margin:var(--s2) aut
       <button class="btn" type="button" data-tab="sand">Sand</button>
       <button class="btn" type="button" data-tab="snow">Snow</button>
       <button class="btn" type="button" data-tab="sound">Sound</button>
+      <button class="btn" type="button" data-tab="marbles">Marbles</button>
+      <button class="btn" type="button" data-tab="elements">Elements</button>
+      <button class="btn" type="button" data-tab="lab">Lab</button>
+      <button class="btn" type="button" data-tab="air">Air</button>
+      <button class="btn" type="button" data-tab="walkers">Walkers</button>
     </nav>
 
     <section class="card" id="tab-sand">
@@ -203,6 +223,50 @@ canvas{display:block;width:100%;max-width:480px;height:auto;margin:var(--s2) aut
       </div>
       <div class="row"><button class="btn" type="button" id="platePause">Pause</button><button class="btn" type="button" id="plateStep">Step</button><button class="btn" type="button" id="scatter">Scatter</button><button class="btn" type="button" id="tone">Play quiet tone</button></div>
     </section>
+
+    <section class="card" id="tab-marbles" hidden>
+      <h2>Marble Mayhem: build a marble run</h2>
+      <p class="note">Draw ramps with a finger or mouse, then drop marbles. A toy model, not real physics.</p>
+      <canvas id="run" width="200" height="260" role="img" aria-label="Marble run. Draw ramps, or use Starter run."></canvas>
+      <div class="row"><button class="btn main" type="button" id="runDrop">Drop marble</button><button class="btn" type="button" id="runStarter">Starter run</button><button class="btn" type="button" id="runClear">Clear ramps</button><button class="btn" type="button" id="runPause">Pause</button><button class="btn" type="button" id="runStep">Step</button></div>
+    </section>
+
+    <section class="card" id="tab-elements" hidden>
+      <h2>Periodic Picnic: the elements</h2>
+      <p class="note">Scroll the table sideways and tap an element. Group borders are drawn differently by different sources.</p>
+      <div class="scroll"><div id="ptable" role="group" aria-label="Periodic table"></div></div>
+      <p id="element" role="status">Pick an element.</p>
+    </section>
+
+    <section class="card" id="tab-lab" hidden>
+      <h2>Kitchen Cauldron: home experiments</h2>
+      <p class="note">Do these with an adult, on a wipeable surface, and wash hands after. Rough guides, not tested by this page.</p>
+      <details><summary>Red cabbage colour test</summary><p><strong>You need:</strong> red cabbage, warm water, clear cups, lemon juice, baking soda.</p><p><strong>Do:</strong> Soak chopped cabbage in warm water, pour the purple water into cups, then add lemon juice to one and baking soda to another.</p><p><strong>Why:</strong> The colouring changes with how acid or alkaline the water is: pinker in acid, bluer or greener in alkali.</p><p><strong>Safety:</strong> an adult handles hot water. Do not drink it.</p></details>
+      <details><summary>Fizzy volcano</summary><p><strong>You need:</strong> baking soda, vinegar, a tall cup on a tray.</p><p><strong>Do:</strong> Put a spoonful of soda in the cup and pour in a little vinegar.</p><p><strong>Why:</strong> Acid and baking soda make carbon dioxide gas, which foams up.</p><p><strong>Safety:</strong> never do this in a closed bottle. Keep it out of eyes.</p></details>
+      <details><summary>Liquid layers</summary><p><strong>You need:</strong> honey, washing-up liquid, water, cooking oil, a tall glass.</p><p><strong>Do:</strong> Pour in that order, slowly, down the side of the glass.</p><p><strong>Why:</strong> Denser liquids sit lower. They mix if poured fast.</p><p><strong>Safety:</strong> do not taste it afterwards.</p></details>
+      <details><summary>Balloon static</summary><p><strong>You need:</strong> a balloon and small bits of tissue paper.</p><p><strong>Do:</strong> Rub the balloon on your hair or a jumper and hold it near the paper.</p><p><strong>Why:</strong> Rubbing moves electric charge, and the charged balloon attracts the paper.</p><p><strong>Safety:</strong> check for latex allergy, and keep burst balloon pieces away from small children.</p></details>
+      <details><summary>Lift an ice cube with string</summary><p><strong>You need:</strong> an ice cube in water, cotton string, salt.</p><p><strong>Do:</strong> Lay the string on the cube, sprinkle a little salt, wait a minute and lift.</p><p><strong>Why:</strong> Salt melts a little ice; that water freezes again around the string.</p><p><strong>Safety:</strong> do not hold salted ice against skin.</p></details>
+      <details><summary>Oobleck</summary><p><strong>You need:</strong> about two parts cornflour to one part water, a bowl.</p><p><strong>Do:</strong> Mix slowly. Squeeze it, then let it flow.</p><p><strong>Why:</strong> It stiffens when pushed hard and flows when left alone.</p><p><strong>Safety:</strong> not for putting in mouths. Bin it; do not pour it down the drain.</p></details>
+      <details><summary>Marker colours</summary><p><strong>You need:</strong> a coffee filter or kitchen paper, washable markers, a little water.</p><p><strong>Do:</strong> Draw a dot near one end and dip only the end below the dot.</p><p><strong>Why:</strong> Water carries the dyes different distances, showing the mix.</p><p><strong>Safety:</strong> use washable markers and wipe spills.</p></details>
+      <details><summary>Dancing raisins</summary><p><strong>You need:</strong> a clear glass of fizzy water and a few raisins.</p><p><strong>Do:</strong> Drop the raisins in and watch.</p><p><strong>Why:</strong> Bubbles stick to them and lift them; at the top the bubbles pop and they sink.</p><p><strong>Safety:</strong> raisins are a choking risk for small children, and keep them away from dogs.</p></details>
+    </section>
+
+    <section class="card" id="tab-air" hidden>
+      <h2>Draught Dragon: air through a home</h2>
+      <p class="note">A very simple toy, not a ventilation design tool. It ignores warm air rising, furniture, gusts and buildings nearby.</p>
+      <canvas id="air" width="480" height="320" role="img" aria-label="Floor plan: living room, hall and bedroom, with arrows where air moves"></canvas>
+      <div class="checks"><label><input type="checkbox" id="winW" checked>West window</label><label><input type="checkbox" id="winE" checked>East window</label><label><input type="checkbox" id="winN">North window</label><label><input type="checkbox" id="winS">South window</label><label><input type="checkbox" id="door1" checked>Hall door</label><label><input type="checkbox" id="door2" checked>Bedroom door</label></div>
+      <div class="fields"><label>Wind comes from <select id="wind"><option value="W">West</option><option value="E">East</option><option value="N">North</option><option value="S">South</option></select></label></div>
+      <p id="airOut" role="status"></p>
+    </section>
+
+    <section class="card" id="tab-walkers" hidden>
+      <h2>Wobble Walkers: creatures that learn to walk</h2>
+      <p class="note">Each creature pumps its springs in a rhythm. Each round keeps the best and tries changed copies. A toy model.</p>
+      <canvas id="walk" width="480" height="240" role="img" aria-label="The best creature so far, walking"></canvas>
+      <div class="row"><button class="btn main" type="button" id="evolve">Evolve 10 rounds</button><button class="btn" type="button" id="walkReset">Start again</button><button class="btn" type="button" id="walkPause">Pause</button></div>
+      <p id="walkOut" role="status"></p>
+    </section>
   </main>
 </div>
 <script>
@@ -212,7 +276,7 @@ canvas{display:block;width:100%;max-width:480px;height:auto;margin:var(--s2) aut
   function $(id) { return document.getElementById(id); }
   function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
   var still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-  var tab = "sand", paused = { sand: still, plate: still }, frame = 0;
+  var tab = "sand", paused = { sand: still, plate: still, run: still, walk: still }, frame = 0;
 
   // ----- falling sand -----
   var EMPTY = 0, SAND = 1, WATER = 2, WALL = 3, PLANT = 4, FIRE = 5;
@@ -424,31 +488,251 @@ canvas{display:block;width:100%;max-width:480px;height:auto;margin:var(--s2) aut
     osc.onended = function () { if (audio === mine) hush(); };
   });
 
+  // ----- marble run -----
+  var run = $("run"), rc = run.getContext("2d"), ramps = [], marbles = [], from = null, to = null;
+  function starter() { return [[5, 45, 140, 85], [195, 100, 60, 150], [5, 165, 140, 205]]; }
+  function runData() {
+    var last = marbles[marbles.length - 1];
+    run.setAttribute("data-marbles", String(marbles.length));
+    if (last) { run.setAttribute("data-x", last.x.toFixed(1)); run.setAttribute("data-y", last.y.toFixed(1)); }
+  }
+  function drawRun() {
+    rc.clearRect(0, 0, run.width, run.height);
+    rc.strokeStyle = getComputedStyle(root).getPropertyValue("--fg"); rc.lineWidth = 3; rc.lineCap = "round";
+    ramps.concat(from && to ? [[from[0], from[1], to[0], to[1]]] : []).forEach(function (r) { rc.beginPath(); rc.moveTo(r[0], r[1]); rc.lineTo(r[2], r[3]); rc.stroke(); });
+    rc.fillStyle = "#c2452d";
+    marbles.forEach(function (b) { rc.beginPath(); rc.arc(b.x, b.y, 5, 0, 2 * Math.PI); rc.fill(); });
+    runData();
+  }
+  function runStep() {
+    for (var sub = 0; sub < 4; sub++) marbles.forEach(function (b) {
+      b.vy += 0.04; b.x += b.vx / 4; b.y += b.vy / 4;
+      ramps.forEach(function (r) {
+        var dx = r[2] - r[0], dy = r[3] - r[1], t = Math.max(0, Math.min(1, ((b.x - r[0]) * dx + (b.y - r[1]) * dy) / (dx * dx + dy * dy)));
+        var nx = b.x - r[0] - t * dx, ny = b.y - r[1] - t * dy, d = Math.sqrt(nx * nx + ny * ny);
+        if (d >= 6 || !d) return;
+        nx /= d; ny /= d; b.x += nx * (6 - d); b.y += ny * (6 - d);
+        var v = b.vx * nx + b.vy * ny;
+        if (v < 0) { b.vx -= 1.3 * v * nx; b.vy -= 1.3 * v * ny; }
+      });
+      if (b.x < 5) { b.x = 5; b.vx = Math.abs(b.vx) * 0.6; }
+      if (b.x > run.width - 5) { b.x = run.width - 5; b.vx = -Math.abs(b.vx) * 0.6; }
+    });
+    marbles = marbles.filter(function (b) { return b.y < run.height + 8; });
+  }
+  function at(e) { var r = run.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * run.width, (e.clientY - r.top) / r.height * run.height]; }
+  run.addEventListener("pointerdown", function (e) { e.preventDefault(); from = at(e); to = null; run.setPointerCapture(e.pointerId); });
+  run.addEventListener("pointermove", function (e) { if (from) { to = at(e); drawRun(); } });
+  run.addEventListener("pointerup", function (e) {
+    if (from) { var end = at(e); if (Math.abs(end[0] - from[0]) + Math.abs(end[1] - from[1]) > 8 && ramps.length < 60) ramps.push([from[0], from[1], end[0], end[1]]); }
+    from = to = null; drawRun();
+  });
+  run.addEventListener("pointercancel", function () { from = to = null; drawRun(); });
+  $("runDrop").addEventListener("click", function () { if (marbles.length < 30) marbles.push({ x: 25 + Math.random() * 4, y: 8, vx: 0, vy: 0 }); drawRun(); });
+  $("runStarter").addEventListener("click", function () { ramps = starter(); marbles = []; drawRun(); });
+  $("runClear").addEventListener("click", function () { ramps = []; marbles = []; drawRun(); });
+  $("runStep").addEventListener("click", function () { runStep(); drawRun(); });
+  ramps = starter();
+
+  // ----- periodic table -----
+  var ELEMENTS = ("H Hydrogen,He Helium,Li Lithium,Be Beryllium,B Boron,C Carbon,N Nitrogen,O Oxygen,F Fluorine,Ne Neon,Na Sodium,Mg Magnesium,Al Aluminium,Si Silicon,P Phosphorus,S Sulfur,Cl Chlorine,Ar Argon,"
+    + "K Potassium,Ca Calcium,Sc Scandium,Ti Titanium,V Vanadium,Cr Chromium,Mn Manganese,Fe Iron,Co Cobalt,Ni Nickel,Cu Copper,Zn Zinc,Ga Gallium,Ge Germanium,As Arsenic,Se Selenium,Br Bromine,Kr Krypton,"
+    + "Rb Rubidium,Sr Strontium,Y Yttrium,Zr Zirconium,Nb Niobium,Mo Molybdenum,Tc Technetium,Ru Ruthenium,Rh Rhodium,Pd Palladium,Ag Silver,Cd Cadmium,In Indium,Sn Tin,Sb Antimony,Te Tellurium,I Iodine,Xe Xenon,"
+    + "Cs Caesium,Ba Barium,La Lanthanum,Ce Cerium,Pr Praseodymium,Nd Neodymium,Pm Promethium,Sm Samarium,Eu Europium,Gd Gadolinium,Tb Terbium,Dy Dysprosium,Ho Holmium,Er Erbium,Tm Thulium,Yb Ytterbium,Lu Lutetium,"
+    + "Hf Hafnium,Ta Tantalum,W Tungsten,Re Rhenium,Os Osmium,Ir Iridium,Pt Platinum,Au Gold,Hg Mercury,Tl Thallium,Pb Lead,Bi Bismuth,Po Polonium,At Astatine,Rn Radon,"
+    + "Fr Francium,Ra Radium,Ac Actinium,Th Thorium,Pa Protactinium,U Uranium,Np Neptunium,Pu Plutonium,Am Americium,Cm Curium,Bk Berkelium,Cf Californium,Es Einsteinium,Fm Fermium,Md Mendelevium,No Nobelium,Lr Lawrencium,"
+    + "Rf Rutherfordium,Db Dubnium,Sg Seaborgium,Bh Bohrium,Hs Hassium,Mt Meitnerium,Ds Darmstadtium,Rg Roentgenium,Cn Copernicium,Nh Nihonium,Fl Flerovium,Mc Moscovium,Lv Livermorium,Ts Tennessine,Og Oganesson").split(",");
+  var ENDS = [0, 2, 10, 18, 36, 54, 86, 118];
+  var KINDS = { "alkali metal": 0, "alkaline earth metal": 30, "transition metal": 215, "other metal": 180, "metalloid": 90, "non-metal": 130, "halogen": 60, "noble gas": 270, "lanthanide": 320, "actinide": 345 };
+  function place(z) {
+    var p = 1; while (z > ENDS[p]) p++;
+    var i = z - ENDS[p - 1] - 1, series = (z >= 57 && z <= 71) || (z >= 89 && z <= 103), group, col;
+    if (series) { col = 3 + i - 2; group = null; }
+    else {
+      group = p === 1 ? (z === 1 ? 1 : 18) : p < 4 ? (i < 2 ? i + 1 : i + 11) : p < 6 ? i + 1 : i < 2 ? i + 1 : i - 13;
+      col = group;
+    }
+    var kind = series ? (z < 89 ? "lanthanide" : "actinide")
+      : [5, 14, 32, 33, 51, 52].indexOf(z) >= 0 ? "metalloid"
+      : [1, 6, 7, 8, 15, 16, 34].indexOf(z) >= 0 ? "non-metal"
+      : group === 18 ? "noble gas" : group === 17 ? "halogen" : group === 1 ? "alkali metal" : group === 2 ? "alkaline earth metal"
+      : group <= 12 ? "transition metal" : "other metal";
+    return { period: p, group: group, col: col, row: series ? p + 3 : p, kind: kind };
+  }
+  ELEMENTS.forEach(function (text, n) {
+    var z = n + 1, sym = text.split(" ")[0], name = text.split(" ")[1], where = place(z), b = document.createElement("button");
+    b.type = "button"; b.className = "btn"; b.textContent = z + "\n" + sym;
+    b.setAttribute("aria-label", name + ", " + z); b.setAttribute("aria-pressed", "false");
+    b.style.gridColumn = String(where.col); b.style.gridRow = String(where.row); b.style.setProperty("--c", String(KINDS[where.kind]));
+    b.addEventListener("click", function () {
+      all("#ptable button").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+      $("element").textContent = name + " (" + sym + "), atomic number " + z + ". Period " + where.period + ", " + (where.group ? "Group " + where.group : "f-block") + ". Usually classed as: " + where.kind + "."
+        + (z >= 104 ? " Made in laboratories; much of its chemistry is unknown or only predicted." : "");
+    });
+    $("ptable").appendChild(b);
+  });
+
+  // ----- airflow toy: still-air pressure spread over a grid, then arrows from high to low -----
+  var AW = 24, AH = 16, air = $("air"), ac = air.getContext("2d");
+  var ROOMS = [["Living room", 1, 7], ["Hall", 9, 15], ["Bedroom", 17, 22]];
+  function drawAir() {
+    var wall = [], fixed = [], p = [], x, y, i, wind = $("wind").value;
+    function press(side) { return side === wind ? 1 : side === { W: "E", E: "W", N: "S", S: "N" }[wind] ? -1 : 0; }
+    for (y = 0; y < AH; y++) for (x = 0; x < AW; x++) {
+      i = y * AW + x; p[i] = 0; fixed[i] = null;
+      wall[i] = x === 0 || y === 0 || x === AW - 1 || y === AH - 1
+        || (x === 8 && !($("door1").checked && y >= 6 && y <= 9)) || (x === 16 && !($("door2").checked && y >= 6 && y <= 9));
+      var side = x === 0 && y >= 5 && y <= 10 ? "W" : x === AW - 1 && y >= 5 && y <= 10 ? "E" : y === 0 && x >= 10 && x <= 14 ? "N" : y === AH - 1 && x >= 2 && x <= 6 ? "S" : null;
+      if (side && $("win" + side).checked) { wall[i] = false; fixed[i] = press(side); p[i] = fixed[i]; }
+    }
+    function near(c) {
+      var cx = c % AW, cy = Math.floor(c / AW), out = [];
+      if (cx > 0 && !wall[c - 1]) out.push(c - 1);
+      if (cx < AW - 1 && !wall[c + 1]) out.push(c + 1);
+      if (cy > 0 && !wall[c - AW]) out.push(c - AW);
+      if (cy < AH - 1 && !wall[c + AW]) out.push(c + AW);
+      return out;
+    }
+    var flows = [], done = [];
+    for (i = 0; i < AW * AH; i++) {   // only a joined space with two different openings has a breeze
+      if (wall[i] || done[i]) continue;
+      var part = [i], lo = 2, hi = -2; done[i] = true;
+      for (var k = 0; k < part.length; k++) {
+        var c = part[k];
+        if (fixed[c] !== null) { lo = Math.min(lo, fixed[c]); hi = Math.max(hi, fixed[c]); }
+        near(c).forEach(function (j) { if (!done[j]) { done[j] = true; part.push(j); } });
+      }
+      if (hi > lo) part.forEach(function (c2) { flows[c2] = true; });
+    }
+    for (var n = 0; n < 1500; n++) for (i = 0; i < AW * AH; i++) {
+      if (!flows[i] || fixed[i] !== null) continue;
+      var around4 = near(i), sum = 0;
+      around4.forEach(function (j) { sum += p[j]; });
+      p[i] = sum / around4.length;
+    }
+    var size = air.width / AW, fg = getComputedStyle(root).getPropertyValue("--fg");
+    ac.clearRect(0, 0, air.width, air.height); ac.fillStyle = fg; ac.strokeStyle = fg; ac.lineWidth = 2;
+    var speed = [0, 0, 0], cellsIn = [0, 0, 0];
+    for (y = 0; y < AH; y++) for (x = 0; x < AW; x++) {
+      i = y * AW + x;
+      if (wall[i]) { ac.fillRect(x * size, y * size, size, size); continue; }
+      if (fixed[i] !== null || !flows[i]) continue;
+      function q(j) { return wall[j] ? p[i] : p[j]; }
+      var vx = (q(i - 1) - q(i + 1)) / 2, vy = (q(i - AW) - q(i + AW)) / 2, v = Math.sqrt(vx * vx + vy * vy);
+      ROOMS.forEach(function (r, at) { if (x >= r[1] && x <= r[2]) { speed[at] += v; cellsIn[at]++; } });
+      if (v > 0.005 && x % 2 && y % 2) {
+        var len = Math.min(28, 8 + v * 150), ux = vx / v, uy = vy / v, cx = (x + 0.5) * size, cy = (y + 0.5) * size, tx = cx + ux * len / 2, ty = cy + uy * len / 2;
+        ac.beginPath(); ac.moveTo(cx - ux * len / 2, cy - uy * len / 2); ac.lineTo(tx, ty); ac.stroke();
+        ac.beginPath(); ac.arc(tx, ty, 3, 0, 2 * Math.PI); ac.fill();
+      }
+    }
+    var felt = ROOMS.map(function (r, at) { var v = cellsIn[at] ? speed[at] / cellsIn[at] : 0; return v < 0.01 ? null : r[0] + (v > 0.06 ? " (stronger)" : " (gentle)"); }).filter(Boolean);
+    $("airOut").textContent = felt.length ? "Breeze in: " + felt.join(", ") + ". Dots mark where the air is heading."
+      : "No air moves: it needs two openings, joined by open doors, that the wind pushes on differently.";
+  }
+  ["winW", "winE", "winN", "winS", "door1", "door2", "wind"].forEach(function (id) { $(id).addEventListener("change", drawAir); });
+
+  // ----- walkers: five weights joined by springs; genes set how each spring swells and shrinks -----
+  var BODY = [[0, 52], [-16, 30], [16, 30], [-20, 0], [20, 0]];
+  var LINKS = [[0, 1], [0, 2], [1, 2], [1, 3], [2, 4], [1, 4], [2, 3]];
+  var walk = $("walk"), wc = walk.getContext("2d"), dice, herd, round, best, shown, ticks, busy = false;
+  function creature() { return LINKS.map(function () { return [dice() * 0.5 - 0.25, dice() * 2 * Math.PI]; }); }
+  function body() { return BODY.map(function (n) { return { x: n[0], y: n[1], vx: 0, vy: 0 }; }); }
+  function move(nodes, genes, t) {
+    LINKS.forEach(function (l, k) {
+      var a = nodes[l[0]], b = nodes[l[1]], dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+      var rest = Math.hypot(BODY[l[0]][0] - BODY[l[1]][0], BODY[l[0]][1] - BODY[l[1]][1]) * (1 + genes[k][0] * Math.sin(t * Math.PI / 30 + genes[k][1]));
+      var pull = (0.2 * (d - rest) + 0.2 * ((b.vx - a.vx) * dx + (b.vy - a.vy) * dy) / d) / d;
+      a.vx += pull * dx; a.vy += pull * dy; b.vx -= pull * dx; b.vy -= pull * dy;
+    });
+    nodes.forEach(function (n) {
+      n.vy -= 0.1; n.vx *= 0.99; n.vy *= 0.99; n.x += n.vx; n.y += n.vy;
+      if (n.y < 0) { n.y = 0; n.vy = 0; n.vx *= 0.3; }
+    });
+  }
+  function middle(nodes) { return nodes.reduce(function (sum, n) { return sum + n.x; }, 0) / nodes.length; }
+  function score(genes) {
+    var nodes = body();
+    for (var t = 0; t < 600; t++) move(nodes, genes, t);
+    return nodes[0].y > 25 ? middle(nodes) : middle(nodes) - 200;   // a creature that ends on its face loses marks
+  }
+  function rank() {
+    herd.forEach(function (h) { if (h.far === undefined) h.far = score(h.genes); });
+    herd.sort(function (a, b) { return b.far - a.far; });
+    best = herd[0];
+    walk.setAttribute("data-best", best.far.toFixed(1)); walk.setAttribute("data-round", String(round));
+    $("walkOut").textContent = "Round " + round + ". Best distance: " + best.far.toFixed(0) + " units.";
+    replay();
+  }
+  function replay() { shown = body(); ticks = 0; drawWalk(); }
+  function newHerd() {
+    dice = random(7); herd = []; round = 0;
+    for (var i = 0; i < 30; i++) herd.push({ genes: creature() });
+    rank();
+  }
+  function breed() {
+    var keep = herd.slice(0, 6);
+    herd = keep.slice();
+    while (herd.length < 30) {
+      herd.push({ genes: keep[Math.floor(dice() * keep.length)].genes.map(function (g) {
+        return dice() < 0.4 ? [Math.max(-0.3, Math.min(0.3, g[0] + dice() * 0.2 - 0.1)), g[1] + dice() * 1.6 - 0.8] : g;
+      }) });
+    }
+    round++; rank();
+  }
+  function drawWalk() {
+    var fg = getComputedStyle(root).getPropertyValue("--fg"), eye = middle(shown);
+    wc.clearRect(0, 0, walk.width, walk.height); wc.strokeStyle = fg; wc.fillStyle = fg; wc.lineWidth = 3;
+    function px(x) { return walk.width / 2 + (x - eye) * 2; }
+    function py(y) { return walk.height - 24 - y * 2; }
+    wc.beginPath(); wc.moveTo(0, py(0) + 6); wc.lineTo(walk.width, py(0) + 6); wc.stroke();
+    for (var m = Math.floor((eye - 140) / 40) * 40; m < eye + 140; m += 40) wc.fillRect(px(m), py(0) + 6, 2, 10);   // ground marks show travel
+    LINKS.forEach(function (l) { wc.beginPath(); wc.moveTo(px(shown[l[0]].x), py(shown[l[0]].y)); wc.lineTo(px(shown[l[1]].x), py(shown[l[1]].y)); wc.stroke(); });
+    shown.forEach(function (n, i) { wc.beginPath(); wc.arc(px(n.x), py(n.y), i ? 5 : 10, 0, 2 * Math.PI); wc.fill(); });
+  }
+  function walkStep() { if (++ticks > 600) replay(); else { move(shown, best.genes, ticks - 1); drawWalk(); } }
+  $("evolve").addEventListener("click", function () {
+    if (busy) return;
+    var left = 10, mine = herd; busy = true;
+    (function next() {   // one round at a time, so the page stays responsive
+      if (mine !== herd) { busy = false; return; }
+      breed(); mine = herd;
+      if (--left) setTimeout(next, 0); else busy = false;
+    })();
+  });
+  $("walkReset").addEventListener("click", function () { busy = false; newHerd(); });
+
   // ----- loop: runs only for the toy on screen, in a visible page, when not paused -----
-  function active() { return tab === "sand" ? "sand" : tab === "sound" ? "plate" : null; }
+  var LOOPS = ["sand", "plate", "run", "walk"];
+  function active() { return { sand: "sand", sound: "plate", marbles: "run", walkers: "walk" }[tab] || null; }
   function running(name) { return active() === name && !paused[name] && !document.hidden; }
   function tick() {
     frame = 0;
     if (running("sand")) { if (pointer) paintAt(pointer[0], pointer[1]); sandStep(); draw(); }
     else if (running("plate")) { settle(1); drawPlate(); }
+    else if (running("run")) { runStep(); drawRun(); }
+    else if (running("walk")) walkStep();
     else return;
     frame = requestAnimationFrame(tick);
   }
   function sync() {
-    ["sand", "plate"].forEach(function (name) {
+    LOOPS.forEach(function (name) {
       $(name).setAttribute("data-running", running(name) ? "true" : "false");
       $(name + "Pause").textContent = paused[name] ? "Play" : "Pause";
     });
-    var go = running("sand") || running("plate");
+    var go = LOOPS.some(running);
     if (go && !frame) frame = requestAnimationFrame(tick);
     if (!go && frame) { cancelAnimationFrame(frame); frame = 0; }
   }
-  ["sand", "plate"].forEach(function (name) { $(name + "Pause").addEventListener("click", function () { paused[name] = !paused[name]; sync(); }); });
+  LOOPS.forEach(function (name) { $(name + "Pause").addEventListener("click", function () { paused[name] = !paused[name]; sync(); }); });
   document.addEventListener("visibilitychange", function () { if (document.hidden) hush(); sync(); });
   function show(name) {
     tab = name; pointer = null; if (name !== "sound") hush();
     all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
     if (name === "snow" && grown === null) grow();
+    if (name === "marbles") drawRun();
+    if (name === "air") drawAir();
+    if (name === "walkers") { if (!herd) newHerd(); else drawWalk(); }
     sync();
   }
   all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-tab")); }); });
@@ -466,7 +750,9 @@ canvas{display:block;width:100%;max-width:480px;height:auto;margin:var(--s2) aut
     var look = chosen || readLook() || sys(), d = look === "charcoal" || look === "black", lb = $("look"), nx = d ? "Light" : "Dark";
     root.setAttribute("data-look", look);
     lb.setAttribute("aria-pressed", d ? "true" : "false"); lb.setAttribute("aria-label", "Look: switch to " + nx); lb.setAttribute("title", "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")");
-    drawPlate();
+    drawPlate(); drawRun();
+    if (tab === "air") drawAir();
+    if (tab === "walkers" && shown) drawWalk();
   }
   $("look").addEventListener("click", function () {
     var cur = root.getAttribute("data-look");

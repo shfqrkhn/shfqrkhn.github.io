@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-f+3y0Q4edkW9f6FTRjveXs29n6Bop2UzqN035X5D58k='; style-src 'sha256-S3Y3hg0AUqVKWRP/lXcX3LFnk3g0CAR+yHflzNxIqDY='; img-src data:; media-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-S9aXAJWhlUxG8nYZZg1eXEiBgOUm2BvDiWGb0mL+u94='; style-src 'sha256-JsulCdLruGFNUxqQeDWvZz+ni5yWvdbtm56aN6HonH8='; img-src data:; media-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Family stories that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -126,7 +126,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 :root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
 :root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
 /* OMNEVUM KIT:END */
-select,textarea,input[type=text],input[type=number],input[type=password],input[type=date]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+select,textarea,input[type=text],input[type=number],input[type=password],input[type=tel],input[type=date]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 textarea{min-height:96px;resize:vertical}
 .btn{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;overflow-wrap:anywhere}
 .btn[aria-pressed=true],.btn.main{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
@@ -152,6 +152,10 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 .face>div{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
 .face>.rec{flex:1 1 100%}
 .face img{width:72px;height:72px;object-fit:cover;border-radius:12px}
+.calls{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--s2);margin:var(--s2) 0}
+.call{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:140px;padding:var(--s2);border:1px solid var(--line);border-radius:var(--r);text-align:center;text-decoration:none;color:inherit;overflow-wrap:anywhere;min-width:0}
+.call img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
+.call b{font-size:1.3rem}
 #tab-videos video{display:block;width:100%;max-height:50vh;background:#000;border-radius:var(--r)}
 #viewer{text-align:center;overflow-wrap:anywhere}
 #viewer img{display:block;width:100%;max-height:60vh;object-fit:contain;margin:0 auto;border-radius:var(--r)}
@@ -256,9 +260,10 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <h2>Familiar Finch: faces and voices</h2>
       <p class="note">Photos and short voice notes to help someone with memory loss see and hear who is who. It is a picture book, not a medical tool. These are personal: ask the people first. They are stored readably on this device, and a browser can clear its storage, so keep a locked copy.</p>
       <div id="faceList">
-        <div class="fields"><label>Their name <input id="faceName" type="text" maxlength="80" autocomplete="off"></label><label>Who they are <input id="faceNote" type="text" maxlength="200" autocomplete="off"></label></div>
+        <div class="fields"><label>Their name <input id="faceName" type="text" maxlength="80" autocomplete="off"></label><label>Who they are <input id="faceNote" type="text" maxlength="200" autocomplete="off"></label><label>Phone number (if you like) <input id="facePhone" type="tel" maxlength="40" autocomplete="off"></label></div>
         <label class="field">Photo <input id="facePhoto" type="file" accept="image/*"></label>
         <div class="row"><button class="btn main" type="button" id="addFace">Add face</button></div>
+        <div id="callBook"></div>
         <ul class="lines" id="faces"></ul>
       </div>
       <div id="viewer" hidden></div>
@@ -668,7 +673,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     obj(m); need(/^m[0-9a-f]{16}$/.test(str(m.id, 17)));
     if (m.kind === "face") {
       need(m.photo === "" || PHOTO_URL.test(str(m.photo, MAX_PHOTO)));
-      return { id: m.id, kind: "face", name: words(m.name, 80), note: str(m.note, 200), photo: m.photo };
+      return { id: m.id, kind: "face", name: words(m.name, 80), note: str(m.note, 200), photo: m.photo, phone: str(m.phone === undefined ? "" : m.phone, 40) };
     }
     need(m.kind === "voice" && ["answer", "daily", "face"].indexOf(m.for) >= 0 && AUDIO_URL.test(str(m.data, MAX_AUDIO)));
     var out = { id: m.id, kind: "voice", "for": m.for, key: words(m.key, 200), date: day(m.date), who: str(m.who, 80), at: m.at, data: m.data };
@@ -814,6 +819,8 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       text.appendChild(el("b", f.name)); text.appendChild(el("div", f.note, "note")); li.appendChild(text);
       var show = button("Show large", function () { viewing = f.id; paintViewer(); $("viewNext").focus(); }, "Show " + f.name + " large");
       show.id = "show-" + f.id; li.appendChild(show);
+      var tel = button("Phone", function () { changePhone(f); }, "Phone number for " + f.name);
+      tel.id = "phone-" + f.id; li.appendChild(tel);
       li.appendChild(button("Delete", function () { if (confirm("Delete this face and its voice notes?")) dropItems(notes("face", f.id).concat([f])).then(function () { $("faceName").focus(); }); }, "Delete " + f.name));
       bar.appendChild(recordButton("face", f.id, "Record voice note", "Record a voice note for " + f.name, function () { record("face", f.id, f.name, MAX_NOTES); }));
       li.appendChild(bar);
@@ -821,6 +828,28 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       box.appendChild(li);
     });
     if (!list.length) box.appendChild(el("li", "No faces yet."));
+    paintCalls();
+  }
+  // Ring-a-Relative: big photos that start a phone call.
+  function dial(phone) { return /[0-9]/.test(phone) ? "tel:" + phone.replace(/[^0-9+*#]/g, "").replace(/#/g, "%23") : ""; }
+  function paintCalls() {
+    var box = $("callBook"), list = faces().filter(function (f) { return dial(f.phone); }); box.textContent = "";
+    if (!list.length) return;
+    box.appendChild(el("h3", "Ring-a-Relative: tap a photo to call"));
+    var grid = el("div", null, "calls");
+    list.forEach(function (f) {
+      var a = el("a", null, "call"), pic = photo(f); a.href = dial(f.phone);
+      if (pic) { pic.alt = ""; a.appendChild(pic); }
+      a.appendChild(el("b", "Call " + f.name)); a.appendChild(el("span", f.phone)); grid.appendChild(a);
+    });
+    box.appendChild(grid);
+  }
+  function changePhone(f) {
+    var typed = prompt("Phone number for " + f.name + " (leave empty to remove it)", f.phone);
+    if (typed === null) return;
+    var item;
+    try { item = cleanItem(Object.assign({}, f, { phone: typed.trim().slice(0, 40) })); } catch (e) { say("That number could not be saved."); return; }
+    addItem(item, [f]).then(function () { paintMedia(); say("Number saved."); var b = $("phone-" + f.id); if (b) b.focus(); }, noRoom);
   }
   var sound = null;
   function hush() { if (sound) { sound.pause(); sound = null; } }
@@ -862,14 +891,14 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     });
   }
   $("addFace").addEventListener("click", function () {
-    var name = $("faceName").value.trim(), note = $("faceNote").value.trim(), file = $("facePhoto").files[0];
+    var name = $("faceName").value.trim(), note = $("faceNote").value.trim(), phone = $("facePhone").value.trim(), file = $("facePhoto").files[0];
     if (!name) { say("Type their name first."); $("faceName").focus(); return; }
     if (faces().length >= MAX_FACES) { say("This list is full (" + MAX_FACES + " faces)."); return; }
     if (file && file.size > 20000000) { say("That photo is over 20 MB. Choose a smaller one."); return; }
     $("addFace").disabled = true;
     (file ? shrink(file) : Promise.resolve("")).then(function (url) {
-      return addItem(cleanItem({ id: newId(), kind: "face", name: name, note: note, photo: url })).then(function () {
-        $("faceName").value = ""; $("faceNote").value = ""; $("facePhoto").value = ""; paintMedia(); say("Face added.");
+      return addItem(cleanItem({ id: newId(), kind: "face", name: name, note: note, photo: url, phone: phone })).then(function () {
+        $("faceName").value = ""; $("faceNote").value = ""; $("facePhone").value = ""; $("facePhoto").value = ""; paintMedia(); say("Face added.");
       }, noRoom);
     }, function () { say("That file could not be read as a photo."); }).catch(function () { say("That photo could not be saved."); })
       .then(function () { $("addFace").disabled = false; });

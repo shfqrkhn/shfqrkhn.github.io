@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-30QRMj4FKQliYClLeKR83f5T8962AFJo7Uf/XtbTCLM=' 'sha256-N6M2tX/5EF+9LEvHXpIjvdaeXygU5D22L4BAvkzk9d0=' 'sha256-g4y/K5o3SR9gjP4z1E2LY6ouhHMMEsqJcOPq+ehejhw=' 'sha256-MbWoJ9DeHqVWsFEJFX3/G9u9NGmU5fOCVDCSA+C2uxI=' 'sha256-1auTtWZM3Dzf/VSbCb0BQ/Nm7gR2YmEaSGb7c8GkMNk='; style-src 'sha256-9vQObwN8oXY8WkL1qBA56xjGAapN6fsaboefaz9zfTY='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-30QRMj4FKQliYClLeKR83f5T8962AFJo7Uf/XtbTCLM=' 'sha256-N6M2tX/5EF+9LEvHXpIjvdaeXygU5D22L4BAvkzk9d0=' 'sha256-g4y/K5o3SR9gjP4z1E2LY6ouhHMMEsqJcOPq+ehejhw=' 'sha256-MbWoJ9DeHqVWsFEJFX3/G9u9NGmU5fOCVDCSA+C2uxI=' 'sha256-WBbH5Kr5AQEerV4Qvchm64cRZpiml4Md9HL7206GcW4='; style-src 'sha256-lta3DFnpQBdmusKr0rik9Sg1/zoNM2UmK8Yf0hQpHlc='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Trim, convert and strip camera data from images on this device.">
 <meta name="application-version" content="1.2.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -20,6 +20,8 @@
 .field{display:grid;gap:4px;margin:0 0 var(--s2);font-size:.85rem;color:var(--mut)}
 .field input,.field select{min-width:0;min-height:44px;padding:var(--s2);border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
 .field input[type=range]{padding:0;min-height:32px}
+#formFields .field{overflow-wrap:anywhere}
+#formFields .field input,#formFields .field select,#formFields .field textarea{width:100%}
 .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
 .h3{font-size:1rem;margin:var(--s3) 0 var(--s2)}
@@ -209,6 +211,14 @@
           </label>
         </div>
         <div class="row"><button class="btn" id="pdfRotate" type="button">Rotate pages</button></div>
+        <h3 class="h3">Fill-in Firefly: fill a PDF form (first PDF in the list)</h3>
+        <p class="hint">Works on PDFs that have real fill-in fields, not scans. Some government forms use a different kind (XFA) that cannot be filled here. Signature fields are left alone. Open the saved copy and check it before you send it. What you type is not stored.</p>
+        <div class="row"><button class="btn" id="formShow" type="button">Show the form's fields</button></div>
+        <div id="formFields"></div>
+        <div id="formGo" hidden>
+          <label class="check"><input id="formFlat" type="checkbox"> Lock the answers into the page (they can no longer be edited)</label>
+          <div class="row"><button class="btn" id="formSave" type="button">Save filled PDF</button></div>
+        </div>
       </section>
     </div>
 
@@ -1110,6 +1120,70 @@ var rough=function(){"use strict";function t(t,e,s){if(t&&t.length){const[n,o]=e
         return pushResult(stemOf(first.name) + "-rotated.pdf", new Blob([bytes], { type: "application/pdf" }), doc.getPageCount(), 0, first.name);
       }).then(function () { say("Turned " + idxs.length + " page(s) by " + turn + " degrees."); });
     }).catch(function (e) { say("Rotate failed: " + (e && e.message || e)); });
+  });
+  // Fill-in Firefly: list a PDF's form fields, then write the answers into a copy.
+  var formFor = null, formInputs = [];
+  function clearForm() { formFor = null; formInputs = []; $("formFields").textContent = ""; $("formGo").hidden = true; }
+  $("pdfFiles").addEventListener("change", clearForm);
+  $("pdfList").addEventListener("click", clearForm);
+  function openForm(file) {
+    return file.arrayBuffer().then(function (buf) { return window.PDFLib.PDFDocument.load(buf); });
+  }
+  $("formShow").addEventListener("click", function () {
+    var first = firstPdf(); if (!first) return;
+    clearForm();
+    openForm(first).then(function (doc) {
+      var L = window.PDFLib, box = $("formFields"), fields = doc.getForm().getFields();
+      fields.slice(0, 500).forEach(function (f) {
+        var input, name = f.getName(), tick = f instanceof L.PDFCheckBox;
+        if (f.isReadOnly()) return;
+        if (f instanceof L.PDFTextField) {
+          input = document.createElement(f.isMultiline() ? "textarea" : "input");
+          input.value = f.getText() || "";
+          if (f.getMaxLength()) input.maxLength = f.getMaxLength();
+        } else if (tick) {
+          input = document.createElement("input"); input.type = "checkbox"; input.checked = f.isChecked();
+        } else if (f instanceof L.PDFDropdown || f instanceof L.PDFOptionList || f instanceof L.PDFRadioGroup) {
+          input = document.createElement("select");
+          [""].concat(f.getOptions()).forEach(function (o) { var opt = document.createElement("option"); opt.value = o; opt.textContent = o || "(none)"; input.appendChild(opt); });
+          var now = f.getSelected(); input.value = (Array.isArray(now) ? now[0] : now) || "";
+        } else return;
+        var label = document.createElement("label"), text = document.createElement("span");
+        label.className = tick ? "check" : "field"; text.textContent = name; input.setAttribute("aria-label", name);
+        if (tick) label.append(input, text); else label.append(text, input);
+        box.appendChild(label);
+        formInputs.push({ name: name, input: input, before: tick ? input.checked : input.value });
+      });
+      if (!formInputs.length) { say("No fill-in fields found in " + first.name + "."); return; }
+      formFor = first; $("formGo").hidden = false;
+      say(formInputs.length + " field(s) to fill. Labels are the names inside the file, so compare with the form itself.");
+    }).catch(function (e) { say("Could not open that form: " + (e && e.message || e)); });
+  });
+  $("formSave").addEventListener("click", function () {
+    var first = formFor; if (!first) return;
+    openForm(first).then(function (doc) {
+      var L = window.PDFLib, form = doc.getForm();
+      formInputs.forEach(function (x) {
+        var tick = x.input.type === "checkbox", v = tick ? x.input.checked : x.input.value;
+        if (v === x.before) return;   // leave untouched answers exactly as they were
+        var f = form.getField(x.name);
+        if (tick) { if (v) f.check(); else f.uncheck(); }
+        else if (f instanceof L.PDFTextField) f.setText(v);
+        else if (v) f.select(v);
+        else f.clear();
+      });
+      if ($("formFlat").checked) {
+        // flatten cannot draw an empty signature field, so set those aside and put them back
+        var sigs = form.getFields().filter(function (f) { return f instanceof L.PDFSignature; });
+        if (sigs.some(function (f) { return f.acroField.getParent(); })) throw new Error("This form groups its signature fields, so untick locking.");
+        sigs.forEach(function (f) { form.acroForm.removeField(f.acroField); });
+        form.flatten();
+        sigs.forEach(function (f) { form.acroForm.addField(f.ref); });
+      }
+      return doc.save().then(function (bytes) {
+        return pushResult(stemOf(first.name) + "-filled.pdf", new Blob([bytes], { type: "application/pdf" }), doc.getPageCount(), 0, first.name);
+      }).then(function () { say("Filled copy ready under Results."); });
+    }).catch(function (e) { say("Could not fill the form: " + (e && e.message || e) + " Note that some letters, such as non-Latin scripts, are not supported."); });
   });
   $("pdfExtractText").addEventListener("click", function () {
     if (!pdfItems.length) { say("Add a PDF first."); return; }

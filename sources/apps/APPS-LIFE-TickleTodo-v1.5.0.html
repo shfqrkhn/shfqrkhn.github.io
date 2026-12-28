@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="TickleTodo Tasks: a private, offline to-do list with drawers, due dates and a focus timer.">
 <title>TickleTodo Tasks</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mp6G3gJusSnlYsNqRszCY9dUaw6kRAyeLDqjgguay08=' 'sha256-7wYmAsCRHVT9cHgDrJEkuP7MWPOFljqiZ2wDAtq6nqo=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-zBVBwblyvxaqhLWw7O3uFzRy86Uwl0gCj8vxBPz9ZVs='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2aYDKyB+W1KmjXh12KoEQGYyy77nOYC+VSrKN/4ZFFc=' 'sha256-7wYmAsCRHVT9cHgDrJEkuP7MWPOFljqiZ2wDAtq6nqo=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-xLSZTNge4ifMITfo39Il26pUZc8Q+hIoMLqDPGn0VtA='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="application-version" content="1.5.0">
 <meta name="theme-color" content="#faf8f4">
 <meta name="color-scheme" content="light dark">
@@ -245,6 +245,11 @@ input[type=checkbox]:checked::after{content:"";position:absolute;left:17px;top:1
 .focus-time{font:600 var(--t-xl)/1 var(--f-fig);letter-spacing:-.02em}
 .focus-note{color:var(--muted);font-size:var(--t-sm)}
 .focus-actions{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.date-found{margin:0;padding:0;list-style:none;display:grid;gap:var(--s3)}
+.date-found li{display:grid;gap:var(--s2)}
+.date-found label{display:flex;gap:var(--s2);align-items:center;min-height:44px}
+.date-found input[type=checkbox]{width:44px;height:44px}
+.date-found small{color:var(--muted);font-size:var(--t-sm)}
 .csv-prev{margin:0;padding-left:var(--s5);display:grid;gap:var(--s2)}
 .csv-prev small{display:block;color:var(--muted);font-size:var(--t-sm)}
 .footbar button{flex:none;white-space:nowrap}
@@ -437,6 +442,7 @@ dialog form,.dlg-box{display:flex;flex-direction:column;min-height:0;max-height:
             <button class="btn small" type="button" id="exportBtn" aria-label="Export JSON" title="Export JSON"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/></svg><span>JSON</span></button>
             <input type="file" id="todoFile" accept=".txt,text/plain" hidden>
             <button class="btn small" type="button" id="importTodoBtn" title="Import a todo.txt file"><span>Import todo.txt</span></button>
+            <button class="btn small" type="button" id="findDatesBtn" title="Turn the dates in a document into tasks"><span>Deadline Dachshund: dates to tasks</span></button>
             <button class="btn small" type="button" id="exportTodoBtn" title="Export open and done tasks as todo.txt"><span>Export todo.txt</span></button>
             <button class="btn small" type="button" id="exportIcsBtn" title="Export open tasks that have a due date as a calendar file"><span>Export calendar</span></button>
             <button class="btn small" type="button" id="printBtn" title="Print the list as shown"><span>Print list</span></button>
@@ -732,6 +738,23 @@ dialog form,.dlg-box{display:flex;flex-direction:column;min-height:0;max-height:
     <div class="dlg-foot">
       <button type="button" class="btn" data-close>Cancel</button>
       <button type="button" id="csvConfirmBtn" class="btn primary">Add</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="dateModal" aria-labelledby="dateModalLabel">
+  <div class="dlg-box">
+    <div class="dlg-head"><h2 id="dateModalLabel">Deadline Dachshund: dates to tasks</h2><button class="btn small" type="button" data-close aria-label="Close"><span aria-hidden="true">x</span></button></div>
+    <div class="dlg-body">
+      <p>Paste text such as a course outline, or open a .txt or .md file. Each line with a date becomes a suggestion. It can miss or misread dates, so check every one against the original. For a PDF or Word file, copy its text and paste it.</p>
+      <label>Text <textarea class="field" id="dateText" rows="5"></textarea></label>
+      <label>Or open a text file <input class="field" id="dateFile" type="file" accept=".txt,.md,text/plain,text/markdown"></label>
+      <p><button class="btn" type="button" id="dateFindBtn">Find dates</button></p>
+      <p id="dateReport" role="status"></p>
+      <ol class="date-found" id="dateList"></ol>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="button" id="dateAddBtn" class="btn primary" disabled>Add</button>
     </div>
   </div>
 </dialog>
@@ -1105,6 +1128,40 @@ const DoneDepot = (() => {
     walk(list);
     return out;
   }
+  /* ---------- Deadline Dachshund: lines of a document that carry a date ---------- */
+  const MONTH_WORD = '(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?|JAN|FEB|MAR|APR|MAY|JUNE?|JULY?|AUG|SEPT?|OCT|NOV|DEC)\\.?';
+  const DATE_IN_TEXT = new RegExp('\\b(?:(\\d{4})-(\\d{2})-(\\d{2})|' + MONTH_WORD + '\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?|(\\d{1,2})(?:st|nd|rd|th)?\\s+' + MONTH_WORD + '(?:,?\\s+(\\d{4}))?|(\\d{1,2})/(\\d{1,2})(?:/(\\d{4}|\\d{2}))?)(?![\\w/])');
+  const DATES_MAX = 200;
+  function findDated(text, today, monthFirst) {
+    const out = [];
+    let before = '';
+    const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    String(text).split(/\r\n?|\n/).some(line => {
+      const m = DATE_IN_TEXT.exec(line);
+      const words = (m ? line.slice(0, m.index) + ' ' + line.slice(m.index + m[0].length) : line)
+        .replace(/^\s*(?:[-*•#>]+|\d{1,2}[.)])\s+/, '').replace(/\s+/g, ' ').replace(/^[\s:;,|–—-]+|[\s:;,|–—(-]+$/g, '').slice(0, config.MAX_TEXT);
+      if (!m) { if (words) before = words; return false; }
+      let y, mo, d, note = '';
+      const month = w => ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(w.slice(0, 3).toLowerCase()) + 1;
+      if (m[1]) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+      else if (m[4]) { mo = month(m[4]); d = +m[5]; y = m[6] ? +m[6] : 0; }
+      else if (m[8]) { d = +m[7]; mo = month(m[8]); y = m[9] ? +m[9] : 0; }
+      else {
+        const a = +m[10], b = +m[11];
+        const first = b > 12 ? true : a > 12 ? false : monthFirst;
+        mo = first ? a : b; d = first ? b : a; y = m[12] ? +(m[12].length === 2 ? '20' + m[12] : m[12]) : 0;
+        if (a <= 12 && b <= 12 && a !== b) note = 'Check the day and month. ';
+      }
+      let when = new Date(y || start.getFullYear(), mo - 1, d);
+      if (when.getMonth() !== mo - 1 || when.getDate() !== d) return false;
+      if (!y) { if (when < start) when = new Date(start.getFullYear() + 1, mo - 1, d); note += 'The year was guessed. '; }
+      out.push({ title: words || before || 'Deadline', date: iso(when), note: note, line: line.trim().slice(0, 200) });
+      return out.length >= DATES_MAX;
+    });
+    return out;
+  }
+
   /* todo.txt (github.com/todotxt/todo.txt): "x done-date start-date", "(A) priority", +project, @context, key:value */
   const TODO_MAX_LINES = 5000;
   const TODO_DATE = /^(\d{4}-\d{2}-\d{2})(?:\s+|$)/;
@@ -2347,7 +2404,7 @@ const DoneDepot = (() => {
         'clearCompletedBtn', 'restoreSafetyBtn', 'oldDataBtn', 'clearChecklistBtn', 'srAnnouncer', 'footbar', 'quickForm', 'quickInput', 'quickPreview', 'dayNum', 'dayName', 'dayMonth', 'dayCounts', 'emptyTitle',
         'emptyText', 'emptyActionBtn', 'emptyExamplesBtn', 'importCsvBtn', 'csvFile', 'csvModal', 'csvInfo', 'csvHasHeader', 'csvMapTitle', 'csvMapDue',
         'csvMapPrio', 'csvMapTags', 'csvMapDone', 'csvMapDrawer', 'csvMapFocus', 'csvMapRepeat', 'csvMapRepeatDay', 'csvMapInterval', 'csvMapWeekdays', 'csvMapLevel', 'csvMapAssignee', 'csvMapCritical', 'csvMapNotes', 'csvReport', 'csvPreview', 'csvConfirmBtn', 'orderNote', 'focusPanel', 'focusHeading', 'focusTask', 'focusTime', 'focusNote',
-        'focusPauseBtn', 'focusExtendBtn', 'focusStopBtn', 'focusDismissBtn', 'focusMinutes', 'focusTone', 'tools', 'helpModal', 'licencesModal', 'helpBtn', 'helpBtn2', 'licencesBtn', 'checklist', 'itemDueTime', 'itemTimeErr', 'todoModal', 'todoInfo', 'todoReport', 'todoPreview', 'todoConfirmBtn', 'todoFile', 'importTodoBtn', 'exportTodoBtn', 'exportIcsBtn', 'printBtn', 'printHead', 'focusBreakBtn', 'focusStats', 'doneDay', 'doneSummary', 'taskDone'];
+        'focusPauseBtn', 'focusExtendBtn', 'focusStopBtn', 'focusDismissBtn', 'focusMinutes', 'focusTone', 'tools', 'helpModal', 'licencesModal', 'helpBtn', 'helpBtn2', 'licencesBtn', 'checklist', 'itemDueTime', 'itemTimeErr', 'todoModal', 'todoInfo', 'todoReport', 'todoPreview', 'todoConfirmBtn', 'todoFile', 'importTodoBtn', 'exportTodoBtn', 'exportIcsBtn', 'printBtn', 'printHead', 'focusBreakBtn', 'focusStats', 'doneDay', 'doneSummary', 'taskDone', 'findDatesBtn', 'dateModal', 'dateText', 'dateFile', 'dateFindBtn', 'dateReport', 'dateList', 'dateAddBtn'];
       ids.forEach(id => { this.dom[id] = document.getElementById(id); });
       this.dom.checklistContainer = this.dom.checklist;
       this.dom.emptyMsg = this.dom.emptyChecklistMessage;
@@ -2357,7 +2414,7 @@ const DoneDepot = (() => {
       this.dom.viewButtons = document.querySelectorAll('.view-btn');
     },
     initModals() {
-      const map = { itemModal: 'itemModal', notesModal: 'notesModal', clearChecklistModal: 'clearChecklistModal', replaceModal: 'replaceModal', pausePointModal: 'pausePointModal', csvModal: 'csvModal', todoModal: 'todoModal', helpModal: 'helpModal', licencesModal: 'licencesModal' };
+      const map = { itemModal: 'itemModal', notesModal: 'notesModal', clearChecklistModal: 'clearChecklistModal', replaceModal: 'replaceModal', pausePointModal: 'pausePointModal', csvModal: 'csvModal', todoModal: 'todoModal', dateModal: 'dateModal', helpModal: 'helpModal', licencesModal: 'licencesModal' };
       Object.keys(map).forEach(k => {
         const elm = this.dom[map[k]];
         this.modals[k] = new Dlg(elm);
@@ -3634,6 +3691,17 @@ const DoneDepot = (() => {
       D.importTodoBtn.addEventListener('click', () => { UIManager.lastFocusedElement = D.importTodoBtn; D.todoFile.click(); });
       D.todoFile.addEventListener('change', event => this.todoPicked(event));
       D.todoConfirmBtn.addEventListener('click', () => this.todoCommit());
+      D.findDatesBtn.addEventListener('click', () => { UIManager.lastFocusedElement = D.findDatesBtn; UIManager.modals.dateModal.show(); D.dateText.focus(); });
+      D.dateFindBtn.addEventListener('click', () => this.dateFind());
+      D.dateFile.addEventListener('change', () => {
+        const file = D.dateFile.files[0];
+        D.dateFile.value = '';
+        if (!file) return;
+        if (file.size > 500000) { D.dateReport.textContent = 'That file is too large. Paste a shorter piece.'; return; }
+        file.text().then(t => { D.dateText.value = t; this.dateFind(); }, () => { D.dateReport.textContent = 'That file could not be read.'; });
+      });
+      D.dateList.addEventListener('input', () => this.dateCount());
+      D.dateAddBtn.addEventListener('click', () => this.dateCommit());
       D.checklistNameInput.addEventListener('input', () => this.setUnsavedChanges(true));
       D.checklistNameInput.addEventListener('change', event => {
         const nameSaved = DataManager.setChecklistName(event.target.value);
@@ -4117,6 +4185,48 @@ const DoneDepot = (() => {
       document.addEventListener('pointerup', up);
       document.addEventListener('pointercancel', cancel);
       document.addEventListener('keydown', esc, true);
+    },
+    dateFind() {
+      const D = UIManager.dom;
+      const monthFirst = new Intl.DateTimeFormat(undefined, { month: 'numeric', day: 'numeric' }).formatToParts(new Date(2000, 0, 2))[0].type === 'month';
+      const found = findDated(D.dateText.value.slice(0, 500000), new Date(), monthFirst);
+      D.dateList.textContent = '';
+      found.forEach((f, i) => {
+        const li = document.createElement('li');
+        const pick = el('label', ''); const box = document.createElement('input');
+        box.type = 'checkbox'; box.checked = true;
+        pick.append(box, el('span', '', 'Add suggestion ' + (i + 1)));
+        const name = document.createElement('input'); name.type = 'text'; name.className = 'field'; name.value = f.title; name.maxLength = config.MAX_TEXT; name.setAttribute('aria-label', 'Task ' + (i + 1));
+        const day = document.createElement('input'); day.type = 'date'; day.className = 'field'; day.value = f.date; day.setAttribute('aria-label', 'Due date ' + (i + 1));
+        li.append(pick, name, day, el('small', '', f.note + 'From: ' + f.line));
+        D.dateList.appendChild(li);
+      });
+      D.dateReport.textContent = found.length ? found.length + (found.length === 1 ? ' date' : ' dates') + ' found' + (found.length >= DATES_MAX ? ' (stopped there; split the text for the rest)' : '') + '. Nothing is saved until you press Add.' : 'No dates found. Dates like 14 March, March 14, 2026-03-14 or 14/3 are looked for.';
+      this.dateCount();
+    },
+    dateRows() {
+      return Array.from(UIManager.dom.dateList.children).map(li => {
+        const inputs = li.querySelectorAll('input');
+        return { on: inputs[0].checked, title: inputs[1].value.trim(), date: inputs[2].value };
+      }).filter(r => r.on && r.title && parseISO(r.date));
+    },
+    dateCount() {
+      const n = this.dateRows().length, b = UIManager.dom.dateAddBtn;
+      const full = DataManager.getCounts().all + n > config.MAX_ITEMS;
+      b.textContent = n ? 'Add ' + n + (n === 1 ? ' task' : ' tasks') : 'Add';
+      b.disabled = !n || full;
+      if (full) UIManager.dom.dateReport.textContent = 'Too many tasks: the list holds at most ' + config.MAX_ITEMS + '.';
+    },
+    dateCommit() {
+      const rows = this.dateRows();
+      if (!rows.length || DataManager.getCounts().all + rows.length > config.MAX_ITEMS) return;
+      UIManager.modals.dateModal.hide();
+      UIManager.dom.dateList.textContent = ''; UIManager.dom.dateText.value = ''; UIManager.dom.dateReport.textContent = ''; this.dateCount();
+      this.commit('Added ' + rows.length + (rows.length === 1 ? ' task' : ' tasks') + ' from dates in your text.', () => {
+        DataManager.appendItems(rows.map(r => DataManager.getDefaultItemValues(r.title, null, { dueDate: r.date })));
+        UIManager.dom.searchInput.value = '';
+        DataManager.setView('all');
+      });
     },
     /* ---------- CSV import: read, parse, map, preview, then commit ---------- */
     todoPicked(event) {

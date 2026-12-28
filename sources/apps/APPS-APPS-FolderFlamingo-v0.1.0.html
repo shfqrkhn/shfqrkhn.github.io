@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Cn2A+qlWRJ/z5WIpZyAqY0+Tz6/HevCmojFcv9fbfXU=' 'sha256-3joMqpmInAElI+ZQUTuRYY1Je7ET2qEJPZBIPlhSmSs=' 'sha256-Cy5JHJ1J//2oVtxLGDTTetq893OTQdCrcsAiB+jWamc='; style-src 'sha256-e0q356+L8yQ1uo3lC7oXyr/QBjtLaVrHVIkv4wPGyJk='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Cn2A+qlWRJ/z5WIpZyAqY0+Tz6/HevCmojFcv9fbfXU=' 'sha256-3joMqpmInAElI+ZQUTuRYY1Je7ET2qEJPZBIPlhSmSs=' 'sha256-glNKkk+hjbF+z/w4Wszu8hsU0urV6EXMgeb9mkVJ7jg='; style-src 'sha256-jDxwbWWMLTSay0zECK2of6jQmcqJXbWY3oPwbrwNjOs='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="A family folder that stays on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -126,7 +126,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 :root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
 :root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
 /* OMNEVUM KIT:END */
-select,textarea,input[type=text],input[type=number],input[type=date]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+select,textarea,input[type=text],input[type=number],input[type=date],input[type=password]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 textarea{min-height:88px;resize:vertical}
 .btn{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
 .btn[aria-pressed=true],.btn.main{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
@@ -187,12 +187,17 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 
     <section class="card" id="tab-folder" hidden>
       <h2>If something happens to me</h2>
-      <p class="warn">Do not put passwords or PINs here. Everything is stored unencrypted on this device, and saved copies and printouts are not encrypted either. Anyone who can open them can read them.</p>
+      <p class="warn">Do not put passwords or PINs here. Everything is stored unencrypted on this device, and printouts and the normal saved copy are not encrypted either. Anyone who can open them can read them. Only the locked copy below is encrypted.</p>
       <h3>Papers</h3><ul class="list" id="list-papers"></ul><button class="btn" type="button" data-add="papers">Add paper</button>
       <h3>Bills</h3><ul class="list" id="list-bills"></ul><button class="btn" type="button" data-add="bills">Add bill</button>
       <h3>Contacts</h3><ul class="list" id="list-contacts"></ul><button class="btn" type="button" data-add="contacts">Add contact</button>
       <h3>Where things are</h3><ul class="list" id="list-things"></ul><button class="btn" type="button" data-add="things">Add thing</button>
       <div class="row"><button class="btn main" type="button" data-print="folder">Print folder</button></div>
+      <h3>Fort Knox Flamingo: locked copy file</h3>
+      <p class="note">Saves everything in FolderFlamingo as one password-locked file. Open it with "Restore from a copy" below, in this app. A forgotten password cannot be recovered, so make sure the person who needs it can find it. It does not lock what is saved on this device or printed.</p>
+      <label class="field">Password, 8 characters or more <input id="lock1" type="password" maxlength="200" autocomplete="new-password"></label>
+      <label class="field">Same password again <input id="lock2" type="password" maxlength="200" autocomplete="new-password"></label>
+      <div class="row"><button class="btn" type="button" id="lockSave">Save locked copy</button></div>
     </section>
 
     <section class="card" id="tab-kit" hidden>
@@ -256,6 +261,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 
     <section class="card">
       <h2>Your data</h2>
+      <label class="field">Password (only for a locked copy) <input id="openPass" type="password" maxlength="200" autocomplete="off"></label>
       <label class="field">Restore from a copy <input id="restore" type="file" accept=".json,application/json"></label>
       <div class="row"><button class="btn" type="button" id="wipe">Delete all</button></div>
     </section>
@@ -691,13 +697,54 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     a.download = "folderflamingo-copy.json"; a.href = url; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     say("Copy made. It is not encrypted: keep it somewhere safe.");
   });
+  // ----- locked copy (the key is stretched from the password, then AES-GCM) -----
+  var ROUNDS = 600000;
+  function lockText(bytes) { var s = ""; for (var i = 0; i < bytes.length; i += 32768) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768)); return btoa(s); }
+  function lockBytes(text) { var s = atob(text), out = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; }
+  function derive(password, salt, rounds) {
+    return crypto.subtle.importKey("raw", new TextEncoder().encode(password.normalize("NFC")), "PBKDF2", false, ["deriveKey"]).then(function (k) {
+      return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: salt, iterations: rounds }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    });
+  }
+  function noCrypto() { if (window.crypto && crypto.subtle) return false; say("This browser cannot lock or open copies here. Open the page over https in a current browser."); return true; }
+  $("lockSave").addEventListener("click", function () {
+    var one = $("lock1").value;
+    if (one.length < 8 || one !== $("lock2").value) { say("Type the same password, 8 characters or more, in both boxes."); $("lock1").focus(); return; }
+    if (noCrypto()) return;
+    var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), plain = new TextEncoder().encode(JSON.stringify(data));
+    $("lockSave").disabled = true; say("Locking the copy...");
+    derive(one, salt, ROUNDS).then(function (key) { return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, plain); }).then(function (out) {
+      var file = { app: "folderflamingo", locked: 1, iterations: ROUNDS, salt: lockText(salt), iv: lockText(iv), data: lockText(new Uint8Array(out)) };
+      var a = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: "application/json" }));
+      a.download = "folderflamingo-locked-copy.json"; a.href = url; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      $("lock1").value = ""; $("lock2").value = ""; say("Locked copy made. Keep the password safe.");
+    }).catch(function () { say("The copy could not be made."); }).then(function () { $("lockSave").disabled = false; });
+  });
   $("restore").addEventListener("change", function () {
     var file = $("restore").files[0]; if (!file) return;
     var fail = function () { say("That file is not a FolderFlamingo copy, so it was not restored."); };
-    var done = function (text) {
-      var next; try { next = clean(JSON.parse(text.replace(/^\uFEFF/, ""))); } catch (e) { fail(); return; }
+    var password = $("openPass").value;
+    var use = function (value) {
+      var next; try { next = clean(value); } catch (e) { fail(); return; }
       if (!confirm("Replace everything here with this copy?")) return;
-      data = next; paint(); if (save()) say("Copy restored.");
+      data = next; paint(); $("openPass").value = ""; if (save()) say("Copy restored.");
+    };
+    var done = function (text) {
+      var f, salt, iv, body;
+      try {
+        f = JSON.parse(text.replace(/^\uFEFF/, ""));
+        if (!f || f.locked !== 1) { use(f); return; }
+        need(f.app === "folderflamingo" && Number.isInteger(f.iterations) && f.iterations >= ROUNDS && f.iterations <= 5000000);
+        salt = lockBytes(str(f.salt, 100)); iv = lockBytes(str(f.iv, 100)); body = lockBytes(str(f.data, 10000000));
+        need(salt.length === 16 && iv.length === 12);
+      } catch (e) { fail(); return; }
+      if (!password) { say("Type the password of the copy, then choose the file again."); $("openPass").focus(); return; }
+      if (noCrypto()) return;
+      say("Opening the copy...");
+      derive(password, salt, f.iterations).then(function (key) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, body); }).then(function (out) {
+        var value; try { value = JSON.parse(new TextDecoder().decode(out)); } catch (e) { fail(); return; }
+        use(value);
+      }, function () { say("Wrong password, or the file is damaged. Nothing was changed."); });
     };
     if (file.size > 10000000) fail(); else file.text().then(done, fail);
     $("restore").value = "";
@@ -705,7 +752,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   $("wipe").addEventListener("click", function () {
     if (!confirm("Delete all FolderFlamingo data on this device?")) return;
     try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + ".unread"); } catch (e) { say("Could not delete on this device."); return; }
-    held = false; last = null; data = fresh(); stopSend(); stopCamera(); clearGot(); clearWifi(); $("relayOnly").value = ""; paint(); say("All deleted.");
+    held = false; last = null; data = fresh(); stopSend(); stopCamera(); clearGot(); clearWifi(); $("relayOnly").value = ""; $("lock1").value = ""; $("lock2").value = ""; $("openPass").value = ""; paint(); say("All deleted.");
   });
   $("look").addEventListener("click", function () {
     var cur = root.getAttribute("data-look") || look;
