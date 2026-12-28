@@ -1505,6 +1505,11 @@ if "apps/flexxfiles-workout-log" in PAGES:
     _pack = os.path.join(V, "vendor", "talktofit")
     shutil.rmtree(_view, ignore_errors=True)
     shutil.copytree(os.path.join(V, "flexxfiles", "3d"), _view)
+    with open(os.path.join(_view, "index.html"), "r+b") as _f:
+        _page = _f.read().replace(b"/*easy-reading*/", hub_extras.EASY_CSS.strip().encode())
+        _f.seek(0)
+        _f.write(_page)
+        _f.truncate()
     shutil.copytree(_pack, os.path.join(_view, "data"), ignore=shutil.ignore_patterns("player.js", "LICENSE*"))
     for _name in ("player.js", "LICENSE-talktofit", "LICENSE-three", "LICENSE-gym3d"):
         shutil.copyfile(os.path.join(_pack, _name), os.path.join(_view, _name))

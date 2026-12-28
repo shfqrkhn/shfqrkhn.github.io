@@ -197,6 +197,15 @@ class Browser(unittest.TestCase):
             self.assertGreaterEqual(button.bounding_box()["height"], 44)
         self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"))
 
+    def test_the_view_follows_the_easier_reading_setting(self):
+        size = "parseFloat(getComputedStyle(document.documentElement).fontSize)"
+        self.show("?e=dumbbell-goblet-squat")
+        plain = self.page.evaluate(size)
+        self.page.evaluate("localStorage.setItem('hub.prefs.v1', JSON.stringify({easy: true}))")
+        self.show("?e=dumbbell-goblet-squat")
+        self.assertAlmostEqual(self.page.evaluate(size), plain * 1.1875, places=1)
+        self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"))
+
     def test_an_unknown_exercise_fetches_no_data(self):
         for query in ("", "?e=../../x", "?e=toString"):
             self.assertEqual(self.show(query), "none", query)
