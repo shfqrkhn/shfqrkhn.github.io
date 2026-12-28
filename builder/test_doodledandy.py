@@ -577,12 +577,50 @@ class DoodleDandy(unittest.TestCase):
             self.restore({**copy, key: bad})
             self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('not restored')")
 
+    def test_make_believe_map_posters(self):
+        def shot():
+            return self.page.evaluate("() => document.getElementById('mapPic').toDataURL()")
+
+        def sea():
+            return self.page.evaluate("""() => { const c = document.getElementById('mapPic');
+                const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0;
+                for (let i = 0; i < d.length; i += 4) if (d[i] === 169 && d[i + 1] === 211 && d[i + 2] === 232) n++;
+                return n; }""")
+
+        self.click("Maps")
+        first = shot()
+        self.page.locator("#mapTitle").fill("Isle of Synthetic")
+        titled = shot()
+        self.assertNotEqual(titled, first)
+        self.click("New map")
+        self.assertNotEqual(shot(), titled)
+        self.page.locator("#mapLand").select_option("2")
+        dry = sea()
+        self.page.locator("#mapLand").select_option("0")
+        self.assertGreater(sea(), dry)
+        kept, copy = shot(), self.saved()
+        self.page.reload()
+        self.click("Maps")
+        self.assertEqual(shot(), kept)
+        self.assertEqual(self.page.locator("#mapTitle").input_value(), "Isle of Synthetic")
+        name, raw = self.download(self.page.locator("#mapPng"))
+        self.assertEqual(name, "doodledandy-map.png")
+        self.assertEqual(self.png_size(raw), (800, 1120))
+        old = {k: v for k, v in copy.items() if k != "map"}
+        self.put(json.dumps(old))
+        self.assertNotIn("could not be read", self.msg())
+        for bad in ({"seed": -1, "title": "", "land": 1}, {"seed": 1, "title": "x" * 41, "land": 1},
+                    {"seed": 1, "title": "", "land": 3}):
+            self.page.evaluate("() => document.getElementById('msg').textContent = ''")
+            self.restore({**copy, "map": bad})
+            self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('not restored')")
+
     def test_fits_narrow_screen_in_light_and_dark(self):
         for dark in (False, True):
             if dark:
                 self.page.locator("#look").click()
             for name in ("Draw", "Mandala", "Pixels", "Colouring", "Mix", "Tiles", "Folds", "Stitch", "Photos", "Lessons",
-                         "Knots", "Poser"):
+                         "Knots", "Poser", "Maps"):
                 self.click(name)
                 self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390, name)
                 small = self.page.evaluate("""() => [...document.querySelectorAll('button,select,input')]

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1S2Ey259dU4pSi1Cho8V4halP+wVpyOeZ/n0N/lp9IY='; style-src 'sha256-pKb+u3WUVRbuijnBxcqbJkcY5sQPZECOL0cn11VPRj4='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rqNkSVCAYWTQV1/OGCPNBGit+OG9U0S2KZ0MZuQBU/0='; style-src 'sha256-pKb+u3WUVRbuijnBxcqbJkcY5sQPZECOL0cn11VPRj4='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="A drawing and craft table that stays on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -186,6 +186,7 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
       <button class="btn" type="button" data-tab="lessons">Lessons</button>
       <button class="btn" type="button" data-tab="knots">Knots</button>
       <button class="btn" type="button" data-tab="pose">Poser</button>
+      <button class="btn" type="button" data-tab="map">Maps</button>
     </nav>
     <p id="msg" role="status"></p>
     <button class="btn main" type="button" id="rescue" hidden>Download a copy now</button>
@@ -338,6 +339,15 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
       <div class="row"><button class="btn" type="button" id="figurePng">Save figure</button></div>
     </section>
 
+    <section class="card" id="tab-map" hidden>
+      <h2>Make-Believe Map Mischief</h2>
+      <p class="note">Fantasy map posters: made-up islands and made-up towns, drawn on this device. Not real places.</p>
+      <div class="row"><label>Poster title <input id="mapTitle" type="text" maxlength="40" autocomplete="off"></label></div>
+      <div class="row"><label>Land and sea <select id="mapLand"><option value="0">More sea</option><option value="1">Balanced</option><option value="2">More land</option></select></label></div>
+      <canvas class="view" id="mapPic" width="800" height="1120" role="img" aria-label="Fantasy map poster"></canvas>
+      <div class="row"><button class="btn" type="button" id="mapNew">New map</button><button class="btn" type="button" id="mapPng">Save poster</button></div>
+    </section>
+
     <section class="card">
       <h2>Your data</h2>
       <label>Restore from a copy <input id="restore" type="file" accept=".json,application/json"></label>
@@ -381,7 +391,8 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
     return { app: "doodledandy", schema: 1, draw: [], mandala: [], tile: [], stitch: { threads: [], kind: "cross", size: 16, cells: [], done: [] },
       string: { nails: 48, times: 2, done: 0 }, pose: stance(), pixel: { size: 16, "16": blank(16), "32": blank(32) },
       fills: { house: {}, fish: {}, flower: {} },
-      mix: [{ paint: "yellow", parts: 1 }, { paint: "blue", parts: 1 }, { paint: "red", parts: 0 }] };
+      mix: [{ paint: "yellow", parts: 1 }, { paint: "blue", parts: 1 }, { paint: "red", parts: 0 }],
+      map: { seed: 1, title: "", land: 1 } };
   }
   function blank(n) { var a = []; for (var i = 0; i < n * n; i++) a.push(""); return a; }
 
@@ -424,6 +435,10 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
     PARTS.forEach(function (p) { var a = arr(v[p[0]], 3, function (x) { return whole(x, -180, 180); }); need(a.length === 3); out[p[0]] = a; });
     return out;
   }
+  function mapOf(v) {
+    obj(v); need(typeof v.title === "string" && v.title.length <= 40);
+    return { seed: whole(v.seed, 0, 999999999), title: v.title, land: whole(v.land, 0, 2) };
+  }
   function clean(v) {
     obj(v); need(v.app === "doodledandy" && v.schema === 1);
     var px = obj(v.pixel), out = fresh(), f = obj(v.fills);
@@ -434,6 +449,7 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
     if (v.stitch !== undefined) out.stitch = stitchOf(v.stitch);
     if (v.string !== undefined) out.string = stringOf(v.string);
     if (v.pose !== undefined) out.pose = poseOf(v.pose);
+    if (v.map !== undefined) out.map = mapOf(v.map);
     need(SIZES.indexOf(px.size) >= 0); out.pixel.size = px.size;
     SIZES.forEach(function (n) {
       out.pixel[n] = arr(px[n], n * n, function (c) { return c === "" ? "" : hex(c); });
@@ -1307,6 +1323,80 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
   $("across").value = "4";
   $("wet").addEventListener("click", function () { wet = !wet; $("wet").setAttribute("aria-pressed", wet ? "true" : "false"); });
 
+  // ----- Make-Believe Map Mischief: the same seed always draws the same islands -----
+  var NAME_A = ["Bram", "Cor", "Dun", "El", "Fen", "Gar", "Hol", "Ix", "Jun", "Kel", "Lum", "Mor", "Nim", "Oss", "Pip", "Quill", "Ros", "Thim", "Wim", "Zed"];
+  var NAME_B = ["bury", "by", "combe", "dale", "ford", "gate", "haven", "holm", "mere", "moor", "stead", "wick", "worth"];
+  function dice(seed) {   // a small repeatable random number maker
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0; var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function bumps(random) {   // smooth noise on a grid, four sizes of detail added together
+    var G = 64, grid = [];
+    for (var i = 0; i < G * G; i++) grid.push(random());
+    function at(x, y) {
+      var x0 = Math.floor(x), y0 = Math.floor(y), u = x - x0, v = y - y0;
+      u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+      function g(a, b) { return grid[(b % G) * G + (a % G)]; }
+      return (g(x0, y0) * (1 - u) + g(x0 + 1, y0) * u) * (1 - v) + (g(x0, y0 + 1) * (1 - u) + g(x0 + 1, y0 + 1) * u) * v;
+    }
+    return function (x, y) { return (at(x, y) * 8 + at(x * 2, y * 2) * 4 + at(x * 4, y * 4) * 2 + at(x * 8, y * 8)) / 15; };
+  }
+  function paintMap() {
+    var m = data.map, c = $("mapPic").getContext("2d"), random = dice(m.seed), high = bumps(random), wood = bumps(random);
+    var sea = [0.3, 0.22, 0.13][m.land], cell = 4, left = 40, top = 170, cols = 180, rows = 225;
+    function height(i, j) {   // lower towards the edges, so land sits in the sea
+      var dx = i / cols * 2 - 1, dy = j / rows * 2 - 1;
+      return high(i / 40, j / 40) - 0.3 * (dx * dx * dx * dx + dy * dy * dy * dy);
+    }
+    c.fillStyle = "#f6efdc"; c.fillRect(0, 0, 800, 1120);
+    for (var j = 0; j < rows; j++) for (var i = 0; i < cols; i++) {
+      var h = height(i, j) - sea;
+      c.fillStyle = h < 0.2 ? "#a9d3e8" : h < 0.22 ? "#f0dfaa" : h < 0.38 ? "#b9d98c" : h < 0.46 ? "#c2b280" : "#a1887f";
+      c.fillRect(left + i * cell, top + j * cell, cell, cell);
+    }
+    var spots = [];
+    for (var y = 6; y < rows - 6; y += 6) for (var x = 6; x < cols - 6; x += 6) {
+      var g = height(x, y) - sea, px = left + x * cell + random() * 10 - 5, py = top + y * cell + random() * 10 - 5;
+      if (g >= 0.46) {
+        c.fillStyle = "#6d4c41"; c.beginPath(); c.moveTo(px - 12, py + 9); c.lineTo(px, py - 12); c.lineTo(px + 12, py + 9); c.fill();
+        c.fillStyle = "#ffffff"; c.beginPath(); c.moveTo(px - 4, py - 5); c.lineTo(px, py - 12); c.lineTo(px + 4, py - 5); c.fill();
+      } else if (g >= 0.22 && g < 0.38) {
+        if (wood(x / 18, y / 18) > 0.56) {
+          c.fillStyle = "#3f7d44"; c.beginPath(); c.moveTo(px - 6, py + 6); c.lineTo(px, py - 8); c.lineTo(px + 6, py + 6); c.fill();
+        } else spots.push([px, py]);
+      }
+    }
+    var towns = [];
+    for (var tries = 0; tries < 200 && towns.length < 7 && spots.length; tries++) {
+      var s2 = spots[Math.floor(random() * spots.length)];
+      if (s2[0] < 90 || s2[0] > 680 || towns.some(function (t) { return Math.hypot(t[0] - s2[0], t[1] - s2[1]) < 110; })) continue;
+      towns.push(s2);
+    }
+    c.textBaseline = "middle"; c.textAlign = "left"; c.font = "bold 18px serif"; c.lineJoin = "round";
+    towns.forEach(function (t) {
+      var name = NAME_A[Math.floor(random() * NAME_A.length)] + NAME_B[Math.floor(random() * NAME_B.length)];
+      c.fillStyle = "#b71c1c"; c.beginPath(); c.arc(t[0], t[1], 5, 0, 2 * Math.PI); c.fill();
+      c.strokeStyle = "#f6efdc"; c.lineWidth = 4; c.strokeText(name, t[0] + 9, t[1]);
+      c.fillStyle = "#222222"; c.fillText(name, t[0] + 9, t[1]);
+    });
+    c.strokeStyle = c.fillStyle = "#4e342e"; c.lineWidth = 6; c.strokeRect(20, 20, 760, 1080);
+    c.lineWidth = 2; c.strokeRect(left, top, cols * cell, rows * cell);
+    c.textAlign = "center"; c.font = "bold 48px serif";
+    c.fillText(m.title.trim() || "The Isles of " + NAME_A[m.seed % NAME_A.length] + NAME_B[m.seed % NAME_B.length], 400, 95, 700);
+    c.lineWidth = 2; c.beginPath(); c.arc(710, 1020, 36, 0, 2 * Math.PI); c.stroke();
+    c.beginPath(); c.moveTo(710, 980); c.lineTo(720, 1020); c.lineTo(710, 1060); c.lineTo(700, 1020); c.closePath(); c.fill();
+    c.font = "bold 20px serif"; c.fillText("N", 710, 965);
+  }
+  function mapControls() { $("mapTitle").value = data.map.title; $("mapLand").value = data.map.land; }
+  $("mapTitle").addEventListener("input", function () { data.map.title = $("mapTitle").value.slice(0, 40); save(); paintMap(); });
+  $("mapLand").addEventListener("change", function () { data.map.land = Number($("mapLand").value); save(); paintMap(); });
+  $("mapNew").addEventListener("click", function () { data.map.seed = Math.floor(Math.random() * 1000000000); save(); paintMap(); });
+  $("mapPng").addEventListener("click", function () { savePng($("mapPic"), "doodledandy-map.png"); });
+
   // ----- controls -----
   function show(name) {
     live = null; mode = name;
@@ -1315,14 +1405,15 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
     $("tab-draw").hidden = !drawing; $("waysRow").hidden = name !== "mandala";
     $("acrossRow").hidden = $("tileNote").hidden = name !== "tile";
     $("drawTitle").textContent = name === "mandala" ? "Mandala" : name === "tile" ? "Tiles" : "Free drawing";
-    ["pixel", "colour", "mix", "folds", "stitch", "photos", "lessons", "knots", "pose"].forEach(function (t) { $("tab-" + t).hidden = t !== name; });
+    ["pixel", "colour", "mix", "folds", "stitch", "photos", "lessons", "knots", "pose", "map"].forEach(function (t) { $("tab-" + t).hidden = t !== name; });
     $("colours").hidden = !(drawing || name === "pixel" || name === "colour");
     if (drawing) paintSheet();
     if (name === "stitch") { paintChart(); paintStrings(); }
+    if (name === "map") paintMap();
   }
   function paint() {
     live = null; dragging = null; $("size").value = data.pixel.size; cursor = 0;
-    paintSheet(); paintGrid(); paintPicture(); paintMix(); paintStitch(); paintPose();
+    paintSheet(); paintGrid(); paintPicture(); paintMix(); paintStitch(); paintPose(); mapControls(); if (mode === "map") paintMap();
   }
   COLOURS.forEach(function (c) {
     var b = el("button", null, "swatch"); b.type = "button"; b.value = c[1]; b.title = c[0]; b.setAttribute("aria-label", c[0]); b.style.background = c[1];
