@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D6QqtQ/7dJ3OzKoWQkEAODkRwvg08MqAwGaA0ZhKZpc='; style-src 'sha256-fZLM9KOu2D9OQN9Egu7NePAv4U3h53tp6LgTH5zhi7o='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rcWPBvejXk1m7UOUiFJ7NpUrF7B7+g41yDKgJC23W68='; style-src 'sha256-fZLM9KOu2D9OQN9Egu7NePAv4U3h53tp6LgTH5zhi7o='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Sums and lists that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -736,7 +736,8 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   // ----- Breadcrumb Buddy -----
   var trail = null, watch = null, view = null;
   function readTrail(text) {   // read as text: the browser's XML parser writes inline styles on a bad file, which this page's policy refuses
-    text = text.replace(/<!--[\s\S]*?-->/g, "");
+    var before;
+    do { before = text; text = text.replace(/<!--[\s\S]*?-->/g, ""); } while (text !== before);
     if (!/<(\w+:)?gpx\b/.test(text)) return null;
     var found = text.match(/<(\w+:)?trkpt\b[^>]*>/g) || text.match(/<(\w+:)?rtept\b[^>]*>/g) || [];
     if (found.length < 2 || found.length > 50000) return null;

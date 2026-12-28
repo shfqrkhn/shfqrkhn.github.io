@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; connect-src https://www.saferproducts.gov/RestWebServices/Recall; script-src 'sha256-gvHldbYq94d04oEqYhockG0l5f0LhH5SD6ySeueOfCM='; style-src 'sha256-EgrxHNmFs8sEBuwKzxKVUOec/wRm+BRYJwRqNzDuvso='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; connect-src https://www.saferproducts.gov/RestWebServices/Recall; script-src 'sha256-7k6O2hq5aNIRTh3/zDZmkZQLA/5mXYmsDBVw1QvY9FQ='; style-src 'sha256-EgrxHNmFs8sEBuwKzxKVUOec/wRm+BRYJwRqNzDuvso='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Home jobs, appliances and lists that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -548,7 +548,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     var file = shelf[tellyAt], v = $("telly-video");
     tellyStop();
     if (!file) { $("telly-done").textContent = "All done. The shelf is finished."; return; }
-    tellyUrl = URL.createObjectURL(file); v.src = tellyUrl; v.hidden = false;
+    tellyUrl = URL.createObjectURL(file); v.src = encodeURI(tellyUrl); v.hidden = false;
     $("telly-done").textContent = "Video " + (tellyAt + 1) + " of " + shelf.length;
     var p = v.play(); if (p && p.catch) p.catch(function () {});
   }
