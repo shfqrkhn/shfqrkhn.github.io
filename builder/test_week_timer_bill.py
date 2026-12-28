@@ -81,6 +81,49 @@ class Page(unittest.TestCase):
         self.assertEqual(small, [])
 
 
+class DeadlineDachshund(Page):
+    PATTERN = "*-TickleTodo-v*.html"
+
+    def start(self):
+        self.page.clock.set_fixed_time("2026-03-01T12:00:00")
+        self.page.goto(self.url)
+
+    def saved(self):
+        return self.page.evaluate("() => DoneDepot.api.DataManager.getCounts().all")
+
+    def test_dates_are_found_and_added_only_after_confirming(self):
+        self.page.locator("#tools summary").click()
+        self.page.click("#findDatesBtn")
+        self.page.fill("#dateText", "Course outline\n- Essay 1 due March 14, 2026\nMidterm: 2 April\n"
+                       "Lab report 2026-05-01 <b>x</b>\nNo date here\nFinal exam\nDecember 9th\nPage 12 of 40\nQuiz due 4/13")
+        self.page.click("#dateFindBtn")
+        titles = [i.input_value() for i in self.page.locator("#dateList input[type=text]").all()]
+        dates = [i.input_value() for i in self.page.locator("#dateList input[type=date]").all()]
+        self.assertEqual(titles, ["Essay 1 due", "Midterm", "Lab report <b>x</b>", "Final exam", "Quiz due"])
+        self.assertEqual(dates, ["2026-03-14", "2026-04-02", "2026-05-01", "2026-12-09", "2026-04-13"])
+        self.assertIn("year was guessed", self.page.inner_text("#dateList"))
+        self.assertEqual(self.saved(), 0)
+        self.assert_fits_phone("#dateModal")
+        self.page.locator("#dateList input[type=checkbox]").nth(1).uncheck()
+        self.page.locator("#dateList input[type=text]").first.fill("First essay")
+        self.assertEqual(self.page.inner_text("#dateAddBtn"), "Add 4 tasks")
+        self.page.click("#dateAddBtn")
+        self.assertEqual(self.saved(), 4)
+        self.page.reload()
+        self.assertEqual(self.saved(), 4)
+        self.assertIn("First essay", self.page.inner_text("#checklist"))
+
+    def test_text_file_and_no_dates(self):
+        self.page.locator("#tools summary").click()
+        self.page.click("#findDatesBtn")
+        self.page.click("#dateFindBtn")
+        self.assertIn("No dates", self.page.inner_text("#dateReport"))
+        self.assertTrue(self.page.locator("#dateAddBtn").is_disabled())
+        self.page.set_input_files("#dateFile", files=[{"name": "o.txt", "mimeType": "text/plain", "buffer": b"Hand in form 2026-06-30"}])
+        self.page.wait_for_selector("#dateList input[type=date]")
+        self.assertEqual(self.page.locator("#dateList input[type=date]").input_value(), "2026-06-30")
+
+
 class WiggleRoomWeek(Page):
     PATTERN = "*-TickleTodo-v*.html"
 

@@ -324,6 +324,53 @@ class PageParrot(unittest.TestCase):
         first.fill("#line", "2")
         self.assertEqual((self.saved()["text"], self.saved()["line"]), ("newer", 2))
 
+    def epub(self, extra=None, long=False):
+        out = io.BytesIO()
+        with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("mimetype", "application/epub+zip", zipfile.ZIP_STORED)
+            z.writestr("META-INF/container.xml", '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container">'
+                       '<rootfiles><rootfile full-path="OEBPS/book.opf"/></rootfiles></container>')
+            z.writestr("OEBPS/book.opf", '<package xmlns="http://www.idpf.org/2007/opf"><manifest>'
+                       '<item id="b" href="text/two%20b.xhtml"/><item id="a" href="text/one.xhtml"/></manifest>'
+                       '<spine><itemref idref="a"/><itemref idref="b"/></spine></package>')
+            page = '<html xmlns="http://www.w3.org/1999/xhtml"><head><title>t</title><style>p{}</style></head><body>%s</body></html>'
+            z.writestr("OEBPS/text/one.xhtml", page % ("<h1>Opening</h1><p>The <em>red</em> hen.</p><script>alert(1)</script>"
+                                                      + ("<p>%s</p>" % ("word " * 800)) * (8 if long else 0)))
+            z.writestr("OEBPS/text/two b.xhtml", page % "<h2>Later</h2><p>&lt;img src=x&gt; done</p>")
+            for name, data in (extra or {}).items():
+                z.writestr(name, data)
+        return {"name": "book.epub", "mimeType": "application/epub+zip", "buffer": out.getvalue()}
+
+    def test_opens_an_epub_without_touching_saved_text(self):
+        self.show("My own words.")
+        self.page.locator("#epub").set_input_files(self.epub())
+        self.page.wait_for_selector("#bookNav:not([hidden])")
+        self.assertEqual(self.words(), ["Opening", "The", "red", "hen."])
+        self.click("Next part")
+        self.assertEqual(self.words(), ["Later", "<img", "src=x>", "done"])
+        self.page.select_option("#chapter", "0")
+        self.assertEqual(self.words()[0], "Opening")
+        self.assertEqual(self.page.input_value("#text"), "My own words.")
+        self.assertIn("My own words.", self.page.evaluate("k => localStorage.getItem(k)", STORE))
+        self.click("Show text")
+        self.assertFalse(self.page.locator("#bookNav").is_visible())
+        self.assertEqual(self.words(), ["My", "own", "words."])
+
+    def test_long_chapters_are_split_and_locked_books_refused(self):
+        self.page.locator("#epub").set_input_files(self.epub(long=True))
+        self.page.wait_for_selector("#bookNav:not([hidden])")
+        self.assertGreater(self.page.locator("#chapter option").count(), 2)
+        locked = ('<encryption xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><EncryptedData><CipherData>'
+                  '<CipherReference URI="OEBPS/text/one.xhtml"/></CipherData></EncryptedData></encryption>')
+        self.page.locator("#epub").set_input_files(self.epub({"META-INF/encryption.xml": locked}))
+        self.page.wait_for_function("document.getElementById('msg').textContent.includes('locked')")
+        self.page.locator("#epub").set_input_files({"name": "x.epub", "mimeType": "application/epub+zip", "buffer": b"not a zip"})
+        self.page.wait_for_function("document.getElementById('msg').textContent.includes('could not be read')")
+
+    def test_easy_read_font_is_offered(self):
+        self.page.select_option("#font", "easy")
+        self.assertIn("OpenDyslexic", self.page.evaluate("document.getElementById('reader').style.fontFamily"))
+
     def test_fits_narrow_screen_in_light_and_dark(self):
         self.show("A cat and a dog. " * 5 + "x" * 80)
         self.page.fill("#size", "64")

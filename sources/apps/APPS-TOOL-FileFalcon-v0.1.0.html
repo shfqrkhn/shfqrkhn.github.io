@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXysEUJ8GLdD5JaJoJ1lWGLk1nApPgxt7gtpXiFVC4c=' 'sha256-3b2HDD3Laj7I5koI521E9x2nnuEZs08qiCYuF0UMqB8=' 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-VXls/GnSvLOUD54MBXCSYHLWNVthXp3LLSyitpP027w='; style-src 'sha256-y8jeH6Rf8Bwji3g6eep3ZefMn4GFjfmw0cbbsV2JcC4='; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXysEUJ8GLdD5JaJoJ1lWGLk1nApPgxt7gtpXiFVC4c=' 'sha256-3b2HDD3Laj7I5koI521E9x2nnuEZs08qiCYuF0UMqB8=' 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-5l0AIeITiE4QTXW1Rnp/4trtvehbRt84NeERsOFeRHc='; style-src 'sha256-1sS9sUQgIf9SrGHxt5QflcxWF7LXBmxRh1WK7VpHPv8='; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Open and tidy files on your own device. Nothing is uploaded.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -164,6 +164,11 @@ textarea{display:block;width:100%;min-width:0;min-height:120px;padding:6px 10px;
 .measure .leaf{width:130mm;height:190mm;flex:none;padding:10mm;border:1px solid}
 @page paper{size:landscape;margin:8mm}
 @media print{
+#paper input[type=file],#slideshow textarea{width:100%;min-width:0;min-height:44px}
+#slideshow textarea{font:inherit;color:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+#paperOut .chat{overflow-wrap:anywhere;white-space:pre-wrap}
+@page tall{size:portrait;margin:15mm}
+body.paper-print #paperOut .chat{page:tall}
 body.paper-print{min-height:0;background:#fff;color:#000}
 body.paper-print .wrap{padding:0;margin:0;max-width:none}
 body.paper-print .wrap>.ph,body.paper-print main>:not(#paper),body.paper-print #paper>:not(#paperOut){display:none!important}
@@ -221,6 +226,9 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
       <section class="card" id="details" hidden>
         <h2>Photo details</h2>
         <ul class="plain" id="exif"></ul>
+        <h3>Meddle Meerkat: was it edited?</h3>
+        <p class="note">These are hints from labels inside the file, not proof. Labels can be removed or faked, and the picture itself is not examined.</p>
+        <ul class="plain" id="edits"></ul>
       </section>
 
       <section class="card" id="editor" hidden>
@@ -254,6 +262,7 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
         <button class="btn" type="button" data-paper="cal" aria-pressed="false">Calendar Caterpillar: calendar</button>
         <button class="btn" type="button" data-paper="book" aria-pressed="false">Booklet Badger: fold a booklet</button>
         <button class="btn" type="button" data-paper="game" aria-pressed="false">Grid Gibbon: pencil games</button>
+        <button class="btn" type="button" data-paper="chat" aria-pressed="false">Keepsake Kookaburra: chat book</button>
       </div>
       <div id="paper-cal" hidden>
         <div class="fields">
@@ -272,9 +281,23 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
         <label>Game <select id="gameKind"><option value="dots">Dots and boxes</option><option value="ships">Hidden ships</option></select></label>
         <p class="note">For bingo cards, use BuzzerBeaver.</p>
       </div>
+      <div id="paper-chat" hidden>
+        <label>Exported chat text file (.txt) <input id="chatFile" type="file" accept=".txt,text/plain"></label>
+        <label>Or paste the chat <textarea id="chatText" rows="6"></textarea></label>
+        <label>Cover title (optional) <input id="chatTitle" type="text" maxlength="100"></label>
+        <p class="note">For lines such as "1/3/24, 09:00 - Name: words" or "[2024-01-02, 10:15 PM] Name: words", as WhatsApp exports them. Other layouts may not be recognised. Unzip a .zip export first; photos and voice notes are not included. Other people wrote part of this: ask them before you share it.</p>
+      </div>
       <div class="row" id="paperGo" hidden><button class="btn main" type="button" id="paperPrint">Print</button></div>
       <p class="note" id="paperNote" role="status"></p>
       <div id="paperOut"></div>
+    </section>
+
+    <section class="card" id="slideshow">
+      <h2>Slideshow Sloth: make PowerPoint slides</h2>
+      <p class="note">First line of each block is the slide title, the lines under it are bullet points, and an empty line starts the next slide. Plain text only: no pictures or themes. You can change everything after opening the file. Nothing is saved here.</p>
+      <label>Slide text <textarea id="deckText" rows="8"></textarea></label>
+      <div class="row"><button class="btn main" type="button" id="deckSave">Save PowerPoint file (.pptx)</button></div>
+      <p class="note" id="deckNote" role="status"></p>
     </section>
   </main>
 </div>
@@ -411,7 +434,8 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
     }
     return -1;
   }
-  function exif(b) {
+  function exifTags(b) { var found = {}; exif(b, found); return found; }
+  function exif(b, found) {
     var out = [];
     try {
       var base = exifStart(b); if (base < 0) return out;
@@ -439,6 +463,7 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
       };
       var main = ifd(u32(4)), sub = main[0x8769] ? ifd(u32(main[0x8769].at)) : {}, gps = main[0x8825] ? ifd(u32(main[0x8825].at)) : {};
       var when = str(sub[0x9003]) || str(main[0x132]), camera = (str(main[0x10f]) + " " + str(main[0x110])).trim();
+      if (found) { found.software = str(main[0x131]); found.changed = str(main[0x132]); found.taken = str(sub[0x9003]); }
       if (when) out.push("Date taken: " + when);
       if (camera) out.push("Camera: " + camera);
       try {
@@ -447,6 +472,20 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
       } catch (x) {}
     } catch (e) {}
     return out;
+  }
+
+  // ----- was it edited? labels in the file only: hints, never proof -----
+  function editHints(b) {
+    var out = [], head = ascii(b, 0, 2000000) + (b.length > 2000000 ? ascii(b, Math.max(2000000, b.length - 200000), 200000) : "");
+    var tags = exifTags(b);
+    if (tags.software) out.push("Software label: " + tags.software + ". Cameras and phones write this too, so look at what it names.");
+    if (tags.changed && tags.taken && tags.changed !== tags.taken) out.push("The file says it was changed on " + tags.changed + ", not when it was taken (" + tags.taken + ").");
+    var tool = /(?:xmp:CreatorTool="([^"]{1,100})"|<xmp:CreatorTool>([^<]{1,100})<)/.exec(head);
+    if (tool) out.push("Made or last handled with: " + (tool[1] || tool[2]));
+    if (/photoshop:[A-Za-z]+[=>]|8BIM/.test(head)) out.push("Carries Photoshop-style labels. Many programs add these, not only Photoshop.");
+    if (/xmpMM:History/.test(head)) out.push("Carries an editing history block.");
+    if (/c2pa/.test(head)) out.push("Appears to carry Content Credentials (C2PA), which may list edits or AI use. This page does not read or check them.");
+    return out.length ? out : ["No editing traces found in the labels. That does not mean it is untouched: many apps leave none, and they are easy to remove."];
   }
 
   // ----- showing contents -----
@@ -981,7 +1020,7 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
     if (picture) { picture.close(); picture = null; }
     boxes = []; drag = null; paintBoxes(); $("photo").width = $("photo").height = 0;
     report.hidden = true; report.removeAttribute("data-done"); $("editor").hidden = $("details").hidden = $("mdBox").hidden = true; source = null;
-    dropMedia(); $("view").textContent = ""; $("exif").textContent = ""; $("hash").textContent = "Working..."; say("Reading...");
+    dropMedia(); $("view").textContent = ""; $("exif").textContent = ""; $("edits").textContent = ""; $("hash").textContent = "Working..."; say("Reading...");
     var bytes = new Uint8Array(await (big ? file.slice(0, MAX_READ) : file).arrayBuffer());
     if (mine !== turn) return;
     var dot = file.name.lastIndexOf("."), ext = dot < 0 ? "" : file.name.slice(dot + 1).toLowerCase(), kind = detect(bytes, ext);
@@ -1008,6 +1047,7 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
         var facts = exif(bytes);
         (facts.length ? facts : [/^HEIC/.test(kind.label) ? "Details in this format are not read in this version." : "No EXIF date, camera or location found. The file may hold other hidden details."])
           .forEach(function (t) { $("exif").appendChild(el("li", t)); });
+        editHints(bytes).forEach(function (t) { $("edits").appendChild(el("li", t)); });
         $("details").hidden = false;
       }
       var text = kind.show === "text" || kind.show === "json" || kind.show === "csv" ? textOf(bytes.subarray(0, MAX_READ)) : null;
@@ -1172,10 +1212,136 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
     return "";
   }
 
+  // ----- chat keepsake book: exported chat text to printable pages -----
+  var CHAT = /^[\u200e\u200f]*\[?(\d{1,4}[\/.\-]\d{1,2}[\/.\-]\d{1,4}),?\s+(\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:\s?[AaPp]\.?\s?[Mm]\.?)?)(?:\]|\s[-\u2013])\s(.*)$/, MAX_CHAT = 2000000;
+  function chat(out) {
+    var all = $("chatText").value;
+    if (!all.trim()) return "Choose or paste an exported chat.";
+    if (all.length > MAX_CHAT) return "That chat is too long for one book. Split it into parts.";
+    var list = [], last = null;
+    all.replace(/\r\n?/g, "\n").split("\n").forEach(function (line) {
+      var m = CHAT.exec(line);
+      if (m) {
+        var said = /^([^:]{1,60}): (.*)$/.exec(m[3]);
+        list.push(last = { day: m[1], time: m[2], who: said ? said[1] : "", words: said ? said[2] : m[3] });
+      } else if (last) last.words += "\n" + line;
+    });
+    var count = list.filter(function (x) { return x.who; }).length;
+    if (!count) return "No chat messages recognised. The note above shows the layouts that work.";
+    var book = el("div", null, "chat"), day = "";
+    book.appendChild(el("h3", $("chatTitle").value.trim() || "Our chat"));
+    list.forEach(function (x) {
+      if (x.day !== day) book.appendChild(el("h4", day = x.day));
+      var p = el("p", null, x.who ? "msg" : "note");
+      if (x.who) p.appendChild(el("strong", x.who + " (" + x.time + "): "));
+      p.appendChild(document.createTextNode(x.words.replace(/\s+$/, "")));
+      book.appendChild(p);
+    });
+    out.appendChild(book);
+    return count + (count === 1 ? " message. " : " messages. ") + "Dates are shown as written in the file. Print, or choose Save as PDF in the print window.";
+  }
+  $("chatFile").addEventListener("change", function () {
+    var f = this.files[0]; if (!f) return;
+    if (f.size > MAX_CHAT * 2) { $("paperNote").textContent = "That file is too big for one book."; return; }
+    f.text().then(function (t) { $("chatText").value = t; paintPaper(); });
+  });
+
+  // ----- outline to an editable PowerPoint file -----
+  var NS = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
+  var DOCREL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/", TYPE = "application/vnd.openxmlformats-officedocument.";
+  function deckEsc(s) {
+    return s.replace(/[\x00-\x08\x0b-\x1f\ud800-\udfff\ufffe\uffff]/g, function (c) { return c >= "\ud800" && c <= "\udfff" ? c : ""; })
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function relations(list) {
+    return '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + list.map(function (r, i) {
+      return '<Relationship Id="rId' + (i + 1) + '" Type="' + DOCREL + r[0] + '" Target="' + r[1] + '"/>';
+    }).join("") + "</Relationships>";
+  }
+  function tree(shapes) {
+    return '<p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>' + shapes + "</p:spTree></p:cSld>";
+  }
+  function shape(id, name, ph, box, paras) {
+    return '<p:sp><p:nvSpPr><p:cNvPr id="' + id + '" name="' + name + '"/><p:cNvSpPr/><p:nvPr><p:ph ' + ph + "/></p:nvPr></p:nvSpPr><p:spPr>" +
+      (box ? '<a:xfrm><a:off x="' + box[0] + '" y="' + box[1] + '"/><a:ext cx="' + box[2] + '" cy="' + box[3] + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>' : "") +
+      "</p:spPr><p:txBody><a:bodyPr>" + (box ? "<a:normAutofit/>" : "") + "</a:bodyPr><a:lstStyle/>" + paras + "</p:txBody></p:sp>";
+  }
+  function para(t) { return t ? '<a:p><a:r><a:rPr lang="en-US"/><a:t>' + deckEsc(t) + "</a:t></a:r></a:p>" : "<a:p/>"; }
+  function theme() {
+    var colours = { dk1: "000000", lt1: "FFFFFF", dk2: "1F2937", lt2: "F3F4F6", accent1: "2563EB", accent2: "DC2626", accent3: "16A34A", accent4: "9333EA", accent5: "0891B2", accent6: "EA580C", hlink: "1D4ED8", folHlink: "6D28D9" };
+    var font = '<a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/>', fill = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>';
+    function three(s) { return s + s + s; }
+    return '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Plain"><a:themeElements><a:clrScheme name="Plain">' +
+      Object.keys(colours).map(function (k) { return "<a:" + k + '><a:srgbClr val="' + colours[k] + '"/></a:' + k + ">"; }).join("") +
+      '</a:clrScheme><a:fontScheme name="Plain"><a:majorFont>' + font + "</a:majorFont><a:minorFont>" + font + '</a:minorFont></a:fontScheme><a:fmtScheme name="Plain"><a:fillStyleLst>' + three(fill) +
+      "</a:fillStyleLst><a:lnStyleLst>" + three('<a:ln w="9525">' + fill + "</a:ln>") + "</a:lnStyleLst><a:effectStyleLst>" + three("<a:effectStyle><a:effectLst/></a:effectStyle>") +
+      "</a:effectStyleLst><a:bgFillStyleLst>" + three(fill) + "</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>";
+  }
+  // A ZIP with every part stored, keeping folder names (the shared ZIP writer removes them on purpose).
+  function deckZip(files) {
+    var enc = new TextEncoder(), parts = [], central = [], at = 0, size = 0, table = [];
+    for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; table[n] = c >>> 0; }
+    files.forEach(function (f) {
+      var data = enc.encode(f.data), name = enc.encode(f.name), crc = 0xffffffff;
+      for (var i = 0; i < data.length; i++) crc = table[(crc ^ data[i]) & 0xff] ^ (crc >>> 8);
+      crc = (crc ^ 0xffffffff) >>> 0;
+      var head = new Uint8Array(30 + name.length), h = new DataView(head.buffer), cen = new Uint8Array(46 + name.length), d = new DataView(cen.buffer);
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(12, 33, true); h.setUint32(14, crc, true);
+      h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true); head.set(name, 30);
+      d.setUint32(0, 0x02014b50, true); d.setUint16(4, 20, true); d.setUint16(6, 20, true); d.setUint16(14, 33, true); d.setUint32(16, crc, true);
+      d.setUint32(20, data.length, true); d.setUint32(24, data.length, true); d.setUint16(28, name.length, true); d.setUint32(42, at, true); cen.set(name, 46);
+      parts.push(head, data); central.push(cen); at += head.length + data.length; size += cen.length;
+    });
+    var end = new Uint8Array(22), e = new DataView(end.buffer);
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, at, true);
+    return parts.concat(central, [end]);
+  }
+  function makeDeck(slides) {
+    var head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    var types = [["presentation.xml", "presentationml.presentation.main"], ["slideMasters/slideMaster1.xml", "presentationml.slideMaster"],
+      ["slideLayouts/slideLayout1.xml", "presentationml.slideLayout"], ["theme/theme1.xml", "theme"]];
+    var files = [], top = [["slideMaster", "slideMasters/slideMaster1.xml"]];
+    function add(name, xml) { files.push({ name: name, data: head + xml }); }
+    function level(size, extra) { return '<a:lvl1pPr algn="l"' + extra + '><a:defRPr sz="' + size + '"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill><a:latin typeface="+mn-lt"/></a:defRPr></a:lvl1pPr>'; }
+    slides.forEach(function (s, i) {
+      var n = i + 1;
+      types.push(["slides/slide" + n + ".xml", "presentationml.slide"]); top.push(["slide", "slides/slide" + n + ".xml"]);
+      add("ppt/slides/slide" + n + ".xml", "<p:sld " + NS + ">" + tree(shape(2, "Title", 'type="title"', null, para(s[0])) +
+        shape(3, "Text", 'type="body" idx="1"', null, (s.length > 1 ? s.slice(1) : [""]).map(para).join(""))) + "</p:sld>");
+      add("ppt/slides/_rels/slide" + n + ".xml.rels", relations([["slideLayout", "../slideLayouts/slideLayout1.xml"]]));
+    });
+    add("[Content_Types].xml", '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+      types.map(function (t) { return '<Override PartName="/ppt/' + t[0] + '" ContentType="' + TYPE + t[1] + '+xml"/>'; }).join("") + "</Types>");
+    add("_rels/.rels", relations([["officeDocument", "ppt/presentation.xml"]]));
+    add("ppt/presentation.xml", "<p:presentation " + NS + '><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>' +
+      slides.map(function (s, i) { return '<p:sldId id="' + (256 + i) + '" r:id="rId' + (i + 2) + '"/>'; }).join("") +
+      '</p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>');
+    add("ppt/_rels/presentation.xml.rels", relations(top));
+    var boxes = shape(2, "Title", 'type="title"', [838200, 365125, 10515600, 1325563], para("")) + shape(3, "Text", 'type="body" idx="1"', [838200, 1825625, 10515600, 4351338], para(""));
+    add("ppt/slideMasters/slideMaster1.xml", "<p:sldMaster " + NS + ">" + tree(boxes) +
+      '<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>' +
+      '<p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle>' + level(4000, "") + "</p:titleStyle><p:bodyStyle>" +
+      level(2400, ' marL="228600" indent="-228600"').replace("<a:defRPr", '<a:buFont typeface="Arial"/><a:buChar char="&#8226;"/><a:defRPr') + "</p:bodyStyle><p:otherStyle>" + level(1800, "") + "</p:otherStyle></p:txStyles></p:sldMaster>");
+    add("ppt/slideMasters/_rels/slideMaster1.xml.rels", relations([["slideLayout", "../slideLayouts/slideLayout1.xml"], ["theme", "../theme/theme1.xml"]]));
+    add("ppt/slideLayouts/slideLayout1.xml", "<p:sldLayout " + NS + ' type="obj">' + tree(shape(2, "Title", 'type="title"', null, para("")) + shape(3, "Text", 'type="body" idx="1"', null, para(""))) + "</p:sldLayout>");
+    add("ppt/slideLayouts/_rels/slideLayout1.xml.rels", relations([["slideMaster", "../slideMasters/slideMaster1.xml"]]));
+    add("ppt/theme/theme1.xml", theme());
+    return new Blob(deckZip(files), { type: TYPE + "presentationml.presentation" });
+  }
+  $("deckSave").addEventListener("click", function () {
+    var slides = $("deckText").value.replace(/\r\n?/g, "\n").split(/\n[ \t]*\n/).map(function (block) {
+      return block.split("\n").map(function (l) { return l.replace(/^\s*(?:[-*\u2022]\s+)?/, "").trim(); }).filter(Boolean);
+    }).filter(function (s) { return s.length; });
+    if (!slides.length) { $("deckNote").textContent = "Type some slide text first."; return; }
+    if (slides.length > 100 || $("deckText").value.length > 100000) { $("deckNote").textContent = "That is too long: 100 slides at most. Split it into parts."; return; }
+    download(makeDeck(slides), "slides.pptx");
+    $("deckNote").textContent = slides.length + (slides.length === 1 ? " slide" : " slides") + " saved.";
+  });
+
   function paintPaper() {
     var out = $("paperOut");
     out.textContent = "";
-    $("paperNote").textContent = paperKind ? { cal: calendar, book: booklet, game: game }[paperKind](out) : "";
+    $("paperNote").textContent = paperKind ? { cal: calendar, book: booklet, game: game, chat: chat }[paperKind](out) : "";
   }
   MONTHS.forEach(function (name, m) { var o = el("option", name); o.value = m + 1; $("calMonth").appendChild(o); });
   var whole = el("option", "Whole year, a month a page"); whole.value = "all"; $("calMonth").appendChild(whole);
@@ -1190,7 +1356,7 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
     });
   });
   $("calYear").addEventListener("input", paintPaper);
-  ["calMonth", "calStart", "gameKind", "bookTitle", "bookText"].forEach(function (id) { $(id).addEventListener("change", paintPaper); });
+  ["calMonth", "calStart", "gameKind", "bookTitle", "bookText", "chatTitle", "chatText"].forEach(function (id) { $(id).addEventListener("change", paintPaper); });
   $("paperPrint").addEventListener("click", function () {
     paintPaper();
     if (!$("paperOut").firstChild) return;

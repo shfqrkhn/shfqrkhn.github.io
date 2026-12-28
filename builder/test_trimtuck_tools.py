@@ -137,6 +137,51 @@ class TrimTuckTools(unittest.TestCase):
     def inside(self, rows, x, y, w, h):
         return [rows[j][i] for j in range(y, y + h) for i in range(x, x + w)]
 
+    def form_pdf(self):
+        return base64.b64decode(self.page.evaluate("""async () => {
+            const doc = await PDFLib.PDFDocument.create(), page = doc.addPage([400, 400]), form = doc.getForm();
+            const at = y => ({ x: 20, y: y, width: 200, height: 24 });
+            form.createTextField('name').addToPage(page, at(340));
+            form.createCheckBox('agree').addToPage(page, at(300));
+            const d = form.createDropdown('colour'); d.addOptions(['Red', 'Blue']); d.addToPage(page, at(260));
+            return await doc.saveAsBase64(); }"""))
+
+    def read_form(self, data):
+        return self.page.evaluate("""async b => { const form = (await PDFLib.PDFDocument.load(b)).getForm();
+            if (!form.getFields().length) return [];
+            return [form.getTextField('name').getText(), form.getCheckBox('agree').isChecked(), form.getDropdown('colour').getSelected()]; }""",
+                                  base64.b64encode(data).decode())
+
+    def test_fill_a_pdf_form(self):
+        self.page.click("#tab-pdf")
+        self.page.set_input_files("#pdfFiles", {"name": "f.pdf", "mimeType": "application/pdf", "buffer": self.form_pdf()})
+        self.page.click("#formShow")
+        self.page.get_by_label("name", exact=True).fill("A Writer")
+        self.page.get_by_label("agree", exact=True).check()
+        self.page.get_by_label("colour", exact=True).select_option("Blue")
+        self.page.click("#formSave")
+        expect(self.page.locator("#results a[download]")).to_have_count(1)
+        with self.page.expect_download() as got:
+            self.page.locator("#results a[download]").click()
+        self.assertEqual(got.value.suggested_filename, "f-filled.pdf")
+        self.assertEqual(self.read_form(Path(got.value.path()).read_bytes()), ["A Writer", True, ["Blue"]])
+        self.page.check("#formFlat")
+        self.page.click("#formSave")
+        expect(self.page.locator("#results a[download]")).to_have_count(2)
+        with self.page.expect_download() as got:
+            self.page.locator("#results a[download]").last.click()
+        self.assertEqual(self.read_form(Path(got.value.path()).read_bytes()), [])
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
+
+    def test_pdf_without_a_form_says_so(self):
+        plain = base64.b64decode(self.page.evaluate(
+            "async () => { const d = await PDFLib.PDFDocument.create(); d.addPage(); return await d.saveAsBase64(); }"))
+        self.page.click("#tab-pdf")
+        self.page.set_input_files("#pdfFiles", {"name": "p.pdf", "mimeType": "application/pdf", "buffer": plain})
+        self.page.click("#formShow")
+        expect(self.page.locator("#status")).to_contain_text("No fill-in fields")
+        self.assertFalse(self.page.locator("#formSave").is_visible())
+
     def test_solid_box_removes_pixels_and_metadata(self):
         self.load()
         before = self.pixels(self.source)

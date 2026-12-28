@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-im6MuUrjn/YVahPtPkViNOmDJsVNZD9yPaMtkgf1iUg='; style-src 'sha256-Kht2KN5+g0FhM2uaJ0O93LA9NHmZayAtPED8lqxOq+Y='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-im6MuUrjn/YVahPtPkViNOmDJsVNZD9yPaMtkgf1iUg='; style-src 'sha256-ko/sKcDVr6ajpneDpbUwkOKXL6Bho6EZepCaZrSy3E4='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Unit prices, return dates and a price book that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -89,6 +89,10 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:f
 .page section{margin:var(--s3) 0}
 .page h2{display:flex;align-items:center;gap:var(--s2);margin:0 0 6px;font-size:1.05rem}
 .chk,.steps{margin:0;padding:0;list-style:none}
+.owed{list-style:none;margin:var(--s2) 0;padding:0}
+.owed label{display:flex;flex-direction:row;align-items:center;gap:var(--s3);min-height:44px;cursor:pointer}
+.owed input{width:44px;height:44px;min-height:44px;flex:none;accent-color:var(--acc)}
+#owed a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 .steps{counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;padding:6px 0}
 .steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:.85rem}
 .plain{margin:0;padding-left:1.2em}
@@ -196,6 +200,25 @@ main summary{display:flex;align-items:center;min-height:44px;cursor:pointer}
         <button class="btn" type="submit">Log price</button>
       </form>
       <div id="book"></div>
+    </section>
+    <section class="card" aria-labelledby="h-owed" id="owed">
+      <h2 id="h-owed">Windfall Walrus: money you may be owed</h2>
+      <p>Official places to look, and a memory jog. This page asks for no details and saves none of the ticks; you search on the official sites yourself. It is a rough guide: other countries, provinces and states have their own lookups.</p>
+      <ul>
+        <li><a href="https://www.unclaimedproperties.bankofcanada.ca/app/claim-search" target="_blank" rel="noopener noreferrer">Canada: Bank of Canada unclaimed balances search</a></li>
+        <li><a href="https://www.canada.ca/en/revenue-agency/services/e-services/digital-services-individuals/account-individuals.html" target="_blank" rel="noopener noreferrer">Canada: your Revenue Agency account (look for uncashed cheques)</a></li>
+        <li><a href="https://www.usa.gov/unclaimed-money" target="_blank" rel="noopener noreferrer">United States: USA.gov unclaimed money</a></li>
+        <li><a href="https://www.gov.uk/find-pension-contact-details" target="_blank" rel="noopener noreferrer">United Kingdom: find pension contact details</a></li>
+      </ul>
+      <ul class="owed">
+        <li><label><input type="checkbox"><span>Old bank or credit union accounts, including ones from childhood or a former town</span></label></li>
+        <li><label><input type="checkbox"><span>Cheques that never arrived or were never cashed</span></label></li>
+        <li><label><input type="checkbox"><span>Last pay, holiday pay or a pension from a past job</span></label></li>
+        <li><label><input type="checkbox"><span>Deposits from a past rental or utility account</span></label></li>
+        <li><label><input type="checkbox"><span>Accounts or insurance of a relative who has died, if you handle their estate</span></label></li>
+        <li><label><input type="checkbox"><span>Old addresses and former names to search under</span></label></li>
+      </ul>
+      <p>Be wary of anyone who contacts you offering to get your money for a fee or asks for bank details. Type the official address yourself if in doubt.</p>
     </section>
     <section class="card" aria-labelledby="h-data">
       <h2 id="h-data">Your data</h2>

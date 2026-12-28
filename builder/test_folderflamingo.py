@@ -443,6 +443,29 @@ class FolderFlamingo(unittest.TestCase):
             self.assertIn("not restored", self.msg())
             self.assertEqual(self.saved(), copy)
 
+    def test_locked_copy_of_the_folder(self):
+        self.add_paper("Synthetic sealed will")
+        self.click("Folder")
+        self.page.fill("#lock1", "short")
+        self.page.fill("#lock2", "short")
+        self.page.click("#lockSave")
+        self.assertIn("8 characters", self.msg())
+        self.page.fill("#lock1", "synthetic pass phrase")
+        self.page.fill("#lock2", "synthetic pass phrase")
+        with self.page.expect_download() as got:
+            self.page.click("#lockSave")
+        copy = Path(got.value.path()).read_text("utf-8")
+        self.assertNotIn("sealed", copy)
+        self.assertEqual(self.page.input_value("#lock1"), "")
+        self.page.click("#wipe")
+        self.page.fill("#openPass", "wrong pass phrase")
+        self.restore(copy)
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.startsWith('Wrong password')")
+        self.page.fill("#openPass", "synthetic pass phrase")
+        self.restore(copy)
+        self.page.wait_for_function("() => document.getElementById('msg').textContent === 'Copy restored.'")
+        self.assertIn("Synthetic sealed will", self.raw())
+
     def test_constructor_is_only_text(self):
         self.add_paper("constructor")
         self.click("People")
