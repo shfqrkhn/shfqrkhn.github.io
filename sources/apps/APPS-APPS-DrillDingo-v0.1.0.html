@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bOM3aD0GHBXO66wFzIUzdaoIrdGiwD/y5yuFQ+1F6eI='; style-src 'sha256-RVCi5ukXjOI1XY0RYN4Mj5xugU98vftqtSP6LMI1Rxg='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YtlB3np/Ms5AJwuIiIem3Yx7IB8j25S0BiTdvdYiAqQ='; style-src 'sha256-rfhtolO0VNqEJn7Apt9EiHEGit451DoGQsq82P/8E+A='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Short drills for tables, alphabets, clocks and sums that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -168,6 +168,23 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 #land dl{display:grid;grid-template-columns:auto 1fr;gap:var(--s1) var(--s3)}
 #land dt{color:var(--mut)}#land dd{margin:0;min-width:0;overflow-wrap:anywhere}
 #land dl[hidden]{display:none}
+.more{border-top:1px solid var(--line);margin-top:var(--s4)}
+.choices{display:flex;flex-wrap:wrap;gap:6px;margin:var(--s2) 0}
+svg.sign,svg.wash{display:block;width:150px;height:150px;margin:var(--s2) auto}
+svg.wash{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+svg.wash text{fill:currentColor;stroke:none;font:700 20px var(--type-ui);text-anchor:middle}
+svg.wash .dot{fill:currentColor;stroke:none}
+svg.sign text{font:700 20px var(--type-ui);text-anchor:middle}
+#gitGraph{display:block;fill:var(--fg)}#gitGraph line{stroke:var(--mut);stroke-width:3}
+#gitGraph circle{fill:var(--acc)}#gitGraph text{font:13px var(--type-ui);text-anchor:middle}
+#gitLog{font-family:ui-monospace,monospace;font-size:.85rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.eq{display:flex;align-items:stretch;gap:6px;margin:var(--s3) 0}
+.eq>div{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:4px;padding:var(--s2);border:1px dashed var(--line);border-radius:10px;min-height:64px}
+.eq>b{align-self:center;font-size:1.6rem}
+.eq button{touch-action:none;font-size:1.2rem}
+.azrow{display:flex;gap:2px;width:max-content;margin-bottom:2px}
+.azrow:nth-child(2){margin-left:22px}.azrow:nth-child(3){margin-left:34px}.azrow:nth-child(4){margin-left:12px}
+.azrow button{width:44px;padding:0}
 </style>
 </head>
 <body>
@@ -193,6 +210,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn" type="button" data-tab="accents">Accents</button>
       <button class="btn" type="button" data-tab="memory">Memory</button>
       <button class="btn" type="button" data-tab="stand">Stand</button>
+      <button class="btn" type="button" data-tab="signs">Signs</button>
+      <button class="btn" type="button" data-tab="git">Git</button>
+      <button class="btn" type="button" data-tab="french">French</button>
+      <button class="btn" type="button" data-tab="algebra">Algebra</button>
+      <button class="btn" type="button" data-tab="tricks">Tricks</button>
+      <button class="btn" type="button" data-tab="laundry">Laundry</button>
     </nav>
     <p id="msg" role="status"></p>
 
@@ -208,7 +231,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     <section class="card" id="tab-facts" hidden>
       <h2>Alphabets and capitals</h2>
       <div class="fields">
-        <label>Set <select id="set"><option value="nato">NATO phonetic</option><option value="morse">Morse code</option><option value="greek">Greek letters</option><option value="capitals">World capitals</option></select></label>
+        <label>Set <select id="set"><option value="nato">NATO phonetic</option><option value="morse">Morse code</option><option value="greek">Greek letters</option><option value="capitals">World capitals</option><option value="canada">Citizen Chipmunk: Canada basics</option><option value="radio">Ham Hamster: amateur radio basics</option></select></label>
         <label>Direction <select id="way"><option value="to">Forwards</option><option value="back">Backwards</option></select></label>
       </div>
       <p class="q" id="fQ" aria-live="polite"></p>
@@ -216,6 +239,8 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <p class="say2" id="fSay" role="status"></p>
       <div class="row" id="soundRow"><label class="tick"><input id="sound" type="checkbox"> <span>Sound on</span></label><button class="btn" type="button" id="play">Play</button></div>
       <details id="ref"><summary>Show the whole set</summary><ul class="list" id="refList"></ul></details>
+      <div id="guide-canada" hidden><p class="note">A few starter facts, not the test and not a full study list. Check them against the official guide: <a href="https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/discover-canada.html" target="_blank" rel="noopener noreferrer">Discover Canada (Government of Canada)</a>. For your own questions, use Yours.</p></div>
+      <div id="guide-radio" hidden><p class="note">A few starter facts for Canada, not the exam question bank. Study the official circular: <a href="https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/licences-and-certificates/radiocom-information-circulars-ric/ric-3-information-amateur-radio-service" target="_blank" rel="noopener noreferrer">RIC-3, Information on the Amateur Radio Service (ISED)</a>. For your own questions, use Yours.</p></div>
       <div id="land">
         <h3>CapitalCapybara: country facts</h3>
         <p class="note">Look up a country or territory, or press Quiz me and say the answers before you look.</p>
@@ -280,6 +305,21 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       </div>
       <p class="note">The rule: buyers = 100 (hot), 70 (mild) or 40 (cool), minus 10 for each coin of price.</p>
       <ul class="list" id="lemOut" aria-live="polite"></ul>
+      <div class="more">
+        <h3>Postie Pelican: deliver the mail</h3>
+        <p class="note">A mail carrier plans a walk. In this pretend street, go up the odd side (smallest number first), then come back down the even side (biggest first). Tap the letters in that order.</p>
+        <div class="choices" id="postBox"></div>
+        <div class="row"><button class="btn" type="button" id="postNew">New mail bag</button></div>
+        <p class="say2" id="postSay" role="status"></p>
+      </div>
+      <div class="more">
+        <h3>Bakery Bison: scale the dough</h3>
+        <p class="note">A baker multiplies a recipe to fill an order. A pretend recipe, not tested in an oven.</p>
+        <p id="bakeQ"></p>
+        <div class="row"><label>Flour in grams <input id="bakeF" type="text" inputmode="numeric" autocomplete="off" maxlength="5"></label><label>Water in grams <input id="bakeW" type="text" inputmode="numeric" autocomplete="off" maxlength="5"></label></div>
+        <div class="row"><button class="btn main" type="button" id="bakeGo">Check</button><button class="btn" type="button" id="bakeNew">New order</button></div>
+        <p class="say2" id="bakeSay" role="status"></p>
+      </div>
     </section>
 
     <section class="card" id="tab-keys" hidden>
@@ -301,6 +341,13 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <label class="field">Add your own sentences, one per line <textarea id="xPaste" maxlength="20000"></textarea></label>
       <div class="row"><button class="btn" type="button" id="xAdd">Add my sentences</button><button class="btn" type="button" id="xClear">Delete my sentences</button></div>
       <p class="note" id="xCount"></p>
+      <details id="azBox" class="more"><summary>AZERTY Axolotl: where the French keys are</summary>
+        <p class="note">The layout used in France. French Canadian keyboards are different. Slide the drawing sideways to see every key.</p>
+        <p>Tap the key for <b class="say2" id="azWant"></b></p>
+        <div class="tw" id="azBoard"></div>
+        <p class="say2" id="azSay" role="status"></p>
+        <p class="note">Digits need Shift. For â ê î ô û press the ^ key (right of P), then the vowel; with Shift it makes the two dots (ë ï ü). This layout has no œ key.</p>
+      </details>
     </section>
 
     <section class="card" id="tab-memory" hidden>
@@ -341,6 +388,81 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       </div>
     </section>
 
+    <section class="card" id="tab-signs" hidden>
+      <h2>Signpost Sloth: name the road sign</h2>
+      <p class="note">General shapes and colours, drawn for this app. Signs differ between places, and this is not an official driving test.</p>
+      <div id="signShow"></div>
+      <div class="choices" id="signPick"></div>
+      <p class="say2" id="signSay" role="status"></p>
+      <div id="signBank" hidden><svg class="sign" data-name="Stop" viewBox="0 0 100 100" role="img" aria-label="A road sign"><path d="M30 3H70L97 30V70L70 97H30L3 70V30Z" fill="#b3121b"/><text x="50" y="59" fill="#fff">STOP</text></svg><svg class="sign" data-name="Yield or give way" viewBox="0 0 100 100" role="img" aria-label="A road sign"><path d="M5 12H95L50 92Z" fill="#fff" stroke="#b3121b" stroke-width="10" stroke-linejoin="round"/></svg><svg class="sign" data-name="Do not enter" viewBox="0 0 100 100" role="img" aria-label="A road sign"><circle cx="50" cy="50" r="46" fill="#b3121b"/><path d="M20 42H80V58H20Z" fill="#fff"/></svg><svg class="sign" data-name="No left turn" viewBox="0 0 100 100" role="img" aria-label="A road sign"><circle cx="50" cy="50" r="44" fill="#fff" stroke="#b3121b" stroke-width="8"/><path d="M62 74V48H38" fill="none" stroke="#111" stroke-width="8"/><path d="M44 34L27 48L44 62Z" fill="#111"/><path d="M20 20L80 80" stroke="#b3121b" stroke-width="8"/></svg><svg class="sign" data-name="Speed limit" viewBox="0 0 100 100" role="img" aria-label="A road sign"><path d="M18 3H82V97H18Z" fill="#fff" stroke="#111" stroke-width="4"/><text x="50" y="30" fill="#111">MAX</text><text x="50" y="68" fill="#111">50</text></svg><svg class="sign" data-name="Curve ahead" viewBox="0 0 100 100" role="img" aria-label="A road sign"><path d="M50 3L97 50L50 97L3 50Z" fill="#f7c600" stroke="#111" stroke-width="3"/><path d="M42 76V58Q42 42 60 40" fill="none" stroke="#111" stroke-width="8"/><path d="M56 27L76 39L58 53Z" fill="#111"/></svg><svg class="sign" data-name="Road work" viewBox="0 0 100 100" role="img" aria-label="A road sign"><path d="M50 3L97 50L50 97L3 50Z" fill="#f28c18" stroke="#111" stroke-width="3"/><circle cx="46" cy="30" r="7" fill="#111"/><path d="M45 39L40 58L32 76M40 58L52 76M44 44L64 62" fill="none" stroke="#111" stroke-width="6"/><path d="M58 76L66 62L76 76Z" fill="#111"/></svg><svg class="sign" data-name="Railway crossing" viewBox="0 0 100 100" role="img" aria-label="A road sign"><path d="M8 20L20 8L92 80L80 92Z" fill="#fff" stroke="#b3121b" stroke-width="5"/><path d="M80 8L92 20L20 92L8 80Z" fill="#fff" stroke="#b3121b" stroke-width="5"/></svg><svg class="sign" data-name="School zone" viewBox="0 0 100 100" role="img" aria-label="A road sign"><path d="M50 3L94 38V96H6V38Z" fill="#c8e62a" stroke="#111" stroke-width="3"/><circle cx="36" cy="42" r="7" fill="#111"/><circle cx="66" cy="52" r="6" fill="#111"/><path d="M36 50V68L28 86M36 68L44 86M36 56L52 64M66 59V74L60 86M66 74L72 86" fill="none" stroke="#111" stroke-width="5"/></svg><svg class="sign" data-name="Hospital" viewBox="0 0 100 100" role="img" aria-label="A road sign"><path d="M5 5H95V95H5Z" fill="#14539a"/><path d="M28 22H42V43H58V22H72V78H58V57H42V78H28Z" fill="#fff"/></svg><svg class="sign" data-name="Traffic lights ahead" viewBox="0 0 100 100" role="img" aria-label="A road sign"><path d="M50 3L97 50L50 97L3 50Z" fill="#f7c600" stroke="#111" stroke-width="3"/><path d="M39 20H61V80H39Z" fill="#111"/><circle cx="50" cy="32" r="7" fill="#e0342b"/><circle cx="50" cy="50" r="7" fill="#f7c600"/><circle cx="50" cy="68" r="7" fill="#2faa4a"/></svg></div>
+    </section>
+
+    <section class="card" id="tab-git" hidden>
+      <h2>Branch Bonobo: practise Git branches</h2>
+      <p class="note">A toy repository drawn here. It shows commits, branches and merges only; real Git also has files, staging and conflicts. Try this: commit, make a branch, commit, switch back to main, commit, then merge your branch.</p>
+      <div class="row"><button class="btn main" type="button" id="gitCommit">Commit</button><button class="btn" type="button" id="gitBranch">Make branch</button><button class="btn" type="button" id="gitReset">Start again</button></div>
+      <div class="row"><label>Other branch <select id="gitTo"></select></label><button class="btn" type="button" id="gitSwitch">Switch</button><button class="btn" type="button" id="gitMerge">Merge</button></div>
+      <div class="tw"><svg id="gitGraph" role="img" aria-label="Commit graph"></svg></div>
+      <p class="say2" id="gitSay" role="status"></p>
+      <p id="gitLog"></p>
+    </section>
+
+    <section class="card" id="tab-french" hidden>
+      <h2>Le-La Lynx: le or la?</h2>
+      <p class="q" id="gQ" lang="fr" aria-live="polite"></p>
+      <div class="row"><button class="btn main" type="button" id="gLe">le</button><button class="btn main" type="button" id="gLa">la</button></div>
+      <p class="say2" id="gSay" role="status"></p>
+      <div class="more">
+        <h3>Chiffre Cheetah: hear a French number</h3>
+        <p class="note">Your browser reads the number aloud; how it sounds depends on the voices on your device. Numbers as said in France.</p>
+        <label class="field">Numbers from 0 to <select id="numMax"><option value="20">20</option><option value="69">69</option><option value="100">100</option></select></label>
+        <div class="row"><button class="btn main" type="button" id="numNew">Say a number</button><button class="btn" type="button" id="numAgain" disabled>Say it again</button></div>
+        <div class="row"><label>Type the digits <input id="numA" type="text" inputmode="numeric" autocomplete="off" maxlength="3" disabled></label><button class="btn" type="button" id="numGo" disabled>Check</button></div>
+        <p class="say2" id="numSay" role="status"></p>
+        <details><summary>Show 0 to 100 in words</summary><ul class="list" id="numList" lang="fr"></ul></details>
+      </div>
+    </section>
+
+    <section class="card" id="tab-algebra" hidden>
+      <h2>Algebra Alpaca: solve by hand</h2>
+      <p class="note">Tap a term, or drag it across the equals sign. Get x alone on the left and numbers on the right. Only allowed moves work.</p>
+      <label class="field">Equations <select id="algKind"><option value="one">x on one side</option><option value="both">x on both sides</option></select></label>
+      <div class="eq" id="algBoard"><div id="algL" role="group" aria-label="Left side"></div><b>=</b><div id="algR" role="group" aria-label="Right side"></div></div>
+      <div class="row"><button class="btn" type="button" id="algNew">New equation</button></div>
+      <p class="say2" id="algSay" role="status"></p>
+    </section>
+
+    <section class="card" id="tab-tricks" hidden>
+      <h2>Weekday Walrus: which day was it?</h2>
+      <p class="q" id="calQ" aria-live="polite"></p>
+      <div class="choices" id="calPick"></div>
+      <p class="say2" id="calSay" role="status"></p>
+      <div class="more">
+        <h3>Trick Toucan: quick sums</h3>
+        <label class="field">Trick <select id="trickKind"><option value="eleven">Times 11</option><option value="five">Times 5</option><option value="nine">Times 9</option><option value="square5">Square a number ending in 5</option></select></label>
+        <p class="note" id="trickHow"></p>
+        <p class="q" id="trickQ" aria-live="polite"></p>
+        <div class="row"><label>Answer <input id="trickA" type="text" inputmode="numeric" autocomplete="off" maxlength="6"></label><button class="btn main" type="button" id="trickGo">Check</button></div>
+        <p class="say2" id="trickSay" role="status"></p>
+      </div>
+    </section>
+
+    <section class="card" id="tab-laundry" hidden>
+      <h2>Laundry Lemur: read the care label</h2>
+      <p class="note">Common symbols, drawn for this app. Labels differ by country, so follow the words on yours.</p>
+      <div id="washShow"></div>
+      <div class="choices" id="washPick"></div>
+      <p class="say2" id="washSay" role="status"></p>
+      <div id="washBank" hidden><svg class="wash" data-name="Machine wash" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M12 32L22 78H78L88 32"/><path d="M12 40Q22 32 31 40T50 40T69 40T88 40"/></svg><svg class="wash" data-name="Wash at 30 °C" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M12 32L22 78H78L88 32"/><path d="M12 40Q22 32 31 40T50 40T69 40T88 40"/><text x="50" y="68">30</text></svg><svg class="wash" data-name="Gentle wash" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M12 32L22 78H78L88 32"/><path d="M12 40Q22 32 31 40T50 40T69 40T88 40"/><path d="M22 90H78"/></svg><svg class="wash" data-name="Hand wash" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M12 32L22 78H78L88 32"/><path d="M12 40Q22 32 31 40T50 40T69 40T88 40"/><path d="M38 52V22Q42 16 46 22V42V16Q50 10 54 16V42V20Q58 14 62 20V56Q56 66 44 62L32 48Q34 42 40 48"/></svg><svg class="wash" data-name="Do not wash" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M12 32L22 78H78L88 32"/><path d="M12 40Q22 32 31 40T50 40T69 40T88 40"/><path d="M14 14L86 86M86 14L14 86"/></svg><svg class="wash" data-name="Any bleach" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M50 14L90 84H10Z"/></svg><svg class="wash" data-name="Non-chlorine bleach only" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M50 14L90 84H10Z"/><path d="M36 80L57 28M52 84L68 46"/></svg><svg class="wash" data-name="Do not bleach" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M50 14L90 84H10Z"/><path d="M14 14L86 86M86 14L14 86"/></svg><svg class="wash" data-name="Tumble dry" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M16 16H84V84H16Z"/><circle cx="50" cy="50" r="28"/></svg><svg class="wash" data-name="Do not tumble dry" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M16 16H84V84H16Z"/><circle cx="50" cy="50" r="28"/><path d="M14 14L86 86M86 14L14 86"/></svg><svg class="wash" data-name="Line dry" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M16 16H84V84H16Z"/><path d="M50 26V74"/></svg><svg class="wash" data-name="Dry flat" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M16 16H84V84H16Z"/><path d="M26 50H74"/></svg><svg class="wash" data-name="Iron, low heat" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M10 74H90L84 46Q80 34 62 34H36M10 74Q16 52 44 52H85"/><circle class="dot" cx="50" cy="63" r="4"/></svg><svg class="wash" data-name="Iron, high heat" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M10 74H90L84 46Q80 34 62 34H36M10 74Q16 52 44 52H85"/><circle class="dot" cx="36" cy="63" r="4"/><circle class="dot" cx="50" cy="63" r="4"/><circle class="dot" cx="64" cy="63" r="4"/></svg><svg class="wash" data-name="Do not iron" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M10 74H90L84 46Q80 34 62 34H36M10 74Q16 52 44 52H85"/><path d="M14 14L86 86M86 14L14 86"/></svg><svg class="wash" data-name="Dry clean" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><circle cx="50" cy="50" r="36"/></svg><svg class="wash" data-name="Do not dry clean" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><circle cx="50" cy="50" r="36"/><path d="M14 14L86 86M86 14L14 86"/></svg></div>
+      <div class="more">
+        <h3>Size Sea Lion: sizes between countries</h3>
+        <p class="note">Approximate only. Brands differ, so check the maker's size chart and try things on.</p>
+        <label class="field">What <select id="sizeKind"><option value="womenShoes">Women's shoes</option><option value="menShoes">Men's shoes</option><option value="womenClothes">Women's clothing</option><option value="menJackets">Men's jackets (chest)</option></select></label>
+        <div class="row"><label>Size from <select id="sizeFrom"></select></label><label>Size <select id="sizeVal"></select></label></div>
+        <p class="say2" id="sizeOut" role="status"></p>
+      </div>
+    </section>
+
     <section class="card">
       <h2>Your data</h2>
       <label class="field">Restore from a copy <input id="restore" type="file" accept=".json,application/json"></label>
@@ -362,15 +484,19 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   var MORSE = ".- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --..".split(" ");
   var DIGITS = "----- .---- ..--- ...-- ....- ..... -.... --... ---.. ----.".split(" ");
   var GREEK = "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega".split(" ");
-  var ALSO = { Alfa: ["alpha"], Juliett: ["juliet"], Whiskey: ["whisky"], "X-ray": ["xray"], lambda: ["lamda"] };
+  var ALSO = { Alfa: ["alpha"], Juliett: ["juliet"], Whiskey: ["whisky"], "X-ray": ["xray"], lambda: ["lamda"],
+    King: ["the king", "monarch", "the sovereign"], "Prime Minister": ["the prime minister"], "English and French": ["french and english", "english, french", "french, english"], "10": ["ten"], "3": ["three"], Quebec: ["qu\u00e9bec"], Senate: ["the senate"], "any station": ["any", "anyone", "all stations"], hertz: ["hz"] };
   var CAPITALS = [["Argentina", "Buenos Aires"], ["Austria", "Vienna"], ["Canada", "Ottawa"], ["Cuba", "Havana"], ["Egypt", "Cairo"], ["Finland", "Helsinki"], ["France", "Paris"], ["Germany", "Berlin"], ["Greece", "Athens"], ["Hungary", "Budapest"], ["Iceland", "Reykjavik"], ["Ireland", "Dublin"], ["Italy", "Rome"], ["Japan", "Tokyo"], ["Kenya", "Nairobi"], ["Norway", "Oslo"], ["Peru", "Lima"], ["Poland", "Warsaw"], ["Portugal", "Lisbon"], ["Spain", "Madrid"], ["Sweden", "Stockholm"], ["Thailand", "Bangkok"], ["United Kingdom", "London"]];
   // Each set is a list of [shown, answer]; "back" swaps them where typing the other side is practical.
   var SETS = {
     nato: A.map(function (l, i) { return [l, NATO[i]]; }),
     morse: A.map(function (l, i) { return [l, MORSE[i]]; }).concat(DIGITS.map(function (c, i) { return [String(i), c]; })),
     greek: GREEK.map(function (n, i) { var at = i < 17 ? i : i + 1; return [String.fromCharCode(913 + at) + " " + String.fromCharCode(945 + at), n]; }),
-    capitals: CAPITALS
+    capitals: CAPITALS,
+    canada: [["Capital of Canada", "Ottawa"], ["Head of state (title)", "King"], ["Head of government (title)", "Prime Minister"], ["The two official languages", "English and French"], ["Number of provinces", "10"], ["Number of territories", "3"], ["Year of Confederation", "1867"], ["Year the Charter of Rights and Freedoms was adopted", "1982"], ["Largest province by area", "Quebec"], ["Parliament: the Sovereign, the House of Commons and the ...", "Senate"]],
+    radio: [["CQ calls which station?", "any station"], ["Q code for your location", "QTH"], ["Q code for man-made interference", "QRM"], ["Q code for static (natural noise)", "QRN"], ["Q code for I acknowledge receipt", "QSL"], ["Number that means best regards", "73"], ["Voice distress call", "Mayday"], ["Ohm's law: V = I \u00d7 ?", "R"], ["HF runs from 3 MHz to how many MHz?", "30"], ["Wavelength in metres is about ? divided by MHz", "300"], ["Unit of frequency", "hertz"]]
   };
+  var QUIZ = { canada: true, radio: true };
 
   function fresh() { return { app: "drilldingo", schema: 1, tables: TABLES.slice(), set: "nato", sound: false, misses: {}, pairs: [], best: {}, sentences: [], palace: [] }; }
 
@@ -390,7 +516,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     obj(v); need(v.app === "drilldingo" && v.schema === 1 && has(SETS, v.set) && typeof v.sound === "boolean");
     var tables = arr(v.tables, TABLES.length, function (n) { return int(n, 2, 12); }); need(tables.length);
     return { app: "drilldingo", schema: 1, tables: tables, set: v.set, sound: v.sound,
-      misses: map(v.misses, /^(t:([2-9]|1[0-2])x([1-9]|1[0-2])|(nato|morse|greek|capitals):[0-9]{1,2})$/, 1, 9),
+      misses: map(v.misses, /^(t:([2-9]|1[0-2])x([1-9]|1[0-2])|(nato|morse|greek|capitals|canada|radio):[0-9]{1,2})$/, 1, 9),
       pairs: arr(v.pairs, 500, function (p) { obj(p); return { q: str(p.q, 200), a: str(p.a, 200), miss: int(p.miss, 0, 9) }; }),
       sentences: v.sentences === undefined ? [] : arr(v.sentences, 100, function (s) { return str(s, 200); }),   // absent in older copies
       palace: v.palace === undefined ? [] : arr(v.palace, 12, function (s) { need(str(s, 60).trim()); return s; }),   // absent in older copies
@@ -487,7 +613,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 
   // ----- alphabets and capitals -----
   var fNow = null;
-  function backwards() { return $("way").value === "back" && data.set !== "greek"; }
+  function backwards() { return $("way").value === "back" && data.set !== "greek" && !QUIZ[data.set]; }
   function nextFact() {
     var items = SETS[data.set].map(function (p, i) { return { id: data.set + ":" + i, p: p }; });
     fNow = pick(items, missWeight, fNow && fNow.id);
@@ -495,11 +621,15 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   }
   function paintFacts() {
     var s = data.set;
-    $("set").value = s; $("way").disabled = s === "greek"; if (s === "greek") $("way").value = "to";
+    $("set").value = s; $("way").disabled = s === "greek" || !!QUIZ[s]; if ($("way").disabled) $("way").value = "to";
+    $("guide-canada").hidden = s !== "canada"; $("guide-radio").hidden = s !== "radio";
     $("soundRow").hidden = s !== "morse"; $("sound").checked = data.sound; $("play").disabled = !data.sound;
     $("fLabel").textContent = s === "morse" && !backwards() ? "Answer (dots . and dashes -)" : "Answer";
     var box = $("refList"); box.textContent = "";
-    SETS[s].forEach(function (p) { box.appendChild(el("li", p[0] + " " + p[1])); });
+    SETS[s].forEach(function (p) {
+      if (!QUIZ[s]) { box.appendChild(el("li", p[0] + " " + p[1])); return; }
+      var li = el("li"); li.appendChild(el("span", p[0])); li.appendChild(el("span", p[1])); box.appendChild(li);
+    });
     fNow = null; nextFact(); $("fSay").textContent = "";
   }
   $("set").addEventListener("change", function () { data.set = $("set").value; if (save()) paintFacts(); });
@@ -880,6 +1010,290 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     var kind = $("memKind").value; stopBack();
     $("memN").hidden = kind !== "nback"; $("memNames").hidden = kind !== "names"; $("memPalace").hidden = kind !== "palace";
   });
+
+  // ----- picture quizzes: road signs and care labels -----
+  function shuffledAll(list) { var a = list.slice(); for (var i = a.length - 1; i > 0; i--) { var j = rand(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function choice(box, text, fn) { var b = el("button", text, "btn"); b.type = "button"; b.addEventListener("click", fn); box.appendChild(b); return b; }
+  function pictureQuiz(p) {
+    var bank = all("#" + p + "Bank svg"), now = null;
+    var names = bank.map(function (s) { return s.getAttribute("data-name"); });
+    function next() {
+      var from = bank.filter(function (s) { return s !== now; }); now = from[rand(from.length)];
+      var right = now.getAttribute("data-name"), box = $(p + "Pick");
+      $(p + "Show").textContent = ""; $(p + "Show").appendChild(now.cloneNode(true)); box.textContent = "";
+      shuffledAll([right].concat(shuffledAll(names.filter(function (n) { return n !== right; })).slice(0, 3))).forEach(function (n) {
+        choice(box, n, function () { $(p + "Say").textContent = n === right ? "Right: " + right + "." : "Not quite: that one is " + right + "."; next(); });
+      });
+    }
+    next();
+  }
+  pictureQuiz("sign"); pictureQuiz("wash");
+
+  // ----- AZERTY Axolotl (France layout) -----
+  var AZ = ["\u00b2&\u00e9\"'(-\u00e8_\u00e7\u00e0)=", "azertyuiop^$", "qsdfghjklm\u00f9*", "<wxcvbn,;:!"];
+  var AZWANT = "azqwmxcvbnertsdfg\u00e9\u00e8\u00e7\u00e0\u00f9", azNow = "";
+  function azShow(c) { return /[a-z]/.test(c) ? c.toUpperCase() : c; }
+  function azNext() { var c; do { c = AZWANT[rand(AZWANT.length)]; } while (c === azNow); azNow = c; $("azWant").textContent = azShow(c); }
+  AZ.forEach(function (keys) {
+    var row = el("div", null, "azrow");
+    keys.split("").forEach(function (c) {
+      choice(row, azShow(c), function () {
+        if (c === azNow) { $("azSay").textContent = "Right."; azNext(); return; }
+        var r = 0; while (AZ[r].indexOf(azNow) < 0) r++;
+        $("azSay").textContent = "Not that one. " + azShow(azNow) + " is in row " + (r + 1) + ", key " + (AZ[r].indexOf(azNow) + 1) + " from the left.";
+      }).setAttribute("data-c", c);
+    });
+    $("azBoard").appendChild(row);
+  });
+  azNext();
+
+  // ----- Branch Bonobo: nothing here is saved -----
+  var repo = null;
+  function gitReset() {
+    repo = { commits: [{ p: [], lane: 0 }], tips: { main: 0 }, lanes: { main: 0 }, head: "main", log: ["git init, then a first commit"], made: 0 };
+    $("gitSay").textContent = ""; gitPaint();
+  }
+  function gitPaint() {
+    var svg = $("gitGraph"); svg.textContent = "";
+    function add(tag, attrs, text) {
+      var e = document.createElementNS(svg.namespaceURI, tag);
+      Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+      if (text) e.textContent = text;
+      svg.appendChild(e);
+    }
+    function x(i) { return 40 + i * 56; }
+    function y(c) { return 22 + c.lane * 56; }
+    repo.commits.forEach(function (c, i) { c.p.forEach(function (j) { add("line", { x1: x(j), y1: y(repo.commits[j]), x2: x(i), y2: y(c) }); }); });
+    repo.commits.forEach(function (c, i) {
+      add("circle", { cx: x(i), cy: y(c), r: 11 });
+      add("text", { x: x(i), y: y(c) - 14 }, "c" + i);
+      Object.keys(repo.tips).filter(function (b) { return repo.tips[b] === i; }).forEach(function (b, k) {
+        add("text", { x: x(i), y: y(c) + 26 + k * 14 }, b + (b === repo.head ? " *" : ""));
+      });
+    });
+    svg.style.width = x(repo.commits.length - 1) + 40 + "px";
+    svg.style.height = 90 + (Object.keys(repo.lanes).length - 1) * 56 + "px";
+    svg.parentNode.scrollLeft = 100000;   // keep the newest commit in view
+    var to = $("gitTo"), was = to.value; to.textContent = "";
+    Object.keys(repo.tips).filter(function (b) { return b !== repo.head; }).forEach(function (b) { var o = el("option", b); o.value = b; to.appendChild(o); });
+    if (Array.prototype.some.call(to.options, function (o) { return o.value === was; })) to.value = was;
+    $("gitSwitch").disabled = $("gitMerge").disabled = !to.options.length;
+    $("gitCommit").disabled = repo.commits.length >= 20;
+    $("gitBranch").disabled = repo.made >= 3;
+    $("gitLog").textContent = "What you would type:\n" + repo.log.slice(-6).join("\n");
+  }
+  function gitDone(command, text) { repo.log.push(command); $("gitSay").textContent = text + " You are on " + repo.head + "."; gitPaint(); }
+  function isBehind(a, b) { return a === b || repo.commits[b].p.some(function (p) { return isBehind(a, p); }); }   // is a in b's history
+  $("gitCommit").addEventListener("click", function () {
+    repo.commits.push({ p: [repo.tips[repo.head]], lane: repo.lanes[repo.head] });
+    repo.tips[repo.head] = repo.commits.length - 1;
+    gitDone("git commit -m \"c" + (repo.commits.length - 1) + "\"", "New commit; the branch label moved to it.");
+  });
+  $("gitBranch").addEventListener("click", function () {
+    var name = "idea-" + (++repo.made);
+    repo.tips[name] = repo.tips[repo.head]; repo.lanes[name] = repo.made; repo.head = name;
+    gitDone("git switch -c " + name, "A new label on the same commit.");
+  });
+  $("gitSwitch").addEventListener("click", function () { repo.head = $("gitTo").value; gitDone("git switch " + repo.head, "Switched."); });
+  $("gitMerge").addEventListener("click", function () {
+    var other = $("gitTo").value, mine = repo.tips[repo.head], theirs = repo.tips[other], command = "git merge " + other;
+    if (isBehind(theirs, mine)) { gitDone(command, "Already up to date: nothing to bring in."); return; }
+    if (isBehind(mine, theirs)) { repo.tips[repo.head] = theirs; gitDone(command, "Fast-forward: your label just moved forward."); return; }
+    repo.commits.push({ p: [mine, theirs], lane: repo.lanes[repo.head] });
+    repo.tips[repo.head] = repo.commits.length - 1;
+    gitDone(command, "Both sides had new commits, so Git made a merge commit with two parents.");
+  });
+  $("gitReset").addEventListener("click", gitReset);
+  gitReset();
+
+  // ----- French gender and spoken numbers -----
+  var NOUNS = "le livre book|la table table|la maison house|le chat cat|la voiture car|le pain bread|la pomme apple|le lait milk|la fleur flower|le soleil sun|la lune moon|le jour day|la nuit night|le problème problem|la main hand|le pied foot|la mer sea|le musée museum|la plage beach|le fromage cheese|la clé key|le stylo pen|la chaise chair|le lit bed".split("|").map(function (r) { var w = r.split(" "); return { le: w[0], noun: w[1], en: w[2] }; });
+  var gNow = null;
+  function nextNoun() { var from = NOUNS.filter(function (n) { return n !== gNow; }); gNow = from[rand(from.length)]; $("gQ").textContent = gNow.noun; }
+  ["le", "la"].forEach(function (a) {
+    $(a === "le" ? "gLe" : "gLa").addEventListener("click", function () {
+      $("gSay").textContent = (gNow.le === a ? "Right: " : "Not quite: ") + gNow.le + " " + gNow.noun + " = the " + gNow.en + ".";
+      nextNoun();
+    });
+  });
+  nextNoun();
+  var UNITS = "zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf".split(" ");
+  var TENS = [null, null, "vingt", "trente", "quarante", "cinquante", "soixante"];
+  function frenchNumber(n) {
+    if (n < 20) return UNITS[n];
+    if (n === 100) return "cent";
+    if (n >= 80) return n === 80 ? "quatre-vingts" : "quatre-vingt-" + UNITS[n - 80];
+    if (n >= 70) return n === 71 ? "soixante et onze" : "soixante-" + UNITS[n - 60];
+    var t = TENS[Math.floor(n / 10)], r = n % 10;
+    return !r ? t : r === 1 ? t + " et un" : t + "-" + UNITS[r];
+  }
+  for (var f = 0; f <= 100; f++) { var item = el("li"); item.appendChild(el("span", String(f))); item.appendChild(el("span", frenchNumber(f))); $("numList").appendChild(item); }
+  var numNow = null;
+  function speakNumber() {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { $("numSay").textContent = "This browser cannot speak. Read it instead: " + frenchNumber(numNow); return; }
+    var u = new SpeechSynthesisUtterance(frenchNumber(numNow)); u.lang = "fr-FR"; u.rate = 0.85;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }
+  $("numNew").addEventListener("click", function () {
+    var before = numNow;
+    do { numNow = rand(Number($("numMax").value) + 1); } while (numNow === before);
+    $("numA").value = ""; $("numSay").textContent = ""; $("numA").disabled = $("numGo").disabled = $("numAgain").disabled = false;
+    speakNumber(); $("numA").focus();
+  });
+  $("numAgain").addEventListener("click", speakNumber);
+  $("numGo").addEventListener("click", function () {
+    var v = $("numA").value.trim(); if (!v || numNow === null) return;
+    $("numSay").textContent = (Number(v) === numNow ? "Right: " : "Not quite: ") + numNow + " = " + frenchNumber(numNow) + ".";
+    $("numA").value = ""; $("numA").disabled = $("numGo").disabled = true;
+  });
+  enter("numA", "numGo");
+
+  // ----- Algebra Alpaca -----
+  var alg = null, dragged = null;
+  function algNew() {
+    var x = 1 + rand(9), both = $("algKind").value === "both";
+    var a = both ? 3 + rand(5) : 2 + rand(5), d = both ? 1 + rand(a - 1) : 0, b = (1 + rand(9)) * (rand(2) ? 1 : -1);
+    alg = { x: x, lx: a, lc: b, rx: d, rc: (a - d) * x + b };
+    $("algBoard").setAttribute("data-x", x); $("algSay").textContent = ""; algPaint();
+  }
+  function algSolved() { return alg.lx === 1 && !alg.lc && !alg.rx; }
+  function algPaint() {
+    [["L", alg.lx, alg.lc], ["R", alg.rx, alg.rc]].forEach(function (s) {
+      var box = $("alg" + s[0]); box.textContent = "";
+      function chip(text, isX) {
+        var b = choice(box, text, function () { algMove(s[0], isX); });
+        if (isX) b.setAttribute("data-x", "1");
+        b.addEventListener("pointerdown", function () { dragged = { side: s[0], isX: isX }; });
+      }
+      if (s[1]) chip((s[1] === 1 ? "" : s[1]) + "x", true);
+      if (s[2]) chip(s[1] ? (s[2] < 0 ? "\u2212 " : "+ ") + Math.abs(s[2]) : (s[2] < 0 ? "\u2212" : "") + Math.abs(s[2]), false);
+      if (!s[1] && !s[2]) box.appendChild(el("span", "0"));
+    });
+  }
+  function algMove(side, isX) {
+    var text;
+    if (algSolved()) text = "";
+    else if (!isX && side === "R") text = "That number is already on the right, where numbers belong.";
+    else if (!isX) { var c = alg.lc; alg.rc -= c; alg.lc = 0; text = (c < 0 ? "Added " : "Subtracted ") + Math.abs(c) + " on both sides."; }
+    else if (side === "R") { text = "Subtracted " + (alg.rx === 1 ? "" : alg.rx) + "x on both sides."; alg.lx -= alg.rx; alg.rx = 0; }
+    else if (alg.rx) text = "Bring the x term on the right over first.";
+    else if (alg.lc) text = "Not yet: move the number on the left first. You can divide only when the x term stands alone.";
+    else { text = "Divided both sides by " + alg.lx + "."; alg.rc /= alg.lx; alg.lx = 1; }
+    algPaint();
+    $("algSay").textContent = text + (algSolved() ? " Solved: x = " + alg.rc + "." : "");
+  }
+  document.addEventListener("pointerup", function (e) {
+    var from = dragged; dragged = null; if (!from) return;
+    var at = document.elementFromPoint(e.clientX, e.clientY);
+    if (at && $(from.side === "L" ? "algR" : "algL").contains(at)) algMove(from.side, from.isX);
+  });
+  document.addEventListener("pointercancel", function () { dragged = null; });
+  $("algKind").addEventListener("change", algNew);
+  $("algNew").addEventListener("click", algNew);
+  algNew();
+
+  // ----- Weekday Walrus -----
+  var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var MONTHS = "January February March April May June July August September October November December".split(" ");
+  var calNow = null;
+  function calNext() {
+    var first = Date.UTC(1900, 0, 1), days = (Date.UTC(2099, 11, 31) - first) / 86400000 + 1;
+    calNow = new Date(first + rand(days) * 86400000);
+    $("calQ").textContent = calNow.getUTCDate() + " " + MONTHS[calNow.getUTCMonth()] + " " + calNow.getUTCFullYear();
+    $("calQ").setAttribute("data-date", calNow.toISOString().slice(0, 10));
+  }
+  function calHow(d) {   // Conway's Doomsday rule, Gregorian calendar
+    var y = d.getUTCFullYear(), m = d.getUTCMonth(), yy = y % 100, leap = y % 4 === 0 && (yy !== 0 || y % 400 === 0);
+    var century = y < 2000 ? 3 : 2, doom = (century + yy + Math.floor(yy / 4)) % 7;
+    var anchor = [leap ? 4 : 3, leap ? 29 : 28, 14, 4, 9, 6, 11, 8, 5, 10, 7, 12][m];
+    return "How: " + (y - yy) + "s start at " + DAYS[century] + "; add " + yy + " and " + Math.floor(yy / 4) + " leap years, so the year's key day is " + DAYS[doom] + ". " + anchor + " " + MONTHS[m] + " is a " + DAYS[doom] + "; count to " + d.getUTCDate() + ".";
+  }
+  [1, 2, 3, 4, 5, 6, 0].forEach(function (i) {
+    choice($("calPick"), DAYS[i].slice(0, 3), function () {
+      var right = calNow.getUTCDay();
+      $("calSay").textContent = (i === right ? "Right: " : "Not quite: ") + $("calQ").textContent + " is a " + DAYS[right] + ". " + calHow(calNow);
+      calNext();
+    });
+  });
+  calNext();
+
+  // ----- Trick Toucan -----
+  var TRICKS = {
+    eleven: { how: "Two digits times 11: put their sum between them, carrying if it is 10 or more. 34 \u00d7 11: 3, 3+4, 4 = 374.", make: function () { var n = 12 + rand(88); return [n + " \u00d7 11", n * 11]; } },
+    five: { how: "Times 5: times 10, then halve. 48 \u00d7 5 = 480 \u00f7 2 = 240.", make: function () { var n = 12 + rand(88); return [n + " \u00d7 5", n * 5]; } },
+    nine: { how: "Times 9: times 10, then take the number away once. 23 \u00d7 9 = 230 \u2212 23 = 207.", make: function () { var n = 12 + rand(88); return [n + " \u00d7 9", n * 9]; } },
+    square5: { how: "Ending in 5: multiply the front part by one more than itself, then write 25. 35\u00b2: 3 \u00d7 4 = 12, so 1225.", make: function () { var n = 10 * (1 + rand(9)) + 5; return [n + "\u00b2", n * n]; } }
+  };
+  var trickNow = null;
+  function trickNext() {
+    var t = TRICKS[$("trickKind").value], before = trickNow && trickNow[0];
+    do { trickNow = t.make(); } while (trickNow[0] === before);
+    $("trickHow").textContent = t.how; $("trickQ").textContent = trickNow[0]; $("trickA").value = "";
+  }
+  $("trickKind").addEventListener("change", function () { $("trickSay").textContent = ""; trickNext(); });
+  $("trickGo").addEventListener("click", function () {
+    var v = $("trickA").value.trim(); if (!v) return;
+    $("trickSay").textContent = (Number(v) === trickNow[1] ? "Right: " : "Not quite: ") + trickNow[0] + " = " + trickNow[1] + ".";
+    trickNext();
+  });
+  enter("trickA", "trickGo");
+  trickNext();
+
+  // ----- Size Sea Lion: approximate common charts, not a standard -----
+  var SYSTEMS = ["US / Canada", "UK", "EU"];
+  var SIZES = {
+    womenShoes: "5 3 35.5 22|6 4 36.5 23|7 5 37.5 24|8 6 39 25|9 7 40 26|10 8 41.5 27",
+    menShoes: "7 6 40 25|8 7 41 26|9 8 42 27|10 9 43 28|11 10 44.5 29|12 11 45.5 30",
+    womenClothes: "2 6 34|4 8 36|6 10 38|8 12 40|10 14 42|12 16 44",
+    menJackets: "36 36 46|38 38 48|40 40 50|42 42 52|44 44 54|46 46 56"
+  };
+  function sizeRows() { return SIZES[$("sizeKind").value].split("|").map(function (r) { return r.split(" "); }); }
+  function sizeShow() {
+    var from = Number($("sizeFrom").value), r = sizeRows().filter(function (row) { return row[from] === $("sizeVal").value; })[0];
+    $("sizeOut").textContent = "Roughly, about: " + SYSTEMS.map(function (s, i) { return s + " " + r[i]; }).join(", ") + (r[3] ? ", foot about " + r[3] + " cm" : "") + ".";
+  }
+  function sizeList() {
+    var box = $("sizeVal"), from = Number($("sizeFrom").value); box.textContent = "";
+    sizeRows().forEach(function (r) { var o = el("option", r[from]); o.value = r[from]; box.appendChild(o); });
+    sizeShow();
+  }
+  SYSTEMS.forEach(function (s, i) { var o = el("option", s); o.value = String(i); $("sizeFrom").appendChild(o); });
+  $("sizeKind").addEventListener("change", sizeList); $("sizeFrom").addEventListener("change", sizeList); $("sizeVal").addEventListener("change", sizeShow);
+  sizeList();
+
+  // ----- Postie Pelican and Bakery Bison -----
+  var route = [], delivered = 0;
+  function postNew() {
+    function some(start) { var all_ = []; for (var n = start; n <= 30; n += 2) all_.push(n); return shuffledAll(all_).slice(0, 3); }
+    var odd = some(1), even = some(2), box = $("postBox");
+    route = odd.slice().sort(function (a, b) { return a - b; }).concat(even.slice().sort(function (a, b) { return b - a; }));
+    delivered = 0; box.textContent = ""; $("postSay").textContent = "";
+    shuffledAll(odd.concat(even)).forEach(function (n) {
+      var b = choice(box, String(n), function () {
+        if (n !== route[delivered]) { $("postSay").textContent = "Not yet: number " + n + " comes later on this walk."; return; }
+        b.disabled = true; delivered++;
+        $("postSay").textContent = delivered === route.length ? "Round done: every letter delivered." : "Delivered to " + n + ".";
+      });
+    });
+  }
+  $("postNew").addEventListener("click", postNew);
+  postNew();
+  var bake = null;
+  function bakeNew() {
+    bake = { flour: 300 + 50 * rand(5), water: 200 + 20 * rand(6), loaves: 2 + rand(8) };
+    var q = $("bakeQ");
+    q.textContent = "One loaf takes " + bake.flour + " g flour and " + bake.water + " g water. The order is " + bake.loaves + " loaves. How much of each?";
+    ["flour", "water", "loaves"].forEach(function (k) { q.setAttribute("data-" + k, bake[k]); });
+    $("bakeF").value = $("bakeW").value = ""; $("bakeSay").textContent = "";
+  }
+  $("bakeGo").addEventListener("click", function () {
+    var f = $("bakeF").value.trim(), w = $("bakeW").value.trim(); if (!f || !w) return;
+    var flour = bake.flour * bake.loaves, water = bake.water * bake.loaves;
+    $("bakeSay").textContent = Number(f) === flour && Number(w) === water ? "Right: the order is ready to mix." : "Not quite: " + flour + " g flour and " + water + " g water.";
+  });
+  $("bakeNew").addEventListener("click", bakeNew);
+  enter("bakeF", "bakeGo"); enter("bakeW", "bakeGo");
+  bakeNew();
 
   // ----- controls -----
   function show(name) {

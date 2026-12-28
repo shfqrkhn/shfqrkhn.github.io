@@ -1,5 +1,6 @@
 """DrillDingo source page, served as is over a local port, so its own CSP applies. Synthetic data."""
 import base64
+import datetime
 import functools
 import hashlib
 import json
@@ -549,6 +550,198 @@ class DrillDingo(unittest.TestCase):
             .filter(e => e.offsetParent && !e.classList.contains('skip') && !e.closest('p'))
             .filter(e => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5)
             .map(e => e.outerHTML.slice(0, 80))"""), [])
+
+    def small_targets(self):
+        return self.page.evaluate("""() => [...document.querySelectorAll('button,select,input,summary')]
+            .filter(e => e.type !== 'checkbox' && e.type !== 'file' && e.offsetParent)
+            .filter(e => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5)
+            .map(e => e.outerHTML.slice(0, 80))""")
+
+    def test_new_drills_fit_a_360_px_phone(self):
+        self.page.set_viewport_size({"width": 360, "height": 740})
+        for name in ("Accents", "Facts", "Stand", "Signs", "Git", "French", "Algebra", "Tricks", "Laundry"):
+            self.tab(name)
+            if name == "Accents":
+                self.page.locator("#azBox summary").click()
+            self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 360, name)
+            self.assertEqual(self.small_targets(), [], name)
+
+    def test_azerty_axolotl_shows_where_each_key_is(self):
+        self.tab("Accents")
+        self.page.locator("#azBox summary").click()
+        self.assertIn("AZERTY Axolotl", self.text("#azBox summary"))
+        rows = self.page.locator("#azBoard .azrow")
+        self.assertEqual(rows.nth(1).locator("button").all_inner_texts()[:6], list("AZERTY"))
+        self.assertEqual(rows.nth(2).locator("button").first.inner_text(), "Q")
+        for _ in range(8):
+            want = self.text("#azWant").strip()
+            self.page.locator('#azBoard button[data-c="%s"]' % want.lower()).click()
+            self.assertIn("Right", self.text("#azSay"))
+        want = self.text("#azWant").strip().lower()
+        self.page.locator('#azBoard button:not([data-c="%s"])' % want).first.click()
+        self.assertIn("row", self.text("#azSay"))
+
+    def test_citizen_and_radio_sets_link_the_official_guides(self):
+        self.tab("Facts")
+        for value, question, answer, href in (
+                ("canada", "Capital of Canada", "ottawa", "discover-canada"),
+                ("radio", "V = I", "r", "ric-3")):
+            self.page.select_option("#set", value)
+            self.assertTrue(self.page.locator("#way").is_disabled())
+            self.assertIn(href, self.page.locator("#guide-%s a" % value).get_attribute("href"))
+            self.assertTrue(self.page.locator("#guide-%s" % value).is_visible())
+            self.page.locator("#ref summary").click()
+            self.assertIn(question, self.text("#refList"))
+            self.page.locator("#ref summary").click()
+            row = self.page.evaluate("""q => [...document.querySelectorAll('#refList li')]
+                .find(l => l.firstChild.textContent === q).lastChild.textContent""", self.text("#fQ"))
+            self.answer("#fA", row.strip())
+            self.assertIn("Right", self.text("#fSay"))
+        self.answer("#fA", "zzz")
+        self.assertEqual([k.split(":")[0] for k in self.saved()["misses"]], ["radio"])
+        self.page.reload()
+        self.assertNotIn("could not be read", self.text("#msg"))
+
+    def test_signpost_sloth_quizzes_drawn_signs(self):
+        self.tab("Signs")
+        self.assertIn("Signpost Sloth", self.text("#tab-signs h2"))
+        self.assertIn("not an official", self.text("#tab-signs"))
+        self.assertGreaterEqual(self.page.locator("#signBank svg").count(), 10)
+        for _ in range(5):
+            name = self.page.locator("#signShow svg").get_attribute("data-name")
+            self.click(name)
+            self.assertIn("Right", self.text("#signSay"))
+        name = self.page.locator("#signShow svg").get_attribute("data-name")
+        self.page.locator("#signPick button", has_not_text=name).first.click()
+        self.assertIn(name, self.text("#signSay"))
+
+    def test_branch_badger_commits_branches_and_merges(self):
+        self.tab("Git")
+        self.assertIn("Branch Bonobo", self.text("#tab-git h2"))
+        dots = self.page.locator("#gitGraph circle")
+        self.assertEqual(dots.count(), 1)
+        self.click("Commit")
+        self.click("Make branch")
+        self.assertIn("git switch -c", self.text("#gitLog"))
+        self.click("Commit")
+        self.page.select_option("#gitTo", "main")
+        self.click("Switch")
+        self.click("Commit")
+        self.page.select_option("#gitTo", "idea-1")
+        self.click("Merge")
+        self.assertEqual(dots.count(), 5)
+        self.assertIn("merge commit", self.text("#gitSay"))
+        self.assertEqual(self.page.locator("#gitGraph line").count(), 5)
+        self.click("Merge")
+        self.assertIn("Already up to date", self.text("#gitSay"))
+        self.click("Start again")
+        self.click("Make branch")
+        self.click("Commit")
+        self.page.select_option("#gitTo", "main")
+        self.click("Switch")
+        self.page.select_option("#gitTo", "idea-1")
+        self.click("Merge")
+        self.assertIn("Fast-forward", self.text("#gitSay"))
+        self.assertEqual(dots.count(), 2)
+
+    SPEECH = """window.spoken = [];
+        window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+        Object.defineProperty(window, 'speechSynthesis', { value: { cancel() {}, getVoices: () => [],
+            speak: u => window.spoken.push([u.text, u.lang]) } });"""
+
+    def test_french_gender_and_spoken_numbers(self):
+        self.page.add_init_script(self.SPEECH)
+        self.page.reload()
+        self.tab("French")
+        noun = self.text("#gQ").strip()
+        self.click("le")
+        said = self.text("#gSay")
+        article = "le" if "Right" in said else "la"
+        self.assertIn(article + " " + noun, said)
+        self.assertIn(" = the ", said)
+        self.page.select_option("#numMax", "100")
+        self.click("Say a number")
+        word, lang = self.page.evaluate("window.spoken[window.spoken.length - 1]")
+        self.assertEqual(lang, "fr-FR")
+        words = self.page.evaluate("() => [...document.querySelectorAll('#numList li')].map(l => l.lastChild.textContent)")
+        for n, w in ((0, "zéro"), (17, "dix-sept"), (21, "vingt et un"), (70, "soixante-dix"), (71, "soixante et onze"),
+                     (80, "quatre-vingts"), (81, "quatre-vingt-un"), (99, "quatre-vingt-dix-neuf"), (100, "cent")):
+            self.assertEqual(words[n], w)
+        self.answer("#numA", words.index(word))
+        self.assertIn("Right", self.text("#numSay"))
+        self.assertIn(word, self.text("#numSay"))
+
+    def test_algebra_alpaca_only_allows_legal_moves(self):
+        self.tab("Algebra")
+        self.assertIn("Algebra Alpaca", self.text("#tab-algebra h2"))
+        chips = lambda side: self.page.locator("#alg%s button" % side)
+        for level in ("one", "both"):
+            self.page.select_option("#algKind", level)
+            x = int(self.page.locator("#algBoard").get_attribute("data-x"))
+            number = self.page.locator("#algL button:not([data-x])")
+            self.page.locator("#algL button[data-x]").click()  # too early to divide
+            self.assertNotIn("Divided", self.text("#algSay"))
+            if level == "both":
+                number.click()
+                self.page.locator("#algR button[data-x]").click()
+            else:
+                # drag the number across the equals sign
+                a, b = number.bounding_box(), self.page.locator("#algR").bounding_box()
+                self.page.mouse.move(a["x"] + 5, a["y"] + 5)
+                self.page.mouse.down()
+                self.page.mouse.move(b["x"] + 5, b["y"] + 5, steps=4)
+                self.page.mouse.up()
+            self.assertEqual(chips("L").count(), 1, level)
+            self.page.locator("#algL button[data-x]").click()
+            self.assertIn("x = %d" % x, self.text("#algSay"))
+
+    def test_weekday_walrus_and_trick_toucan(self):
+        self.tab("Tricks")
+        for _ in range(6):
+            day = self.page.locator("#calQ").get_attribute("data-date")
+            want = datetime.date.fromisoformat(day).strftime("%A")
+            self.click(want[:3])
+            self.assertIn("Right", self.text("#calSay"))
+            self.assertIn(want, self.text("#calSay"))
+        for kind in ("eleven", "five", "nine", "square5"):
+            self.page.select_option("#trickKind", kind)
+            n = int(re.findall("[0-9]+", self.text("#trickQ"))[0])
+            want = {"eleven": n * 11, "five": n * 5, "nine": n * 9, "square5": n * n}[kind]
+            self.answer("#trickA", want)
+            self.assertIn("Right", self.text("#trickSay"), kind)
+
+    def test_laundry_lemur_and_size_sea_lion(self):
+        self.tab("Laundry")
+        self.assertIn("approximate", self.text("#tab-laundry").lower())
+        self.assertGreaterEqual(self.page.locator("#washBank svg").count(), 12)
+        for _ in range(4):
+            name = self.page.locator("#washShow svg").get_attribute("data-name")
+            self.click(name)
+            self.assertIn("Right", self.text("#washSay"))
+        self.page.select_option("#sizeKind", "womenShoes")
+        self.page.select_option("#sizeFrom", label="US / Canada")
+        self.page.select_option("#sizeVal", "8")
+        for part in ("UK 6", "EU 39", "about"):
+            self.assertIn(part, self.text("#sizeOut"))
+        self.page.select_option("#sizeKind", "menJackets")
+        self.page.select_option("#sizeFrom", label="EU")
+        self.page.select_option("#sizeVal", "50")
+        self.assertIn("US / Canada 40", self.text("#sizeOut"))
+
+    def test_postie_pelican_and_bakery_bison(self):
+        self.tab("Stand")
+        self.assertIn("Postie Pelican", self.text("#tab-stand"))
+        numbers = [int(t) for t in self.page.locator("#postBox button").all_inner_texts()]
+        walk = sorted(n for n in numbers if n % 2) + sorted((n for n in numbers if not n % 2), reverse=True)
+        self.page.locator("#postBox button", has_text=re.compile("^%d$" % walk[-1])).click()
+        self.assertIn("Not yet", self.text("#postSay"))
+        for n in walk:
+            self.page.locator("#postBox button", has_text=re.compile("^%d$" % n)).click()
+        self.assertIn("Round done", self.text("#postSay"))
+        flour, water, loaves = [int(self.page.locator("#bakeQ").get_attribute("data-" + k)) for k in ("flour", "water", "loaves")]
+        self.page.fill("#bakeF", str(flour * loaves))
+        self.answer("#bakeW", water * loaves)
+        self.assertIn("Right", self.text("#bakeSay"))
 
 
 if __name__ == "__main__":
