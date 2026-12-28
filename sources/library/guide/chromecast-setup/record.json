@@ -2,7 +2,7 @@
  "id": "chromecast-setup",
  "kind": "guide",
  "schemaVersion": 1,
- "revision": "1.0.0",
+ "revision": "1.0.1",
  "title": "Chromecast with Google TV setup",
  "language": "en",
  "summary": "Set up a Chromecast with Google TV: apps, live TV, games and upkeep.",
