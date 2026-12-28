@@ -85,6 +85,16 @@ class RefundRhino(unittest.TestCase):
         self.page.locator("#restore").set_input_files(
             {"name": "copy.json", "mimeType": "application/json", "buffer": body.encode("utf8")})
 
+    def test_money_you_may_be_owed_is_links_and_a_checklist_only(self):
+        box = self.page.locator("#owed")
+        self.assertIn("Windfall Walrus", box.inner_text())
+        links = box.locator("a").evaluate_all("els=>els.map(a=>[a.href, a.rel])")
+        self.assertEqual(len(links), 4)
+        self.assertTrue(all(h.startswith("https://") and "noreferrer" in r for h, r in links))
+        self.assertEqual(box.locator("input:not([type=checkbox]),select,textarea").count(), 0)
+        box.locator("input").first.check()
+        self.assertIsNone(self.saved())
+
     def test_unit_maths_and_incompatible_units(self):
         self.pack("Small bag", "2", "500", "g")
         self.pack("Big bag", "3", "1", "kg")
