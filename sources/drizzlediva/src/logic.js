@@ -13,6 +13,7 @@
   const max = a => (a.length ? Math.max(...a) : null);
   const mean = a => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : null);
   const round = v => (v < 0 ? -Math.round(-v) : Math.round(v)) || 0;       // halves away from zero, never -0
+  const WET_MM = 0.2;                                                     // a run, a day or a model counts as wet from here
   const coord = v => Math.round(v * 100) / 100 || 0;                       // about 1 km
   const temp = (c, units) => (has(c) ? String(round(units === 'f' ? c * 1.8 + 32 : c)) : '\u2013');
   const speed = (k, units) => (has(k) ? (units === 'f' ? round(k / 1.609344) + ' mph' : round(k) + ' km/h') : '\u2013');
@@ -90,7 +91,7 @@
       days: time.map((t, i) => {
         const both = hi.filter(r => has(num(r.v[i])) && lows.has(r.id) && has(num(lows.get(r.id).v[i])));
         const H = both.map(r => r.v[i]), Lo = both.map(r => lows.get(r.id).v[i]), wet = vals(pr.map(r => num(r.v[i])));
-        return { date: dayOf(t, off), hi: [pct(H, 0.1), pct(H, 0.9)], lo: [pct(Lo, 0.1), pct(Lo, 0.9)], wet: wet.length ? wet.filter(v => v >= 1).length / wet.length : null, runs: both.length, centres: new Set(both.map(r => r.centre)).size };
+        return { date: dayOf(t, off), hi: [pct(H, 0.1), pct(H, 0.9)], lo: [pct(Lo, 0.1), pct(Lo, 0.9)], wet: wet.length ? wet.filter(v => v >= WET_MM).length / wet.length : null, runs: both.length, centres: new Set(both.map(r => r.centre)).size };
       }),
       t0: ht[0] * 1000,
       runs: hp.map(r => ({ c: centres.indexOf(r.centre), p: r.v.map(v => (has(num(v)) ? Math.round(v * 100) : null)) }))   // hundredths of a millimetre
@@ -143,7 +144,7 @@
     return w <= 3 ? 'sure' : w <= 6 ? 'fairly sure' : 'unsure';
   }
   const enough = (runs, centres) => runs >= 20 && centres >= 2;
-  function share(ens, from, to) {                                         // part of the runs with 1 mm or more in (from, to]
+  function share(ens, from, to) {                                         // part of the runs with WET_MM or more in (from, to]
     if (!ens) return null;
     const i0 = (from - ens.t0) / HOUR + 1, i1 = (to - ens.t0) / HOUR;
     if (i0 < 1 || i1 < i0) return null;
@@ -152,7 +153,7 @@
       const p = r.p.slice(Math.ceil(i0), Math.floor(i1) + 1);
       if (Math.floor(i1) < r.p.length && p.length && p.every(has)) got.push([r.c, p.reduce((a, b) => a + b, 0)]);
     }
-    return enough(got.length, new Set(got.map(g => g[0])).size) ? got.filter(g => g[1] >= 100).length / got.length : null;
+    return enough(got.length, new Set(got.map(g => g[0])).size) ? got.filter(g => g[1] >= WET_MM * 100).length / got.length : null;
   }
   const shareText = (kind, s) => (s < 0.05 ? kind + ' unlikely' : s >= 0.95 ? kind + ': nearly all forecasts' : kind + ': ' + round(s * 10 + 1e-9) * 10 + '% of forecasts');
   const kind = (rain, snow, low) => (snow > 0 ? (rain > 0 ? 'Rain or snow' : 'Snow') : !(rain > 0) && has(low) && low <= 2 ? 'Rain or snow' : 'Rain');
@@ -169,7 +170,7 @@
     const wet = rows.filter(r => has(r.pr));
     return {
       hiRange: stretch([min(rows.map(r => r.hi)), max(rows.map(r => r.hi))], day.hi), loRange: stretch([min(rows.map(r => r.lo)), max(rows.map(r => r.lo))], day.lo),
-      word: null, note: 'range across models', wet: wet.length ? wet.filter(r => r.pr >= 1).length + ' of ' + wet.length + ' models show ' + what.toLowerCase() : null
+      word: null, note: 'range across models', wet: wet.length ? wet.filter(r => r.pr >= WET_MM).length + ' of ' + wet.length + ' models show ' + what.toLowerCase() : null
     };
   }
 
