@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import shutil
+import sys
 import tempfile
 import threading
 import unittest
@@ -12,6 +13,9 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vendor_inline import expand_source  # noqa: E402  the shared kit style is inlined by the build
 
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-TOOL-GaugeGoblin-v0.1.0.html"
 STORE = "omn.tools.gaugegoblin.v1"
@@ -27,7 +31,7 @@ class GaugeGoblin(unittest.TestCase):
     def setUpClass(cls):
         folder = tempfile.mkdtemp()
         cls.addClassCleanup(shutil.rmtree, folder)
-        shutil.copy(SOURCE, Path(folder) / "index.html")
+        (Path(folder) / "index.html").write_text(expand_source(str(SOURCE)), "utf-8", newline="")
         server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=folder))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.server_close)
@@ -64,7 +68,7 @@ class GaugeGoblin(unittest.TestCase):
             self.assertIn(part, text)
 
     def test_static_rules(self):
-        html = SOURCE.read_text("utf-8")  # universal newlines: LF
+        html = expand_source(str(SOURCE)).replace("\r\n", "\n")
         self.assertEqual(html.count('href="../"'), 1)
         self.assertIn("default-src 'none'", html)
         for tag in ("script", "style"):
@@ -95,63 +99,6 @@ class GaugeGoblin(unittest.TestCase):
         self.fill(cut_list="abc")
         self.has("#cut_out", "Line 1")
 
-    def test_exposure(self):
-        self.fill(exp_n=8, exp_t="1/125", exp_iso=100, exp_n2=4, exp_iso2=100)
-        self.has("#exp_out", "1/500 s")
-        self.page.select_option("#exp_find", "n")
-        self.fill(exp_t2="1/500", exp_iso2=100)
-        self.has("#exp_out", "f/4")
-        self.page.select_option("#exp_find", "iso")
-        self.fill(exp_n2=8, exp_t2="1/500")
-        self.has("#exp_out", "ISO 400")
-
-    def test_bike(self):
-        self.fill(bike_ring=50, bike_cog=25, bike_circ=2105, bike_rpm=90)
-        self.has("#bike_out", "2.00", "4.21 m", "52.8 gear inches", "22.7 km/h")
-        box = self.page.locator("#checks input").first
-        box.check()
-        self.page.reload()
-        self.assertTrue(box.is_checked())
-        self.page.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
-        self.page.click("#checks_clear")
-        self.assertFalse(box.is_checked())
-
-    def bands(self, count, *colours):
-        self.page.select_option("#res_count", str(count))
-        for index, colour in enumerate(colours, 1):
-            self.page.select_option("#res_%d" % index, colour)
-
-    def test_resistor(self):
-        self.bands(4, "yellow", "violet", "red", "gold")
-        self.has("#res_out", "4.7 kΩ", "±5%")
-        self.bands(5, "brown", "black", "black", "brown", "brown")
-        self.has("#res_out", "1 kΩ", "±1%")
-        self.bands(4, "green", "blue", "gold", "silver")
-        self.has("#res_out", "5.6 Ω", "±10%")
-
-    def test_ruler(self):
-        self.fill(cal=342)
-        card = self.page.locator("#card_box").bounding_box()
-        self.assertAlmostEqual(card["height"], 342, delta=1)  # 85.60 mm side, upright
-        self.has("#cal_out", "4.00 px per mm")
-        self.assertGreater(self.page.locator("#ruler line").count(), 50)
-
-    def test_compass(self):
-        self.page.click("#compass_start")
-        expect(self.page.locator("#compass_out")).to_contain_text("not available")
-        self.page.click("#compass_start")
-        self.page.evaluate("dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute',"
-                           "{alpha: 270, absolute: true}))")
-        self.has("#compass_out", "90°", "E")
-
-    def test_tone(self):
-        self.assertEqual(self.page.input_value("#tone_vol"), "10")
-        self.assertTrue(self.page.is_disabled("#tone_stop"))
-        self.page.click("#tone_start")
-        self.has("#tone_out", "Playing 440 Hz")
-        self.page.click("#tone_stop")
-        self.has("#tone_out", "Stopped")
-
     def backup(self):
         with self.page.expect_download() as download:
             self.page.click("#export")
@@ -163,7 +110,6 @@ class GaugeGoblin(unittest.TestCase):
 
     def test_backup_restore_delete(self):
         self.fill(ohm_v=12, ohm_r=4)
-        self.page.locator("#checks input").first.check()
         copy = self.backup()
         self.assertEqual(copy["fields"]["ohm_v"], "12")
         self.page.once("dialog", lambda d: d.dismiss())
@@ -176,7 +122,6 @@ class GaugeGoblin(unittest.TestCase):
         self.page.once("dialog", lambda d: d.accept())
         self.restore(json.dumps(copy))
         expect(self.page.locator("#ohm_v")).to_have_value("12")
-        self.assertTrue(self.page.locator("#checks input").first.is_checked())
         self.has("#ohm_out", "P = 36 W")
         for bad in ("nonsense", "[]", json.dumps(dict(copy, app="other")),
                     json.dumps(dict(copy, fields={"ohm_v": 5})), json.dumps(dict(copy, checks={"x": True}))):
@@ -184,6 +129,37 @@ class GaugeGoblin(unittest.TestCase):
             self.restore(bad)
             expect(self.page.locator("#data_out")).to_contain_text("Not restored")
         self.assertEqual(self.page.input_value("#ohm_v"), "12")
+
+    def test_saved_values_of_removed_parts_are_kept_unchanged(self):
+        old = {"app": "gaugegoblin", "schema": 1,
+               "fields": {"ohm_v": "12", "cal": "342", "tone_hz": "880", "exp_n": "8", "exp_t": "1/125", "exp_iso": "100",
+                          "exp_find": "n", "exp_n2": "4", "exp_t2": "1/500", "exp_iso2": "200", "bike_ring": "50",
+                          "bike_cog": "25", "bike_circ": "2105", "bike_rpm": "90", "res_count": "5", "res_1": "brown",
+                          "res_2": "black", "res_3": "black", "res_4": "brown", "res_5": "brown"},
+               "checks": {"tyres": True, "brakes": False, "wheels": True, "chain": True, "bars": True, "lights": True,
+                          "helmet": True, "kit": True}}
+        self.page.evaluate("([k, v]) => localStorage.setItem(k, v)", [STORE, json.dumps(old)])
+        self.page.reload()
+        self.assertEqual(self.page.input_value("#ohm_v"), "12")
+        self.assertEqual(self.backup(), old)
+        self.fill(ohm_r=4)
+        new = json.loads(json.dumps(old))
+        new["fields"]["ohm_r"] = "4"
+        self.assertEqual(json.loads(self.stored()), new)
+        self.page.once("dialog", lambda d: d.accept())
+        self.page.click("#wipe")
+        self.page.once("dialog", lambda d: d.accept())
+        self.restore(json.dumps(new))
+        expect(self.page.locator("#data_out")).to_contain_text("Restored")
+        self.assertEqual(json.loads(self.stored()), new)
+        self.assertEqual(self.backup(), new)
+
+    def test_only_the_trade_area_and_cut_list_sums_are_offered(self):
+        self.assertEqual(self.page.locator("main summary").all_inner_texts(), ["Electrical and trade sums"])
+        source = SOURCE.read_text("utf-8").lower()
+        for gone in ("ruler", "compass", "test tone", "lynx", "dingo", "llama", "dalmatian", "exposure", "aperture",
+                     "chainring", "resistor", "microphone", "getusermedia", "camera"):
+            self.assertNotIn(gone, source, gone)
 
     def stored(self, key=STORE):
         return self.page.evaluate("k => localStorage.getItem(k)", key)
@@ -236,11 +212,6 @@ class GaugeGoblin(unittest.TestCase):
         self.assertEqual(asked, ["confirm"])
         self.assertEqual(self.page.input_value("#ohm_v"), "5")
 
-    def test_slow_shutter_is_decimal(self):
-        for seconds, shown in (("0.29", "0.29 s"), ("0.22", "0.22 s"), ("0.05", "1/20 s")):
-            self.fill(exp_n=8, exp_t=seconds, exp_iso=100, exp_n2=8, exp_iso2=100)
-            self.has("#exp_out", shown)
-
     def test_width_targets_labels_and_looks(self):
         self.fill(cut_list="100 x 80", cut_stock=2400, ohm_v="9" * 30, ohm_r=1)
         for _ in range(2):
@@ -254,175 +225,6 @@ class GaugeGoblin(unittest.TestCase):
         bare = self.page.evaluate("""[...document.querySelectorAll('input,select,textarea')]
           .filter(e => !e.labels.length).map(e => e.id)""")
         self.assertEqual(bare, [])
-
-    def fake_microphone(self, later=False):
-        """A made-up sound source stands in for the microphone."""
-        self.page.evaluate("""later => { window.tracks = [];
-            navigator.mediaDevices.getUserMedia = () => new Promise(done => {
-              const c = new AudioContext(), o = c.createOscillator(), d = c.createMediaStreamDestination();
-              o.connect(d); o.start(); c.resume(); window.tracks.push(...d.stream.getTracks());
-              window.give = () => done(d.stream); if (!later) window.give(); }); }""", later)
-
-    def mic_states(self):
-        return self.page.evaluate("window.tracks.map(t => t.readyState)")
-
-    def hide(self):
-        self.page.evaluate("Object.defineProperty(document, 'hidden', {value: true, configurable: true});"
-                           "document.dispatchEvent(new Event('visibilitychange'))")
-
-    def test_din_dingo_starts_only_on_the_button_and_stops(self):
-        self.fake_microphone()
-        self.assertEqual(self.mic_states(), [])
-        self.has("#din", "Din Dingo", "not calibrated", "not a safety")
-        self.assertTrue(self.page.is_disabled("#din_stop"))
-        self.page.press("#din_start", "Enter")
-        self.has("#din_out", "Listening")
-        expect(self.page.locator("#din_level")).to_contain_text(re.compile(r"Relative level [1-9]\d* out of 100"))
-        self.assertEqual(self.mic_states(), ["live"])
-        self.page.press("#din_stop", "Enter")
-        self.assertEqual(self.mic_states(), ["ended"])
-        self.has("#din_out", "Stopped")
-        self.assertEqual(self.page.inner_text("#din_level"), "")
-
-    def test_din_dingo_stops_when_hidden(self):
-        self.fake_microphone()
-        self.page.click("#din_start")
-        self.has("#din_out", "Listening")
-        self.hide()
-        self.assertEqual(self.mic_states(), ["ended"])
-        self.assertTrue(self.page.is_enabled("#din_start"))
-
-    def test_din_dingo_late_permission_is_released(self):
-        self.fake_microphone(later=True)
-        self.page.click("#din_start")
-        self.hide()
-        self.page.evaluate("window.give()")
-        self.page.wait_for_function("() => window.tracks[0].readyState === 'ended'")
-        self.has("#din_out", "Stopped")
-
-    def test_din_dingo_refusal(self):
-        self.page.evaluate("() => { navigator.mediaDevices.getUserMedia = () => "
-                           "Promise.reject(new DOMException('no', 'NotAllowedError')); }")
-        self.page.click("#din_start")
-        expect(self.page.locator("#din_out")).to_contain_text("not allowed")
-        self.assertTrue(self.page.is_enabled("#din_start"))
-        self.assertTrue(self.page.is_disabled("#din_stop"))
-
-    def tilt(self, beta, gamma):
-        self.page.evaluate("([b, g]) => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', {beta: b, gamma: g}))",
-                           [beta, gamma])
-
-    def test_level_lynx_asks_on_tap_reads_and_stops(self):
-        self.page.evaluate("() => { window.asked = 0; DeviceOrientationEvent.requestPermission = "
-                           "() => { window.asked++; return Promise.resolve('granted'); }; }")
-        self.has("#lynx", "Level Lynx", "Rough")
-        self.tilt(5, 5)
-        self.assertEqual((self.page.evaluate("window.asked"), self.page.inner_text("#lynx_read")), (0, ""))
-        self.page.press("#lynx_start", "Enter")
-        self.tilt(2.4, -3.2)
-        self.has("#lynx_read", "Left-right -3.2\u00b0", "front-back 2.4\u00b0")
-        self.assertEqual(self.page.evaluate("window.asked"), 1)
-        self.tilt(0.3, -0.2)
-        self.has("#lynx_read", "Level")
-        self.page.press("#lynx_stop", "Enter")
-        self.tilt(9, 9)
-        self.assertEqual(self.page.inner_text("#lynx_read"), "")
-        self.has("#lynx_out", "Stopped")
-        self.assertIsNone(self.stored())
-
-    def test_level_lynx_refused_or_silent(self):
-        self.page.evaluate("() => { DeviceOrientationEvent.requestPermission = () => Promise.resolve('denied'); }")
-        self.page.click("#lynx_start")
-        expect(self.page.locator("#lynx_out")).to_contain_text("not allowed")
-        self.page.evaluate("() => { delete DeviceOrientationEvent.requestPermission; }")
-        self.page.click("#lynx_start")
-        expect(self.page.locator("#lynx_out")).to_contain_text("not available")
-        self.assertTrue(self.page.is_enabled("#lynx_start"))
-
-    def fake_camera(self, shade="#fff", later=False):
-        """A painted canvas stands in for the camera."""
-        self.page.evaluate("""([shade, later]) => { window.tracks = []; window.asked = [];
-            navigator.mediaDevices.getUserMedia = wanted => new Promise(done => {
-              window.asked.push(wanted);
-              const c = document.createElement('canvas'); c.width = 64; c.height = 48; const g = c.getContext('2d');
-              const paint = () => { g.fillStyle = shade; g.fillRect(0, 0, 64, 48); }; paint(); setInterval(paint, 50);
-              const s = c.captureStream(20); window.tracks.push(...s.getTracks());
-              window.give = () => done(s); if (!later) window.give(); }); }""", [shade, later])
-
-    def light(self):
-        expect(self.page.locator("#llama_read")).to_contain_text("out of 100")
-        return int(re.search(r"(\d+) out of 100", self.page.inner_text("#llama_read")).group(1))
-
-    def test_lumen_llama_reads_bright_and_dark_and_stops(self):
-        self.fake_camera("#fff")
-        self.has("#llama", "Lumen Llama", "Rough", "not lux")
-        self.assertEqual(self.page.evaluate("window.asked"), [])
-        self.page.press("#llama_start", "Enter")
-        self.assertGreaterEqual(self.light(), 90)
-        self.page.press("#llama_stop", "Enter")
-        self.assertEqual(self.mic_states(), ["ended"])
-        self.has("#llama_out", "Stopped")
-        self.assertEqual(self.page.inner_text("#llama_read"), "")
-        self.assertNotIn("audio", json.dumps(self.page.evaluate("window.asked")))
-        self.fake_camera("#000")
-        self.page.click("#llama_start")
-        self.assertLessEqual(self.light(), 10)
-        self.hide()
-        self.assertEqual(self.mic_states(), ["ended"])
-        self.assertIsNone(self.stored())
-
-    def test_lumen_llama_late_permission_and_refusal(self):
-        self.fake_camera(later=True)
-        self.page.click("#llama_start")
-        self.page.click("#llama_stop")
-        self.page.evaluate("window.give()")
-        self.page.wait_for_function("() => window.tracks[0].readyState === 'ended'")
-        self.page.evaluate("() => { navigator.mediaDevices.getUserMedia = () => "
-                           "Promise.reject(new DOMException('no', 'NotAllowedError')); }")
-        self.page.click("#llama_start")
-        expect(self.page.locator("#llama_out")).to_contain_text("not allowed")
-        self.assertTrue(self.page.is_enabled("#llama_start"))
-        self.assertTrue(self.page.is_disabled("#llama_stop"))
-
-    def picture(self, width=800, height=400):
-        url = self.page.evaluate("([w, h]) => { const c = document.createElement('canvas'); c.width = w; c.height = h;"
-                                 "c.getContext('2d').fillRect(0, 0, 9, 9); return c.toDataURL(); }", [width, height])
-        self.page.set_input_files("#dot_file", {"name": "beans.png", "mimeType": "image/png",
-                                                "buffer": base64.b64decode(url.split(",")[1])})
-        expect(self.page.locator("#dot_work")).to_be_visible()
-
-    def test_dot_dalmatian_tap_undo_clear(self):
-        self.assertFalse(self.page.locator("#dot_work").is_visible())
-        self.has("#dots", "Dot Dalmatian", "count")
-        self.picture()
-        self.has("#dot_out", "Total: 0")
-        canvas = self.page.locator("#dot_canvas")
-        canvas.click(position={"x": 30, "y": 30})
-        canvas.click(position={"x": 100, "y": 60})
-        self.has("#dot_out", "Total: 2")
-        red = canvas.evaluate("""c => { const k = c.width / c.getBoundingClientRect().width;
-            return Array.from(c.getContext('2d').getImageData(Math.round(31 * k), Math.round(31 * k), 40, 1).data).some(v => v); }""")
-        self.assertTrue(red)
-        self.page.click("#dot_undo")
-        self.has("#dot_out", "Total: 1")
-        self.page.click("#dot_clear")
-        self.has("#dot_out", "Total: 0")
-        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
-        for name in ("#dot_undo", "#dot_clear", "#din_start", "#din_stop"):
-            self.assertGreaterEqual(self.page.locator(name).bounding_box()["height"], 44)
-        self.assertIsNone(self.stored())
-
-    def test_dot_dalmatian_keyboard(self):
-        self.picture()
-        self.page.focus("#dot_canvas")
-        for key in ("Enter", "ArrowRight", "ArrowDown", "Space"):
-            self.page.keyboard.press(key)
-        self.has("#dot_out", "Total: 2")
-
-    def test_dot_dalmatian_says_when_not_a_picture(self):
-        self.page.set_input_files("#dot_file", {"name": "a.png", "mimeType": "image/png", "buffer": b"words"})
-        expect(self.page.locator("#dot_out")).to_contain_text("could not be opened")
-        self.assertFalse(self.page.locator("#dot_work").is_visible())
 
 
 if __name__ == "__main__":

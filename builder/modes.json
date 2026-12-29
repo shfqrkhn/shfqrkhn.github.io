@@ -187,8 +187,8 @@
     "kind": "tools",
     "topic": "home",
     "hue": 215,
-    "blurb": "Trade sums, ruler and tone, camera and bike sums, resistor colours, a rough loudness meter and photo counting.",
-    "keywords": "sound level noise microphone din dingo count photo tally dot dalmatian ohm law electrical paint tile cut list ruler compass tone exposure aperture bike gear resistor colour code"
+    "blurb": "Ohm's law and power, area, paint and tile sums, and a board cut list.",
+    "keywords": "ohm law electrical power voltage current resistance area paint tile cut list trade sums"
   },
   "apps/tickletodo-tasks/nestnewt": {
     "host": "apps/tickletodo-tasks",
@@ -403,8 +403,8 @@
     "kind": "tools",
     "topic": "work",
     "hue": 140,
-    "blurb": "Tests your keyboard, mouse, touch screen, game controller, screen and speakers; circuits, care guides and help sheet.",
-    "keywords": "keyboard mouse gamepad stick drift dead pixel speaker test hardware tech support help sheet relative printable turnitoffturnip logic gates resistor breadboard usb cable hdmi windows 10 updates stalkerware bloatware take apart"
+    "blurb": "Tests your keyboard, mouse, touch screen, game controller, screen and speakers.",
+    "keywords": "keyboard mouse gamepad stick drift dead pixel speaker test touch screen hardware"
   },
   "library/ballotbadger": {
     "host": "library",
