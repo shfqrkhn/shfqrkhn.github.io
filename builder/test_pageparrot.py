@@ -466,5 +466,13 @@ class PageParrot(unittest.TestCase):
         self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 360)
 
 
+class Claims(unittest.TestCase):
+    def test_does_not_promise_that_voices_stay_local(self):
+        text = SOURCE.read_text(encoding="utf-8")
+        self.assertNotIn("Everything stays on this device", text)
+        self.assertNotIn("to their maker", text)
+        self.assertIn("Comic Neue when your device has one, otherwise Verdana", text)
+
+
 if __name__ == "__main__":
     unittest.main()

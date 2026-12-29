@@ -721,7 +721,7 @@ class DrillDingo(unittest.TestCase):
         self.page.select_option("#sizeKind", "womenShoes")
         self.page.select_option("#sizeFrom", label="US / Canada")
         self.page.select_option("#sizeVal", "8")
-        for part in ("UK 6", "EU 39", "about"):
+        for part in ("UK 6", "EU 38-39", "foot about 24.1 cm"):
             self.assertIn(part, self.text("#sizeOut"))
         self.page.select_option("#sizeKind", "menJackets")
         self.page.select_option("#sizeFrom", label="EU")

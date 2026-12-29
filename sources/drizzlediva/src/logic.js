@@ -609,7 +609,7 @@
     const kwh = round(sun * kw * ratio), money = round(kwh * price);
     return { kwh, money, years: money > 0 && cost > 0 ? Math.round(cost / money * 10) / 10 : null };
   }
-  // The day of birth (from 1940, where the archive starts) and up to ten recent birthdays, all at least a week old.
+  // The day of birth (from 1940, where the archive starts) and up to ten recent birthdays, all at least 6 days old.
   function birthdays(born, today) {
     const last = addDays(today, -6), out = [];
     if (born > last) return out;

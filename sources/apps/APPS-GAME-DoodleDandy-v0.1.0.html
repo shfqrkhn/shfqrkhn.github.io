@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2y//C+OSvwNjWn7Nrg2GonqvYwGOTklqN4/R1wBXgN0='; style-src 'sha256-pKb+u3WUVRbuijnBxcqbJkcY5sQPZECOL0cn11VPRj4='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-f+ix/t7J4zWRTFDaOXDzNdAj78K2XAP/1z22t4gOJ/4='; style-src 'sha256-pKb+u3WUVRbuijnBxcqbJkcY5sQPZECOL0cn11VPRj4='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="A drawing and craft table that stays on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -270,14 +270,14 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
 
     <section class="card" id="tab-stitch" hidden>
       <h2>Thread-Count Kerfuffle</h2>
-      <p class="note">Cross-stitch, bead and knitting charts made from your pixel picture, using only the thread colours you say you own. Tap a square when you have stitched it. A cross-stitch chart can also be saved as a DST stitch file for an embroidery machine: one cross per square, 3 mm a side. It is a rough file with no underlay or tie-off stitches, so preview it in your embroidery program and test on scrap first. DST files hold no thread colours; load the threads in the order listed under the chart.</p>
+      <p class="note">Cross-stitch, bead and knitting charts made from your pixel picture, using only the thread colours you say you own. Tap a square when you have stitched it. A cross-stitch chart can also be saved as a DST stitch file for an embroidery machine: one cross per square, 3 mm a side. It is a rough file with no underlay or tie-off stitches, so preview it in your embroidery program and test on scrap first. DST files hold no thread colours; load the threads in the order you added them, leaving out any the chart does not use.</p>
       <div class="row"><label>Thread colour <input id="threadColour" type="color" value="#d32f2f"></label><label>Thread name (optional) <input id="threadName" type="text" maxlength="20" autocomplete="off"></label><button class="btn" type="button" id="addThread">Add thread</button></div>
       <ul class="threads" id="threads" aria-label="Your threads"></ul>
       <div class="row"><label>Chart kind <select id="chartKind"><option value="cross">Cross-stitch</option><option value="bead">Beads</option><option value="knit">Knitting</option></select></label><button class="btn" type="button" id="makeChart">Chart my pixels</button><button class="btn" type="button" id="chartPng">Save chart</button><button class="btn" type="button" id="chartDst">Save stitch file (DST)</button></div>
       <canvas class="view" id="chart" width="640" height="640" tabindex="0" role="application" aria-label="Stitch chart. Tap a square to tick it off, or move with the arrow keys and press Enter."></canvas>
       <p id="chartText" aria-live="polite"></p>
       <h3>String-a-Ling Fling</h3>
-      <p class="note">String art: hammer or pin nails in a circle, then wind from nail to nail. Your threads take turns. Nail 1 is at the right; count clockwise.</p>
+      <p class="note">String art: hammer or pin nails in a circle, then wind from nail to nail. Your threads take turns. The highest-numbered nail is at the right; count clockwise from it, starting at 1.</p>
       <div class="row"><label>Nails <select id="nails"></select></label><label>Pattern (times table) <select id="times"></select></label></div>
       <canvas class="view" id="strings" width="640" height="640" role="img" aria-label="String art pattern"></canvas>
       <p id="stringText" aria-live="polite"></p>
@@ -341,7 +341,7 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
 
     <section class="card" id="tab-map" hidden>
       <h2>Make-Believe Map Mischief</h2>
-      <p class="note">Fantasy map posters: made-up islands and made-up towns, drawn on this device. Not real places.</p>
+      <p class="note">Fantasy map posters: made-up islands and made-up towns, drawn on this device. The maps are not of real places, though a made-up name may match a real one.</p>
       <div class="row"><label>Poster title <input id="mapTitle" type="text" maxlength="40" autocomplete="off"></label></div>
       <div class="row"><label>Land and sea <select id="mapLand"><option value="0">More sea</option><option value="1">Balanced</option><option value="2">More land</option></select></label></div>
       <canvas class="view" id="mapPic" width="800" height="1120" role="img" aria-label="Fantasy map poster"></canvas>
@@ -871,12 +871,6 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
       ["Fold the whole plane in half along the middle, with the flaps inside.", ["P50,8 50,92 20,92 20,80.4", "F50,8 50,92 34,92", "A62,50 56,42 40,46"]],
       ["Fold one wing down along the dashed line. Turn over and fold the other wing to match.", ["P50,8 50,92 20,92 20,80.4", "D50,8 40,92", "A26,70 38,60 48,64"]],
       ["Open the wings flat so the plane looks like a T from behind. Throw gently, not at faces.", ["P50,10 58,88 50,78 42,88", "P50,10 42,88 14,80", "P50,10 58,88 86,80", "L50,10 50,78"]]]],
-    ["Blunt-nosed glider plane", [
-      ["Start with a tall rectangle. Fold the top edge down about a finger wide.", ["P20,8 80,8 80,92 20,92", "D20,18 80,18", "A50,10 58,16 50,28"]],
-      ["Fold that thick edge down once more. The weight at the front helps it glide.", ["P20,18 80,18 80,92 20,92", "F20,18 80,18 80,28 20,28", "D20,28 80,28", "A50,20 58,26 50,38"]],
-      ["Fold both top corners down towards the middle.", ["P20,44 34,28 66,28 80,44 80,92 20,92", "F20,44 34,28 34,44", "F80,44 66,28 66,44", "A24,32 30,28 33,38", "A76,32 70,28 67,38"]],
-      ["Fold in half along the middle, flaps inside.", ["P50,28 50,92 20,92 20,44 34,28", "D50,28 50,92", "A62,56 56,48 40,52"]],
-      ["Fold a wide wing down on each side, then open the wings flat.", ["P50,28 50,92 20,92 20,44 34,28", "D40,28 40,92", "A26,70 36,62 47,66"]]]],
     ["Dog face (origami)", [
       ["Start with a square, turned so it is a triangle: fold the bottom corner up to the top, then turn it so the long edge is on top.", ["P10,30 90,30 50,70", "D10,30 90,30", "A50,66 62,50 50,34"]],
       ["Fold the two top corners down to make ears.", ["P36,30 64,30 78,42 50,70 22,42", "F36,30 22,42 32,56", "F64,30 78,42 68,56", "A10,30 14,46 28,54", "A90,30 86,46 72,54"]],
@@ -933,17 +927,17 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
   // ----- Dotty Letter Trail. Own stroke data: strokes split by "|", points are x then y digits; x 0 to 4, y 0 top, 6 baseline, 8 tail. -----
   var GLYPHS = {
     A: "20 06|20 46|13 33", B: "00 06|00 30 41 42 33 03|33 44 45 36 06", C: "41 30 10 01 05 16 36 45", D: "00 06|00 20 42 44 26 06", E: "00 06|00 40|03 33|06 46",
-    F: "00 06|00 40|03 33", G: "41 30 10 01 05 16 36 45 43 23", H: "00 06|40 46|03 43", I: "10 30|20 26|16 36", J: "40 45 36 16 05", K: "00 06|40 03|03 46",
-    L: "00 06 46", M: "06 00 23 40 46", N: "06 00 46 40", O: "20 10 01 05 16 36 45 41 30 20", P: "00 06|00 30 41 42 33 03", Q: "20 10 01 05 16 36 45 41 30 20|24 46",
-    R: "00 06|00 30 41 42 33 03|23 46", S: "41 30 10 01 02 13 33 44 45 36 16 05", T: "00 40|20 26", U: "00 05 16 36 45 40", V: "00 26 40", W: "00 16 22 36 40",
+    F: "00 06|00 40|03 33", G: "41 30 10 01 05 16 36 45 43 23", H: "00 06|40 46|03 43", I: "20 26|10 30|16 36", J: "40 45 36 16 05", K: "00 06|40 03|03 46",
+    L: "00 06 46", M: "00 06|00 23 40 46", N: "00 06|00 46 40", O: "20 10 01 05 16 36 45 41 30 20", P: "00 06|00 30 41 42 33 03", Q: "20 10 01 05 16 36 45 41 30 20|24 46",
+    R: "00 06|00 30 41 42 33 03|23 46", S: "41 30 10 01 02 13 33 44 45 36 16 05", T: "20 26|00 40", U: "00 05 16 36 45 40", V: "00 26 40", W: "00 16 22 36 40",
     X: "00 46|40 06", Y: "00 23|40 23 26", Z: "00 40 06 46",
-    a: "42 46|43 32 12 03 05 16 36 45", b: "00 06|03 12 32 43 45 36 16 05", c: "43 32 12 03 05 16 36 45", d: "43 32 12 03 05 16 36 45|40 46", e: "04 44 43 32 12 03 05 16 36 45",
+    a: "43 32 12 03 05 16 36 45|42 46", b: "00 06|03 12 32 43 45 36 16 05", c: "43 32 12 03 05 16 36 45", d: "43 32 12 03 05 16 36 45|40 46", e: "04 44 43 32 12 03 05 16 36 45",
     f: "41 30 20 11 16|03 33", g: "43 32 12 03 04 15 35 44|42 47 38 18 07", h: "00 06|03 12 32 43 46", i: "22 26|20 21", j: "32 37 28 18 07|30 31", k: "00 06|32 04|14 36",
     l: "20 25 36", m: "02 06|03 12 23 26|23 32 43 46", n: "02 06|03 12 32 43 46", o: "22 12 03 05 16 36 45 43 32 22", p: "02 08|03 12 32 43 45 36 16 05", q: "43 32 12 03 05 16 36 45|42 48",
     r: "02 06|03 12 32 43", s: "43 32 12 03 14 34 45 36 16 05", t: "20 25 36 45|02 42", u: "02 05 16 36 45|42 46", v: "02 26 42", w: "02 16 23 36 42", x: "02 46|42 06",
     y: "02 26|42 18", z: "02 42 06 46",
-    "0": "20 10 01 05 16 36 45 41 30 20", "1": "11 20 26|16 36", "2": "01 10 30 41 42 06 46", "3": "01 10 30 41 42 33 23|33 44 45 36 16 05", "4": "30 04 44|30 36",
-    "5": "40 00 02 32 43 45 36 16 05", "6": "40 20 02 05 16 36 45 44 33 13 04", "7": "00 40 16", "8": "20 11 12 23 34 45 36 16 05 14 23 32 41 30 20", "9": "42 33 13 02 01 10 30 41 43 26 16"
+    "0": "20 10 01 05 16 36 45 41 30 20", "1": "20 26", "2": "01 10 30 41 42 06 46", "3": "01 10 30 41 42 33 23|33 44 45 36 16 05", "4": "10 03 43|30 36",
+    "5": "00 02 32 43 45 36 16 05|00 40", "6": "40 20 02 05 16 36 45 44 33 13 04", "7": "00 40 16", "8": "20 11 12 23 34 45 36 16 05 14 23 32 41 30 20", "9": "42 33 13 02 01 10 30 41 43 26 16"
   };
   // a few Chinese characters, strokes in the usual order, on a 0 to 8 square
   var HAN = {
@@ -1009,6 +1003,13 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
       ["Twist the loop a full turn, so the two parts cross twice.", [[R, "8,90,0 30,84,0 50,72,-3 64,62,0 50,52,3 36,42,0 30,26,0 50,12,0 70,26,0 64,42,0 50,52,-3 36,62,0 50,72,3 68,84,0 92,90,0"]]],
       ["Bring the end round and pass it through the loop: under the near side of the loop, then over the far side. Pull both ends.",
         [[R, "8,90,0 30,84,0 50,72,-3 64,62,0 50,52,3 36,42,0 30,26,0 50,12,0 70,26,0 64,42,0 50,52,-3 36,62,0 50,72,3 68,84,0 86,76,0 90,52,0 82,30,0 68,28,-3 50,30,0 30,30,3 14,32,0 6,34,0"]]]]],
+    // Reef knot laid out after Wikimedia Commons File:Square_knot.svg (public domain, CountingPine)
+    ["Reef knot", [
+      ["Bend the end of one string back into a loop.", [[R, "4,58.7,0 16.4,58.7,0 25.8,58.7,0 31.4,58.7,0 37.4,58.7,0 42.9,61.2,0 50,67.1,0 54.5,70.2,0 58.7,71.1,0 64.6,69.9,0 68,65.2,0 68.6,58.7,0 68.6,50,0 68.6,41.3,0 68,34.8,0 64.6,30.1,0 58.7,28.9,0 54.5,29.8,0 50,32.9,0 42.9,38.8,0 37.4,41.3,0 31.4,41.3,0 25.8,41.3,0 18.9,41.3,0"]]],
+      ["Take the other string under the end of the loop, up through it from behind, over one side, then round behind both sides.",
+        [[R, "4,58.7,0 16.4,58.7,0 25.8,58.7,1 31.4,58.7,2 37.4,58.7,0 42.9,61.2,-1 50,67.1,-2 54.5,70.2,0 58.7,71.1,0 64.6,69.9,0 68,65.2,1 68.6,58.7,2 68.6,50,1 68.6,41.3,2 68,34.8,1 64.6,30.1,0 58.7,28.9,0 54.5,29.8,0 50,32.9,-2 42.9,38.8,-1 37.4,41.3,0 31.4,41.3,2 25.8,41.3,1 18.9,41.3,0"], [B, "96,58.7,0 81.7,58.7,0 74.2,58.7,-1 68.6,58.7,-2 62.6,58.7,0 57.1,61.2,1 50,67.1,2 45.5,70.2,0 41.3,71.1,0 35.4,69.9,0 32,65.2,-1 31.4,58.7,-2 31.4,50,0 31.4,41.3,-2 32,34.8,-1 35.4,30.1,0 41.3,28.9,0"]]],
+      ["Bring it back over the other side, down into the loop and out under its end, beside itself. Pull both ends of each string. It can slip: never use it to join two ropes that must hold.",
+        [[R, "4,58.7,0 16.4,58.7,0 25.8,58.7,1 31.4,58.7,2 37.4,58.7,0 42.9,61.2,-1 50,67.1,-2 54.5,70.2,0 58.7,71.1,0 64.6,69.9,0 68,65.2,1 68.6,58.7,2 68.6,50,1 68.6,41.3,2 68,34.8,1 64.6,30.1,0 58.7,28.9,0 54.5,29.8,0 50,32.9,-2 42.9,38.8,-1 37.4,41.3,0 31.4,41.3,2 25.8,41.3,1 18.9,41.3,0"], [B, "96,58.7,0 81.7,58.7,0 74.2,58.7,-1 68.6,58.7,-2 62.6,58.7,0 57.1,61.2,1 50,67.1,2 45.5,70.2,0 41.3,71.1,0 35.4,69.9,0 32,65.2,-1 31.4,58.7,-2 31.4,50,0 31.4,41.3,-2 32,34.8,-1 35.4,30.1,0 41.3,28.9,0 45.5,29.8,0 50,32.9,2 57.1,38.8,1 62.6,41.3,0 68.6,41.3,-2 74.2,41.3,-1 81.1,41.3,0"]]]]],
     ["Clove hitch (on a post)", [
       ["Bring the end up in front of the post and over the top.", [[R, "40,96,1 40,70,1 40,50,1 40,40,1 38,32,0 31,36,-2"]], true],
       ["Go down behind the post, then cross in front, over the part you started with.", [[R, "40,96,1 40,70,1 40,50,1 40,40,1 38,32,0 31,36,-2 28,50,-2 25,62,0 30,66,2 40,59,3 55,49,3 68,39,2 72,33,0"]], true],
