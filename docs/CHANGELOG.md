@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-29: The element finder no longer calls every element in the lower rows f-block (lutetium and lawrencium are disputed), and an HDMI cable remark with no checked source was removed.
 - 2026-12-28: BuzzerBeaver can split one board across two phones (not tried on two real phones). Facts added on 2026-12-28 were checked against sources: DoodleDandy knot and lettering fixes, one paper-plane fold removed, shoe sizes, allergy-card sentences (from FARE chef cards), and smaller wording fixes. SourceSifter 4.12.1 marks one repository archived. The pull-request browser check has a longer limit. Tests: `builder/test_<page name>.py`.
 - 2026-12-28: DoodleDandy saves a cross-stitch chart as a rough DST stitch file (not tried on a machine). Corrections after a fact check: two knot drawings and the dog-face fold, eclipse times now in approximate UTC, breadboard and Thunderbolt notes, gluten cereals on the allergy card, an egg word, and small wording and link changes. Tests: `builder/test_<page name>.py`.
 - 2026-12-28: SourceSifter catalogue 4.12.0 adds 49 repositories (mobile, game, video, desktop and security tools among them) from public GitHub metadata; none installed or run.
