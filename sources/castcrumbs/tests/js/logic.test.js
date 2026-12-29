@@ -121,3 +121,16 @@ test('routeOf round-trips parseRoute', () => {
     assert.equal(L.routeOf(L.parseRoute(h, 3, 4)), h);
   }
 });
+
+test('guideSeed names Wikidata items', () => {
+  const seed = L.guideSeed(D, idx, 0, null);
+  assert.equal(seed.production.wikidata_id, 'Q10');
+  assert.equal(seed.cast[0].wikidata_id, 'Q1');
+  assert.doesNotMatch(JSON.stringify(seed), /tmdb|billing/);
+});
+
+test('recent titles are kept by Wikidata id, so they survive a data refresh', () => {
+  assert.equal(L.titleKey(D.titles[0]), 'movie:10');
+  assert.deepEqual(L.recentIndexes(D, ['movie:10', 'movie:999999', 0, null]), [0]);
+  assert.deepEqual(L.recentIndexes(D, 'junk'), []);
+});

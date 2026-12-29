@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC, DATA = ROOT / "src", ROOT / "data"
 OUT_DIR = ROOT.parent / "apps"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 OUT = OUT_DIR / f"APPS-REFE-CastCrumbs-v{VERSION}.html"
 
 
@@ -54,7 +54,7 @@ def main():
         assert "</script" not in s.lower()
     pins = " ".join(pin(s) for s in scripts)
     csp = ('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src ' + pins +
-           "; style-src 'unsafe-inline'; img-src data: https://image.tmdb.org; connect-src 'none'; base-uri 'none'; form-action 'none'\">")
+           "; style-src 'unsafe-inline'; img-src data: https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org; connect-src 'none'; base-uri 'none'; form-action 'none'\">")
     html = rd(SRC / "index.html")
     core = (DATA / "core.b64.txt").read_bytes().decode("utf-8")
     eps = (DATA / "episodes.b64.txt").read_bytes().decode("utf-8")

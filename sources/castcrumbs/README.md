@@ -1,19 +1,21 @@
 # CastCrumbs Atlas
 
-Offline lookup of who is in a film or show, season by season, with a graph of the cast and co-stars that connect titles. It builds into one page: `sources/apps/APPS-REFE-CastCrumbs-v0.1.0.html`.
+Offline lookup of who is in a film or show, season by season, with a graph of the cast and co-stars that connect titles. It builds into one page: `sources/apps/APPS-REFE-CastCrumbs-v0.2.0.html`.
 
 ## Layout
 - `src/` shell (`index.html`), styles, `logic.js` (pure, tested), `app.js`, the pure-JS Brotli decoder in `vendor/` (MIT and Apache 2.0, notices kept).
-- `data/` the packed corpus, committed as the data of record: `core.b64.txt` (5,000 movies, 5,000 shows, people, credits) and `episodes.b64.txt` (season and episode casts). Each `.n` file holds the decoded byte length. Both are base64 of V5 columnar Brotli containers.
+- `data/` the packed corpus, committed as the data of record: `core.b64.txt` (movies, shows, people, credits) and `episodes.b64.txt` (season and episode casts). Each `.n` file holds the decoded byte length. Both are base64 of V5 columnar Brotli containers.
+- `scripts/collect.js` asks QLever for Wikidata and writes `data/`; `scripts/pack.js` packs the V5 containers. Downloads are kept in `.cache/` (ignored).
 - `scripts/build_page.py` stdlib-only, deterministic. Run `python sources/castcrumbs/scripts/build_page.py`, then `python builder/build.py`.
-- `tests/js/logic.test.js` run with `node --test sources/castcrumbs/tests/js/logic.test.js`.
+- `tests/js/` run with `node --test sources/castcrumbs/tests/js/*.test.js`.
 
 ## Notes
-- Works offline. Photos load from the TMDB image CDN when online (TMDB sees those requests); offline or on failure an initials tile stands in. Only `image.tmdb.org` is allowed by the CSP.
+- Works offline. Photos load from Wikimedia Commons when online (Wikimedia sees those requests); offline or on failure an initials tile stands in. The CSP allows images from `commons.wikimedia.org`, `upload.wikimedia.org` and `thumb.wikimedia.org` (where Commons redirects thumbnails).
 - Dynamic markup goes through DOMPurify (`@@DOMPURIFY@@`) and `DOMParser`, never raw `innerHTML`.
-- Storage: `cc-recent` (last opened titles) and `cc-look` (look choice).
-- Credits: titles and cast come from IMDb non-commercial datasets and TMDB. The footer keeps the TMDB notice (text only; the logo was removed because an official copy could not be verified). The IMDb terms limit use to non-commercial; check them before any wider reuse.
-- Refreshing the corpus needs the original collector and packer, which are not part of this folder. Replace the two `data/*` files and their `.n` lengths together.
+- Storage: `cc-recent` (last opened titles, by Wikidata id) and `cc-look` (look choice).
+- Credits: titles and cast are from Wikidata (CC0); each photo has its own licence on Wikimedia Commons.
+- Limits of the data: Wikidata keeps no billing order (credits naming a character come first, then the best-known actor), names characters for only some credits, and lists few casts for many titles.
+- Refresh: `node sources/castcrumbs/scripts/collect.js` (delete `.cache/` first), then `build_page.py` and `builder/build.py`. A workflow does this every month and opens a pull request; nothing publishes by itself.
 
 ## Deep links
 

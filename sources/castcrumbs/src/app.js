@@ -25,10 +25,10 @@ const st = { v:'watch', q:'', kind:'all', lang:'all', pScope:'hubs', page:0, pPa
 const idx = L.buildIndexes(D);
 const { byTitle, byPerson, seasonsByTitle } = idx;
 let recents = [];
-try { recents = (JSON.parse(localStorage.getItem(RECENT_KEY)||'[]')||[]).filter(n => Number.isInteger(n) && n>=0 && n<D.titles.length); } catch (_) { recents = []; }
+try { recents = L.recentIndexes(D, JSON.parse(localStorage.getItem(RECENT_KEY)||'[]')); } catch (_) { recents = []; }
 const noteRecent = ti => {
   recents = L.pushRecent(recents, ti, RECENT_MAX);
-  try { localStorage.setItem(RECENT_KEY, JSON.stringify(recents)); } catch (_) {}
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(recents.map(i => L.titleKey(D.titles[i])))); } catch (_) {}
 };
 /* Episode data is a second blob, inflated the first time a show that has episodes opens. */
 const epTitles = new Set(M.epTitles || []);
@@ -54,7 +54,7 @@ const announce = msg => {
   el.textContent = msg; el.classList.add('show');
   clearTimeout(announce._t); announce._t = setTimeout(()=>el.classList.remove('show'), 1800);
 };
-/* Photos load from the TMDB image CDN when online (paths only are stored here). Offline, or when one fails,
+/* Photos load from Wikimedia Commons when online (paths only are stored here). Offline, or when one fails,
    an initials tile stands in. Nothing else leaves the page. */
 const initials = name => String(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>Array.from(w)[0].toUpperCase()).join('');
 const imgUrl = (path, kind) => path && path !== 0 && M.img ? M.img + (kind==='poster'?M.post:M.prof) + path : null;
@@ -84,7 +84,7 @@ function addHtml(el, html){ el.append(...parseFragment(html, false)); }
 document.getElementById('sub').textContent =
   `${M.movies} movies · ${M.shows} shows · ${M.people} people · ${M.credits} links · target cast ${M.targetCast}`;
 document.getElementById('build-meta').textContent =
-  `IMDb chart and rated-catalog titles, English original language only. Built ${M.built}. Works offline; photos load from TMDB when online.`;
+  `Wikidata films and series with an IMDb id, English original language only. Built ${M.built}. Works offline; photos load from Wikimedia Commons when online.`;
 
 function stats(){
   return `<div class="stats">
@@ -153,7 +153,7 @@ function renderTitles(){
     <label class="field"><span>Search a title</span><input id="q" type="search" value="${esc(st.q)}" placeholder="Title, year, language" autocomplete="off"></label>
   </div>
   ${(!st.q && recents.length) ? `<div class="panel recents"><h2>Recent</h2><div class="chips" id="recents">${recents.map(ti=>`<button type="button" class="chipbtn" data-t="${ti}">${esc(D.titles[ti][2])}</button>`).join('')}</div></div>` : ''}
-  <p class="hint">Open a title for its ordered cast, then narrow by season or episode. “Short cast” means fewer than ${M.targetCast} names were available.</p>
+  <p class="hint">Open a title for its cast, then narrow by season or episode. “Short cast” means fewer than ${M.targetCast} names were available.</p>
   <div class="toolbar">
     <label class="field" style="flex:0 0 150px"><span>Type</span>
       <select id="kind">
@@ -246,10 +246,10 @@ function renderTitle(i){
     <div class="hero">${img(imgUrl(t[8],'poster'), t[2])}</div>
     <div>
       <h2 style="font-family:var(--type-display);margin:0 0 6px;font-size:1.5rem">${esc(t[2])}</h2>
-      <p class="muted">${KIND[t[0]]} · ${t[3]||'?'} ${t[6]?`· IMDb #${t[6]}`:t[7]?`· IMDb rating ${Number(t[7]).toFixed(1)}`:''} ${t[4]?`· ${esc(t[4])}`:''}${t[10]===2?' · short cast':''}</p>
+      <p class="muted">${KIND[t[0]]} · ${t[3]||'?'} ${t[6]?`· rank ${t[6]} by wiki links`:''} ${t[4]?`· ${esc(t[4])}`:''}${t[10]===2?' · short cast':''}</p>
       ${t[10]===2?`<p class="hint">Short cast: this title has fewer than ${M.targetCast} cast members in the atlas.</p>`:''}
       <div class="links">
-        <a href="https://www.themoviedb.org/${KIND[t[0]]}/${t[1]}" target="_blank" rel="noopener">TMDB</a>
+        <a href="https://www.wikidata.org/wiki/Q${t[1]}" target="_blank" rel="noopener">Wikidata</a>
         ${t[5]?`<a href="https://www.imdb.com/title/${esc(t[5])}/" target="_blank" rel="noopener">IMDb</a>`:''}
       </div>
       ${seasons.length?`<div class="panel" style="margin-top:12px">
@@ -374,7 +374,7 @@ function renderPeople(){
     const art = document.createElement('article');
     art.className = 'card';
     setHtml(art, `<button type="button" class="face" data-i="${i}">${img(imgUrl(p[2],'profile'), p[1], 1)}
-      <div class="meta"><strong>${esc(p[1])}</strong><div class="muted">${byPerson[i].length} atlas title${byPerson[i].length===1?'':'s'}${p[3]?` · ${p[3]} TMDB credits`:''}</div></div></button>`);
+      <div class="meta"><strong>${esc(p[1])}</strong><div class="muted">${byPerson[i].length} atlas title${byPerson[i].length===1?'':'s'}</div></div></button>`);
     frag.appendChild(art);
   }
   grid.appendChild(frag);
@@ -408,8 +408,7 @@ function renderPerson(i){
     <div class="hero">${img(imgUrl(p[2],'profile'), p[1])}</div>
     <div>
       <h2 style="font-family:var(--type-display);margin:0 0 6px;font-size:1.5rem">${esc(p[1])}</h2>
-      <p class="muted">${p[3]?`${p[3]} acting credits on TMDB (any language)`:''}</p>
-      <div class="links"><a href="https://www.themoviedb.org/person/${p[0]}" target="_blank" rel="noopener">TMDB</a> <button type="button" id="ingraph">Show in Graph</button></div>
+      <div class="links"><a href="https://www.wikidata.org/wiki/Q${p[0]}" target="_blank" rel="noopener">Wikidata</a> ${p[2]&&p[2]!==0?`<a href="https://commons.wikimedia.org/wiki/File:${esc(p[2].split('?')[0])}" target="_blank" rel="noopener">Photo credit</a>`:''} <button type="button" id="ingraph">Show in Graph</button></div>
       <div class="panel" style="margin-top:12px"><h2>In this atlas (${creds.length})</h2><div class="list" id="titles"></div></div>
       <div class="panel" style="margin-top:12px"><h2>Frequent co-stars</h2><div class="list" id="shared"></div></div>
     </div>
@@ -674,7 +673,7 @@ function renderData(){
     <h2>About this data</h2>
     <p class="hint">${esc(String(M.movies))} movies, ${esc(String(M.shows))} shows, ${esc(String(M.people))} people and ${esc(String(M.credits))} cast links, built ${esc(String(M.built))}. This is a read-only snapshot that runs entirely in your browser.</p>
     <p class="hint">Season and episode data is unpacked only after you open a TV title. It is not included in the download unless it has already loaded in this tab.</p>
-    <p class="hint">Photos load from TMDB when you are online (TMDB sees those requests); offline, or if one fails, an initials tile stands in.</p>
+    <p class="hint">Photos load from Wikimedia Commons when you are online (Wikimedia sees those requests); offline, or if one fails, an initials tile stands in.</p>
     <div class="dialog-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
       <button type="button" class="primary" id="dl">Download loaded data JSON</button>
     </div>

@@ -1,0 +1,44 @@
+name: castcrumbs-refresh
+# Monthly: re-collect CastCrumbs titles from Wikidata (CC0, via QLever) and open a pull request.
+# Nothing merges or deploys by itself. A pull request opened with GITHUB_TOKEN does not start
+# other workflows: close and reopen it to run the checks before merging.
+on:
+  schedule:
+    - cron: "17 6 3 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Collect, test and rebuild the page
+        run: |
+          node sources/castcrumbs/scripts/collect.js
+          node --test sources/castcrumbs/tests/js/*.test.js
+          python sources/castcrumbs/scripts/build_page.py
+          python builder/build.py
+          git checkout -q builder/sw-release.json
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- sources/castcrumbs/data sources/apps; then
+            echo "No change in the data." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          branch="castcrumbs-data-$(date -u +%Y-%m)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add sources/castcrumbs/data sources/apps/APPS-REFE-CastCrumbs-v*.html
+          git commit -q -m "data(castcrumbs): monthly Wikidata refresh"
+          git push -q origin "$branch"
+          gh pr create --base main --head "$branch" --title "CastCrumbs: monthly Wikidata refresh" \
+            --body "Titles and casts re-collected from Wikidata. Close and reopen this pull request to start the checks."
