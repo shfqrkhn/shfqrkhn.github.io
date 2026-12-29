@@ -309,8 +309,8 @@
     "kind": "games",
     "topic": "games",
     "hue": 265,
-    "blurb": "Sudoku, Reversi, nonograms, a memory match and word search.",
-    "keywords": "sudoku reversi othello nonogram memory match word search puzzle"
+    "blurb": "Sudoku, Reversi, nonograms, a memory match, word search, tic-tac-toe, four-in-a-row and old board games.",
+    "keywords": "sudoku reversi othello nonogram memory match word search puzzle tic tac toe four in a row go royal game of ur bagh chal pebble parlour play by link"
   },
   "games/dicedigest-board-game-guides/doodledandy": {
     "host": "games/dicedigest-board-game-guides",
@@ -405,8 +405,8 @@
     "kind": "games",
     "topic": "games",
     "hue": 290,
-    "blurb": "Pass-along stories, turn-by-turn games and choose-your-own tales by link.",
-    "keywords": "pass along story tic tac toe four in a row choose your own adventure link"
+    "blurb": "Pass-along stories, drawings and choose-your-own tales by link.",
+    "keywords": "pass along story drawing choose your own adventure link"
   },
   "tools/trimtuck-tools/filefalcon": {
     "host": "tools/trimtuck-tools",
