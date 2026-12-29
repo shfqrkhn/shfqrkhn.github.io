@@ -480,18 +480,6 @@
     "blurb": "Compares voting systems on the same ballots, and checks how good your estimates are.",
     "keywords": "voting election ranked choice borda condorcet approval runoff estimate calibration"
   },
-  "library/genregenie": {
-    "host": "library",
-    "back": "Library",
-    "source": "apps/APPS-APPS-GenreGenie-v*.html",
-    "title": "GenreGenie",
-    "keys": "genregenie",
-    "kind": "references",
-    "topic": "learning",
-    "hue": 270,
-    "blurb": "A handbook of game ideas, film technique, classical listening and music styles.",
-    "keywords": "game design mechanics themes prompts film shots camera editing sound lighting classical listening music genres styles history handbook"
-  },
   "library/bonjourbureaucrat": {
     "host": "library",
     "back": "Library",

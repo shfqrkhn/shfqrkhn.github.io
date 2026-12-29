@@ -332,5 +332,10 @@
   "title": "MindMoose", "id": "mindmoose",
   "aliases": [],
   "to": "library"
+ },
+ "library/genregenie": {
+  "title": "GenreGenie", "id": "genregenie",
+  "aliases": [],
+  "to": "library"
  }
 }

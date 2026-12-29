@@ -16,6 +16,7 @@ RETIRING = {
     "towertinkerer-pc-workstation-guide": ["towertinkerer.builds.v1"],
     "slysolve-puzzle-parlour": ["omn.games.slysolve-puzzle-parlour.v1"],
     "mindmoose": ["omn.apps.mindmoose.v1", "omn.apps.mindmoose.v1.unread"],
+    "genregenie": ["omn.references.genregenie.v1", "omn.references.genregenie.v1.unread"],
     "levellore-game-guides": ["hades-eris-protocol.ticks", "hades-eris-protocol.spoilers"],
     "spoonspool-recipes": ["egg-salad-user-notes", "spoon.cooklog", "spoon.favs"],
     "playlistprof-youtube-channels": ["playlistprof.library.v1", "playlistprof.notes.v1", "ytsubs.look"],

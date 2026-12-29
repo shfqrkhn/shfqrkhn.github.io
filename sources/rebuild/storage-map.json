@@ -204,6 +204,7 @@
     "omn.apps.mindmoose.v1": "mindmoose",
     "omn.apps.mindmoose.v1.unread": "mindmoose",
     "omn.references.genregenie.v1": "genregenie",
+    "omn.references.genregenie.v1.unread": "genregenie",
     "omn.apps.bonjourbureaucrat.v1": "bonjourbureaucrat",
     "omn.apps.retroreindeer.v1": "retroreindeer",
     "omn.references.pantrypanda.v1": "pantrypanda",
