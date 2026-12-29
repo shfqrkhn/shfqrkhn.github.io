@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gBeg4SPwfPwRaYOVe+tqtPCwkx2HTuiBAeW8swGjRmM='; style-src 'sha256-6EuMD3zjYxPIoz0UpNn9OYeMgKtplRb9tf00hWvDso4='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oRupOJErVztCzRVCVtWyAK7QrPwPPdpSM89ntgVl2jY='; style-src 'sha256-cW6Ia863gpv02wvay3eA5vS5EJrLamIwh+O98Eag8xE='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Trade, ruler, camera, bike and resistor sums that stay on your device.">
+<meta name="description" content="Electrical, paint, tile and cut-list sums that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
 <title>GaugeGoblin</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
@@ -15,8 +15,7 @@ details.sec>summary{font-weight:600}
 details.sec>.card{display:block}
 .f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--s2);margin:var(--s2) 0}
 .fl{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;font-size:.9rem;color:var(--mut);min-width:0}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;width:100%;min-width:0;padding:6px 10px}
-input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
+input,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;width:100%;min-width:0;padding:6px 10px}
 input[type=file]{padding:8px}
 textarea{min-height:100px;resize:vertical}
 .btn{min-height:44px;padding:var(--s2) var(--s4);border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
@@ -24,19 +23,6 @@ textarea{min-height:100px;resize:vertical}
 .btns{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s2) 0}
 .out{margin:var(--s2) 0;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}
 .note{color:var(--mut);font-size:.85rem}
-.chk input{width:24px;min-height:24px;height:24px;padding:0}
-#card_box{max-width:100%;border:2px solid var(--acc);border-radius:12px;margin:var(--s2) 0}
-svg#ruler{display:block;width:100%;height:56px;stroke:currentColor;stroke-width:1;overflow:hidden}
-#ruler text{stroke:none;font-size:12px}
-.dial{width:96px;height:96px;margin:var(--s2) auto;border:2px solid var(--line);border-radius:50%;display:grid;justify-items:center;align-items:start}
-.dial span{width:4px;height:46px;margin-top:2px;background:var(--acc);transform-origin:50% 100%}
-.bands{display:flex;gap:10px;justify-content:center;padding:6px var(--s4);margin:var(--s2) 0;border:1px solid var(--line);border-radius:12px}
-.bands i{width:12px;height:36px;border:1px solid var(--line)}
-meter{display:block;width:100%;height:24px}
-.level{position:relative;width:128px;height:128px;margin:var(--s2) auto;border:2px solid var(--line);border-radius:50%}
-.level::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);border:1px solid var(--line);border-radius:50%}
-.level i{position:absolute;left:54px;top:54px;width:20px;height:20px;border-radius:50%;background:var(--acc)}
-#dot_canvas{display:block;max-width:100%;height:auto;margin:var(--s2) auto;border:1px solid var(--line);cursor:crosshair;touch-action:manipulation}
 </style>
 </head>
 <body>
@@ -86,125 +72,6 @@ meter{display:block;width:100%;height:24px}
       </div>
     </details>
 
-    <details class="sec">
-      <summary><h2>Ruler, compass and tone</h2></summary>
-      <div class="card">
-        <h3>Ruler</h3>
-        <p class="note">Hold a bank card upright on the box. Move the slider until the box is as tall as the long side of the card (85.60 mm).</p>
-        <div id="card_box"></div>
-        <label class="fl">Box size<input id="cal" type="range" min="200" max="700" step="1"></label>
-        <p class="note" id="cal_out"></p>
-        <svg id="ruler" role="img" aria-label="Ruler in centimetres"></svg>
-        <h3>Compass</h3>
-        <p class="note">Hold the device flat, away from metal and magnets. Readings are rough.</p>
-        <div class="dial" aria-hidden="true"><span id="needle"></span></div>
-        <div class="btns"><button type="button" class="btn" id="compass_start">Start compass</button></div>
-        <p class="out" id="compass_out" aria-live="polite"></p>
-        <h3>Test tone</h3>
-        <p class="note">Starts quiet. Turn your device volume down first.</p>
-        <div class="f2">
-          <label class="fl">Pitch (Hz, 50 to 12000)<input id="tone_hz" inputmode="numeric"></label>
-          <label class="fl">Volume<input id="tone_vol" type="range" min="0" max="100" value="10"></label>
-        </div>
-        <div class="btns"><button type="button" class="btn" id="tone_start">Play tone</button><button type="button" class="btn" id="tone_stop" disabled>Stop</button></div>
-        <p class="out" id="tone_out" aria-live="polite"></p>
-      </div>
-    </details>
-
-    <details class="sec">
-      <summary><h2>Camera exposure</h2></summary>
-      <div class="card">
-        <p class="note">Same brightness: f-number² ÷ (seconds × ISO ÷ 100) stays the same.</p>
-        <h3>Now</h3>
-        <div class="f2">
-          <label class="fl">Aperture f/<input id="exp_n" inputmode="decimal"></label>
-          <label class="fl">Shutter (s, or 1/125)<input id="exp_t"></label>
-          <label class="fl">ISO<input id="exp_iso" inputmode="numeric"></label>
-        </div>
-        <h3>New</h3>
-        <label class="fl">Find<select id="exp_find"><option value="t">Shutter</option><option value="n">Aperture</option><option value="iso">ISO</option></select></label>
-        <div class="f2">
-          <label class="fl" id="exp_wrap_n">New aperture f/<input id="exp_n2" inputmode="decimal"></label>
-          <label class="fl" id="exp_wrap_t">New shutter (s)<input id="exp_t2"></label>
-          <label class="fl" id="exp_wrap_iso">New ISO<input id="exp_iso2" inputmode="numeric"></label>
-        </div>
-        <p class="out" id="exp_out" aria-live="polite"></p>
-      </div>
-    </details>
-
-    <details class="sec">
-      <summary><h2>Bike gears and ride checks</h2></summary>
-      <div class="card">
-        <p class="note">Ratio = chainring ÷ sprocket. Distance per pedal turn = ratio × wheel circumference. Speed = that × turns per minute × 60. Gear inches = ratio × wheel diameter.</p>
-        <div class="f2">
-          <label class="fl">Chainring teeth<input id="bike_ring" inputmode="numeric"></label>
-          <label class="fl">Sprocket teeth<input id="bike_cog" inputmode="numeric"></label>
-          <label class="fl">Wheel circumference (mm)<input id="bike_circ" inputmode="numeric"></label>
-          <label class="fl">Pedal turns per minute<input id="bike_rpm" inputmode="numeric"></label>
-        </div>
-        <p class="out" id="bike_out" aria-live="polite"></p>
-        <h3>Before you ride</h3>
-        <ul class="chk" id="checks"></ul>
-        <div class="btns"><button type="button" class="btn" id="checks_clear">Clear ticks</button></div>
-      </div>
-    </details>
-
-    <details class="sec">
-      <summary><h2>Resistor colours</h2></summary>
-      <div class="card">
-        <label class="fl">Number of bands<select id="res_count"><option value="4">4</option><option value="5">5</option></select></label>
-        <div class="f2" id="res_bands"></div>
-        <div class="bands" id="res_show" aria-hidden="true"></div>
-        <p class="out" id="res_out" aria-live="polite"></p>
-      </div>
-    </details>
-
-    <details class="sec" id="din">
-      <summary><h2>Din Dingo: rough loudness meter</h2></summary>
-      <div class="card">
-        <p class="note">Shows how loud the microphone hears things, compared with itself. It is not calibrated, does not read decibels and is not a safety or hearing measurement. Nothing is recorded or sent.</p>
-        <div class="btns"><button type="button" class="btn" id="din_start">Start listening</button><button type="button" class="btn" id="din_stop" disabled>Stop listening</button></div>
-        <meter id="din_meter" min="0" max="100" value="0" aria-label="Relative loudness"></meter>
-        <p class="out" id="din_level"></p>
-        <p class="out" id="din_out" aria-live="polite"></p>
-      </div>
-    </details>
-
-    <details class="sec" id="lynx">
-      <summary><h2>Level Lynx: spirit level</h2></summary>
-      <div class="card">
-        <p class="note">Rough. Lay the device flat on its back, screen upright (portrait). It reads the device's own tilt sensor, so a case or camera bump can tip it. Do not rely on it where an exact level matters.</p>
-        <div class="level" aria-hidden="true"><i id="lynx_bubble"></i></div>
-        <div class="btns"><button type="button" class="btn" id="lynx_start">Start level</button><button type="button" class="btn" id="lynx_stop" disabled>Stop level</button></div>
-        <p class="out" id="lynx_read"></p>
-        <p class="out" id="lynx_out" aria-live="polite"></p>
-      </div>
-    </details>
-
-    <details class="sec" id="llama">
-      <summary><h2>Lumen Llama: rough light reading</h2></summary>
-      <div class="card">
-        <p class="note">Rough brightness of what the camera sees. This is not lux: the camera adjusts itself to the scene, so use it only as a loose comparison. No picture is shown, saved or sent.</p>
-        <div class="btns"><button type="button" class="btn" id="llama_start">Start camera</button><button type="button" class="btn" id="llama_stop" disabled>Stop camera</button></div>
-        <meter id="llama_meter" min="0" max="100" value="0" aria-label="Rough brightness"></meter>
-        <p class="out" id="llama_read"></p>
-        <p class="out" id="llama_out" aria-live="polite"></p>
-      </div>
-    </details>
-
-    <details class="sec" id="dots">
-      <summary><h2>Dot Dalmatian: count things on a photo</h2></summary>
-      <div class="card">
-        <p class="note">Choose a photo, then tap each thing to give it a numbered dot. With a keyboard, move the cross with the arrow keys (Shift for bigger steps) and press Enter or Space. The photo and dots stay on this device and are not saved.</p>
-        <label class="fl">Choose a photo<input id="dot_file" type="file" accept="image/*"></label>
-        <div id="dot_work" hidden>
-          <canvas id="dot_canvas" tabindex="0" role="application" aria-label="Photo to count on. Arrow keys move the cross, Enter or Space adds a dot."></canvas>
-          <div class="btns"><button type="button" class="btn" id="dot_undo">Undo last dot</button><button type="button" class="btn" id="dot_clear">Clear dots</button></div>
-        </div>
-        <p class="out" id="dot_out" aria-live="polite"></p>
-      </div>
-    </details>
-
     <section class="card">
       <h2>Your data</h2>
       <p class="note">Kept only on this device. Use the share button at the top to save a copy.</p>
@@ -219,9 +86,8 @@ meter{display:block;width:100%;height:24px}
   "use strict";
   var STORE = "omn.tools.gaugegoblin.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
   var LIMIT = 20000, held = false;  // LIMIT: characters per field, the same when saving and loading (500 cut lines fit)
-  var APP = "gaugegoblin", SVG = "http://www.w3.org/2000/svg";
+  var APP = "gaugegoblin";
   function $(id) { return document.getElementById(id); }
-  function el(tag, text) { var e = document.createElement(tag); if (text != null) e.textContent = text; return e; }
   function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }  // storage can be blocked: never crash
 
@@ -241,52 +107,24 @@ meter{display:block;width:100%;height:24px}
   window.addEventListener("storage", function (e) { if (e.key === HUB || e.key === null) { look = readLook() || sys(); paint(); } });
   try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) { look = sys(); paint(); } }); } catch (e) {}
 
-  /* resistor and checklist controls */
-  var COLOURS = { black: "#111", brown: "#7a4a1e", red: "#c62828", orange: "#ef6c00", yellow: "#f9d71c", green: "#2e7d32", blue: "#1565c0", violet: "#7b1fa2", grey: "#808080", white: "#fff", gold: "#b8952e", silver: "#c0c0c0" };
-  var DIGITS = ["black", "brown", "red", "orange", "yellow", "green", "blue", "violet", "grey", "white"];
-  var MULT = DIGITS.concat("gold", "silver");
-  var TOL = { brown: "1", red: "2", green: "0.5", blue: "0.25", violet: "0.1", gold: "5", silver: "10" };  // only the colours all editions of IEC 60062 agree on
-  for (var b = 1; b <= 5; b++) {
-    var lab = el("label"); lab.className = "fl"; lab.id = "res_wrap_" + b;
-    lab.appendChild(el("span", "Band " + b)); var s = el("select"); s.id = "res_" + b; lab.appendChild(s); $("res_bands").appendChild(lab);
-  }
-  var CHECKS = { tyres: "Tyres pumped and not split", brakes: "Both brakes stop the wheel", wheels: "Wheels tight and spin freely", chain: "Chain oiled, gears shift", bars: "Handlebars and saddle tight", lights: "Lights work and reflectors on", helmet: "Helmet fits", kit: "Spare tube or repair kit" };
-  Object.keys(CHECKS).forEach(function (k) {
-    var li = el("li"), l = el("label"), i = el("input"); i.type = "checkbox"; i.id = "check_" + k;
-    l.appendChild(i); l.appendChild(el("span", CHECKS[k])); li.appendChild(l); $("checks").appendChild(li);
-  });
-
-  /* saved state: every input except the file picker and the tone volume (always starts quiet) */
-  var FIELDS = ["ohm_v", "ohm_i", "ohm_r", "ohm_p", "area_l", "area_w", "area_cover", "area_coats", "tile_w", "tile_h", "area_waste", "cut_stock", "cut_blade", "cut_list", "cal", "tone_hz", "exp_n", "exp_t", "exp_iso", "exp_find", "exp_n2", "exp_t2", "exp_iso2", "bike_ring", "bike_cog", "bike_circ", "bike_rpm", "res_count", "res_1", "res_2", "res_3", "res_4", "res_5"];
-  var DEFAULTS = { cut_blade: "3", cal: "324", tone_hz: "440", exp_find: "t", bike_circ: "2105", res_count: "4", res_1: "yellow", res_2: "violet", res_3: "red", res_4: "gold", res_5: "brown" };
+  /* saved state: every input except the file picker */
+  var FIELDS = ["ohm_v", "ohm_i", "ohm_r", "ohm_p", "area_l", "area_w", "area_cover", "area_coats", "tile_w", "tile_h", "area_waste", "cut_stock", "cut_blade", "cut_list"];
+  // Also accepted: values saved by parts this app no longer has. They are never shown, and load, save, copy and restore keep them as they are.
+  var KEPT = ["cal", "tone_hz", "exp_n", "exp_t", "exp_iso", "exp_find", "exp_n2", "exp_t2", "exp_iso2", "bike_ring", "bike_cog", "bike_circ", "bike_rpm", "res_count", "res_1", "res_2", "res_3", "res_4", "res_5"];
+  var KEPT_CHECKS = ["tyres", "brakes", "wheels", "chain", "bars", "lights", "helmet", "kit"];
+  var DEFAULTS = { cut_blade: "3" };
   var data = fresh();
   function fresh() { return { app: APP, schema: 1, fields: {}, checks: {} }; }
   function plain(o) { return !!o && typeof o === "object" && !Array.isArray(o); }
   function valid(d) {
     if (!plain(d) || d.app !== APP || d.schema !== 1 || !plain(d.fields) || !plain(d.checks)) return false;
-    return Object.keys(d.fields).every(function (k) { return FIELDS.indexOf(k) >= 0 && typeof d.fields[k] === "string" && d.fields[k].length <= LIMIT; }) &&
-      Object.keys(d.checks).every(function (k) { return Object.prototype.hasOwnProperty.call(CHECKS, k) && typeof d.checks[k] === "boolean"; });
+    return Object.keys(d.fields).every(function (k) { return (FIELDS.indexOf(k) >= 0 || KEPT.indexOf(k) >= 0) && typeof d.fields[k] === "string" && d.fields[k].length <= LIMIT; }) &&
+      Object.keys(d.checks).every(function (k) { return KEPT_CHECKS.indexOf(k) >= 0 && typeof d.checks[k] === "boolean"; });
   }
   function value(k) { return Object.prototype.hasOwnProperty.call(data.fields, k) ? data.fields[k] : (DEFAULTS[k] || ""); }
 
-  function options(select, names, keep) {
-    select.textContent = "";
-    names.forEach(function (n) { var o = el("option", n.charAt(0).toUpperCase() + n.slice(1)); o.value = n; select.appendChild(o); });
-    select.value = names.indexOf(keep) >= 0 ? keep : names[0];
-  }
-  function bandSetup() {
-    var five = $("res_count").value === "5", digits = five ? 3 : 2, total = five ? 5 : 4;
-    for (var i = 1; i <= 5; i++) {
-      $("res_wrap_" + i).hidden = i > total;
-      var names = i <= digits ? DIGITS : i === digits + 1 ? MULT : Object.keys(TOL);
-      options($("res_" + i), names, value("res_" + i));
-      $("res_wrap_" + i).firstChild.textContent = "Band " + i + (i <= digits ? " (digit)" : i === digits + 1 ? " (times)" : " (tolerance)");
-    }
-  }
   function load() {
-    FIELDS.forEach(function (k) { if (!/^res_\d/.test(k)) $(k).value = value(k); });
-    bandSetup();
-    Object.keys(CHECKS).forEach(function (k) { $("check_" + k).checked = data.checks[k] === true; });
+    FIELDS.forEach(function (k) { $(k).value = value(k); });
     sums();
   }
 
@@ -345,51 +183,7 @@ meter{display:block;width:100%;height:24px}
     out.push("Total waste " + fmt(waste) + " mm (" + fmt(100 * waste / (boards.length * stock)) + "%), blade cuts included");
     show("cut_out", out.join("\n"));
   }
-  function shutter(t) { return (t < 0.1 ? "1/" + Math.round(1 / t) : fmt(t)) + " s"; }
-  function exposure() {
-    var find = $("exp_find").value;
-    ["n", "t", "iso"].forEach(function (k) { $("exp_wrap_" + k).hidden = k === find; });
-    var n = num("exp_n"), t = num("exp_t"), s = num("exp_iso"), n2 = num("exp_n2"), t2 = num("exp_t2"), s2 = num("exp_iso2"), text = "";
-    if (pos(n) && pos(t) && pos(s)) {
-      if (find === "t" && pos(n2) && pos(s2)) text = "New shutter " + shutter(t * Math.pow(n2 / n, 2) * s / s2);
-      if (find === "n" && pos(t2) && pos(s2)) text = "New aperture f/" + fmt(Number((n * Math.sqrt(t2 * s2 / (t * s))).toPrecision(2)));
-      if (find === "iso" && pos(n2) && pos(t2)) text = "New ISO " + Math.round(s * (t / t2) * Math.pow(n2 / n, 2));
-    }
-    show("exp_out", text);
-  }
-  function bike() {
-    var ring = num("bike_ring"), cog = num("bike_cog"), circ = num("bike_circ"), rpm = num("bike_rpm");
-    if (!pos(ring) || !pos(cog)) return show("bike_out", "");
-    var ratio = ring / cog, out = ["Gear ratio " + ratio.toFixed(2)];
-    if (pos(circ)) {
-      var dev = ratio * circ / 1000;
-      out.push(dev.toFixed(2) + " m per pedal turn", (ratio * circ / Math.PI / 25.4).toFixed(1) + " gear inches");
-      if (pos(rpm)) out.push((dev * rpm * 0.06).toFixed(1) + " km/h");
-    }
-    show("bike_out", out.join("\n"));
-  }
-  function resistor() {
-    var five = $("res_count").value === "5", digits = five ? 3 : 2, v = 0, i;
-    for (i = 1; i <= digits; i++) v = v * 10 + DIGITS.indexOf($("res_" + i).value);
-    var m = $("res_" + (digits + 1)).value;
-    v *= Math.pow(10, m === "gold" ? -1 : m === "silver" ? -2 : DIGITS.indexOf(m));
-    var unit = v >= 1e9 ? [1e9, "GΩ"] : v >= 1e6 ? [1e6, "MΩ"] : v >= 1e3 ? [1e3, "kΩ"] : [1, "Ω"];
-    show("res_out", fmt(v / unit[0]) + " " + unit[1] + " ±" + TOL[$("res_" + (digits + 2)).value] + "%");
-    $("res_show").textContent = "";
-    for (i = 1; i <= digits + 2; i++) { var band = el("i"); band.style.background = COLOURS[$("res_" + i).value]; $("res_show").appendChild(band); }
-  }
-  function ruler() {
-    var px = Number($("cal").value), mm = px / 85.6, svg = $("ruler"), width = svg.getBoundingClientRect().width || 340;
-    $("card_box").style.height = px + "px"; $("card_box").style.width = px * 53.98 / 85.6 + "px";
-    show("cal_out", mm.toFixed(2) + " px per mm");
-    svg.textContent = "";
-    for (var i = 0; i * mm <= width; i++) {
-      var line = document.createElementNS(SVG, "line"), x = i * mm + 0.5;
-      line.setAttribute("x1", x); line.setAttribute("x2", x); line.setAttribute("y1", 0); line.setAttribute("y2", i % 10 === 0 ? 30 : i % 5 === 0 ? 22 : 14); svg.appendChild(line);
-      if (i % 10 === 0) { var t = document.createElementNS(SVG, "text"); t.setAttribute("x", x + 1); t.setAttribute("y", 46); t.setAttribute("fill", "currentColor"); t.textContent = i / 10; svg.appendChild(t); }
-    }
-  }
-  function sums() { ohm(); area(); cut(); exposure(); bike(); resistor(); ruler(); }
+  function sums() { ohm(); area(); cut(); }
 
   function tell(text) { show("data_out", text); if (text) $("data_out").scrollIntoView({ block: "nearest" }); }
   var UNSAVED = "Not saved: this browser's storage is full or blocked.";
@@ -416,237 +210,12 @@ meter{display:block;width:100%;height:24px}
 
   function changed(e) {
     var t = e.target;
-    if (t.type === "checkbox") data.checks[t.id.slice(6)] = t.checked;
-    else if (FIELDS.indexOf(t.id) >= 0) data.fields[t.id] = t.value;
-    else return;
-    if (t.id === "res_count") bandSetup();
+    if (FIELDS.indexOf(t.id) < 0) return;
+    data.fields[t.id] = t.value;
     save(); sums();
-    if (t.id === "tone_hz" && osc) osc.frequency.value = hz();
   }
   $("main").addEventListener("input", changed);
   $("main").addEventListener("change", changed);
-  document.querySelectorAll("details").forEach(function (d) { d.addEventListener("toggle", ruler); });
-  window.addEventListener("resize", ruler);
-  $("checks_clear").addEventListener("click", function () { data.checks = {}; save(); load(); });
-
-  /* compass */
-  var listening = false, got = false, timer = 0;
-  function heading(e) {
-    var h = typeof e.webkitCompassHeading === "number" ? e.webkitCompassHeading : (e.absolute && typeof e.alpha === "number" ? (360 - e.alpha) % 360 : null);
-    if (h === null) return;
-    got = true; clearTimeout(timer);
-    var turn = (window.screen.orientation && window.screen.orientation.angle) || 0; h = (h + turn) % 360;
-    show("compass_out", Math.round(h) % 360 + "° " + ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(h / 45) % 8]);
-    $("needle").style.transform = "rotate(" + (-h) + "deg)";
-  }
-  function noCompass() { show("compass_out", "Compass not available on this device or browser."); }
-  function listen() {
-    if (!listening) { listening = true; window.addEventListener("deviceorientationabsolute", heading); window.addEventListener("deviceorientation", heading); }
-    if (!got) { show("compass_out", "Waiting for the sensor..."); clearTimeout(timer); timer = setTimeout(noCompass, 1500); }
-  }
-  $("compass_start").addEventListener("click", function () {
-    var D = window.DeviceOrientationEvent;
-    if (!D) return noCompass();
-    if (typeof D.requestPermission === "function") D.requestPermission().then(listen, listen);  // refused means no readings, so the wait ends in "not available"
-    else listen();
-  });
-
-  /* tone */
-  var audio = null, osc = null, gain = null;
-  function hz() { var f = num("tone_hz"); return pos(f) ? Math.min(12000, Math.max(50, f)) : 440; }
-  function level() { return Number($("tone_vol").value) / 100 * 0.5; }
-  function stop() {
-    if (!osc) return;
-    osc.stop(); osc.disconnect(); gain.disconnect(); osc = gain = null;
-    $("tone_stop").disabled = true; show("tone_out", "Stopped");
-  }
-  $("tone_start").addEventListener("click", function () {
-    var A = window.AudioContext || window.webkitAudioContext;
-    if (!A) return show("tone_out", "Sound is not available in this browser.");
-    stop(); audio = audio || new A(); audio.resume();
-    osc = audio.createOscillator(); gain = audio.createGain();
-    osc.frequency.value = hz(); gain.gain.setValueAtTime(0, audio.currentTime); gain.gain.linearRampToValueAtTime(level(), audio.currentTime + 0.05);
-    osc.connect(gain); gain.connect(audio.destination); osc.start();
-    $("tone_stop").disabled = false; show("tone_out", "Playing " + hz() + " Hz");
-  });
-  $("tone_vol").addEventListener("input", function () { if (gain) gain.gain.setTargetAtTime(level(), audio.currentTime, 0.02); });
-  $("tone_stop").addEventListener("click", stop);
-  document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); });
-  window.addEventListener("pagehide", stop);
-
-  /* Din Dingo: a relative level from the microphone, never saved */
-  var mic = null, micTurn = 0;
-  function micStop() {
-    micTurn++;
-    var was = mic; mic = null;
-    if (was) { clearInterval(was.timer); was.stream.getTracks().forEach(function (t) { t.stop(); }); if (was.ctx) was.ctx.close(); }
-    if ($("din_stop").disabled) return;
-    $("din_stop").disabled = true; $("din_start").disabled = false;
-    $("din_meter").value = 0; show("din_level", ""); show("din_out", "Stopped. The microphone is off.");
-  }
-  $("din_start").addEventListener("click", function () {
-    var A = window.AudioContext || window.webkitAudioContext, devices = navigator.mediaDevices;
-    if (!A || !devices || !devices.getUserMedia) return show("din_out", "The microphone is not available in this browser.");
-    var mine = ++micTurn, ctx = new A();   // made during the press, so the browser lets it run
-    function fail(e) {
-      ctx.close();
-      if (mine !== micTurn) return;
-      micStop();
-      show("din_out", e && (e.name === "NotAllowedError" || e.name === "SecurityError") ? "Microphone not allowed. Allow it in your browser's site settings, then try again." : "No microphone could be started.");
-    }
-    $("din_start").disabled = true; $("din_stop").disabled = false; show("din_out", "Waiting for the microphone...");
-    devices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (stream) {
-      if (mine !== micTurn) { stream.getTracks().forEach(function (t) { t.stop(); }); ctx.close(); return; }
-      var an = ctx.createAnalyser(); an.fftSize = 2048;
-      ctx.createMediaStreamSource(stream).connect(an); ctx.resume();
-      var wave = new Float32Array(an.fftSize);
-      mic = { stream: stream, ctx: ctx, timer: setInterval(function () {
-        an.getFloatTimeDomainData(wave);
-        var sum = 0; for (var i = 0; i < wave.length; i++) sum += wave[i] * wave[i];
-        var n = Math.round(Math.max(0, Math.min(100, 100 + 20 * Math.log10(Math.sqrt(sum / wave.length) || 1e-6) * 100 / 80)));
-        $("din_meter").value = n; show("din_level", "Relative level " + n + " out of 100");
-      }, 150) };
-      show("din_out", "Listening. The level is relative and not calibrated.");
-    }, fail);
-  });
-  $("din_stop").addEventListener("click", micStop);
-  document.addEventListener("visibilitychange", function () { if (document.hidden) micStop(); });
-  window.addEventListener("pagehide", micStop);
-
-  /* Level Lynx: tilt from the orientation sensor, never saved */
-  var tilting = false, tiltTurn = 0, tiltTimer = 0;
-  function tiltRead(e) {
-    if (typeof e.beta !== "number" || typeof e.gamma !== "number") return;
-    clearTimeout(tiltTimer);
-    var x = Math.round(e.gamma * 10) / 10, y = Math.round(e.beta * 10) / 10;
-    function clamp(v) { return Math.max(-50, Math.min(50, v * 4)); }
-    $("lynx_bubble").style.transform = "translate(" + clamp(-x) + "px," + clamp(-y) + "px)";
-    show("lynx_read", "Left-right " + x + "\u00b0, front-back " + y + "\u00b0" + (Math.abs(x) <= 0.5 && Math.abs(y) <= 0.5 ? ". Level (roughly)." : ""));
-    if ($("lynx_out").textContent !== "Reading the sensor.") show("lynx_out", "Reading the sensor.");
-  }
-  function tiltStop(why) {
-    tiltTurn++; clearTimeout(tiltTimer);
-    if (tilting) { tilting = false; window.removeEventListener("deviceorientation", tiltRead); }
-    if ($("lynx_stop").disabled) return;
-    $("lynx_stop").disabled = true; $("lynx_start").disabled = false;
-    $("lynx_bubble").style.transform = ""; show("lynx_read", ""); show("lynx_out", typeof why === "string" ? why : "Stopped.");
-  }
-  $("lynx_start").addEventListener("click", function () {
-    var D = window.DeviceOrientationEvent, gone = "A tilt sensor is not available on this device or browser.";
-    if (!D) return show("lynx_out", gone);
-    var mine = ++tiltTurn;
-    function begin() {
-      if (mine !== tiltTurn) return;
-      tilting = true; window.addEventListener("deviceorientation", tiltRead);
-      show("lynx_out", "Waiting for the sensor...");
-      tiltTimer = setTimeout(function () { tiltStop(gone); }, 1500);
-    }
-    function refused() { if (mine === tiltTurn) tiltStop("Motion sensor not allowed. Allow it in your browser's site settings, then try again."); }
-    $("lynx_start").disabled = true; $("lynx_stop").disabled = false;
-    if (typeof D.requestPermission === "function") D.requestPermission().then(function (a) { if (a === "granted") begin(); else refused(); }, refused);
-    else begin();
-  });
-  $("lynx_stop").addEventListener("click", tiltStop);
-  document.addEventListener("visibilitychange", function () { if (document.hidden) tiltStop(); });
-  window.addEventListener("pagehide", tiltStop);
-
-  /* Lumen Llama: average brightness of small camera frames, never shown or saved */
-  var cam = null, camTurn = 0;
-  function release(stream) { stream.getTracks().forEach(function (t) { t.stop(); }); }
-  function camStop() {
-    camTurn++;
-    var was = cam; cam = null;
-    if (was) { clearInterval(was.timer); was.video.srcObject = null; release(was.stream); }
-    if ($("llama_stop").disabled) return;
-    $("llama_stop").disabled = true; $("llama_start").disabled = false;
-    $("llama_meter").value = 0; show("llama_read", ""); show("llama_out", "Stopped. The camera is off.");
-  }
-  $("llama_start").addEventListener("click", function () {
-    var devices = navigator.mediaDevices;
-    if (!devices || !devices.getUserMedia) return show("llama_out", "The camera is not available in this browser.");
-    var mine = ++camTurn;
-    function fail(e) {
-      if (mine !== camTurn) return;
-      camStop();
-      show("llama_out", e && (e.name === "NotAllowedError" || e.name === "SecurityError") ? "Camera not allowed. Allow it in your browser's site settings, then try again." : "No camera could be started.");
-    }
-    $("llama_start").disabled = true; $("llama_stop").disabled = false; show("llama_out", "Waiting for the camera...");
-    devices.getUserMedia({ video: { facingMode: "environment" } }).then(function (stream) {
-      if (mine !== camTurn) return release(stream);
-      var video = el("video"), frame = el("canvas"), g;
-      video.muted = true; video.playsInline = true; video.srcObject = stream;
-      frame.width = 32; frame.height = 24; g = frame.getContext("2d", { willReadFrequently: true });
-      cam = { stream: stream, video: video, timer: setInterval(function () {
-        if (video.readyState < 2) return;
-        g.drawImage(video, 0, 0, 32, 24);
-        var p = g.getImageData(0, 0, 32, 24).data, sum = 0;
-        for (var i = 0; i < p.length; i += 4) sum += 0.2126 * p[i] + 0.7152 * p[i + 1] + 0.0722 * p[i + 2];
-        var n = Math.round(sum / (p.length / 4) / 255 * 100);
-        $("llama_meter").value = n; show("llama_read", "Rough brightness " + n + " out of 100");
-      }, 200) };
-      show("llama_out", "Camera on. The number is rough and not lux.");
-      video.play().catch(fail);
-    }, fail);
-  });
-  $("llama_stop").addEventListener("click", camStop);
-  document.addEventListener("visibilitychange", function () { if (document.hidden) camStop(); });
-  window.addEventListener("pagehide", camStop);
-
-  /* Dot Dalmatian: numbered dots on a local photo, never saved */
-  var photo = null, dots = [], cross = { x: 0.5, y: 0.5 }, crossOn = false, photoTurn = 0;
-  function dotPaint() {
-    var c = $("dot_canvas"), g = c.getContext("2d");
-    g.drawImage(photo, 0, 0, c.width, c.height);
-    var k = c.width / (c.getBoundingClientRect().width || c.width);   // canvas dots per screen pixel
-    g.textAlign = "center"; g.textBaseline = "middle"; g.font = "bold " + 12 * k + "px system-ui,sans-serif";
-    dots.forEach(function (d, i) {
-      var x = d.x * c.width, y = d.y * c.height;
-      g.beginPath(); g.arc(x, y, 11 * k, 0, 2 * Math.PI); g.fillStyle = "#b3005e"; g.fill(); g.lineWidth = 2 * k; g.strokeStyle = "#fff"; g.stroke();
-      g.fillStyle = "#fff"; g.fillText(String(i + 1), x, y);
-    });
-    if (!crossOn) return;
-    var cx = cross.x * c.width, cy = cross.y * c.height;
-    [["#000", 4], ["#fff", 2]].forEach(function (s) {
-      g.strokeStyle = s[0]; g.lineWidth = s[1] * k; g.beginPath();
-      g.moveTo(cx - 14 * k, cy); g.lineTo(cx + 14 * k, cy); g.moveTo(cx, cy - 14 * k); g.lineTo(cx, cy + 14 * k); g.stroke();
-    });
-  }
-  function total() { dotPaint(); show("dot_out", "Total: " + dots.length); }
-  function addDot(x, y) { if (photo && dots.length < 999) { dots.push({ x: x, y: y }); total(); } }
-  $("dot_file").addEventListener("change", function () {
-    var file = this.files[0], mine = ++photoTurn;
-    this.value = "";
-    if (!file) return;
-    function no() {
-      if (mine !== photoTurn) return;
-      photo = null; dots = []; $("dot_work").hidden = true; show("dot_out", "That photo could not be opened. It may not be a picture, or it is too large.");
-    }
-    if (file.size > 30 * 1024 * 1024 || !window.createImageBitmap) return no();
-    createImageBitmap(file).then(function (bitmap) {
-      if (mine !== photoTurn) return bitmap.close();
-      var scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height)), copy = el("canvas");
-      copy.width = Math.max(1, Math.round(bitmap.width * scale)); copy.height = Math.max(1, Math.round(bitmap.height * scale));
-      copy.getContext("2d").drawImage(bitmap, 0, 0, copy.width, copy.height); bitmap.close();
-      photo = copy; dots = []; cross = { x: 0.5, y: 0.5 }; crossOn = false;
-      $("dot_canvas").width = copy.width; $("dot_canvas").height = copy.height;
-      $("dot_work").hidden = false; total();
-    }, no);
-  });
-  $("dot_canvas").addEventListener("click", function (e) {
-    var r = this.getBoundingClientRect(); crossOn = false;
-    addDot((e.clientX - r.left - this.clientLeft) / this.clientWidth, (e.clientY - r.top - this.clientTop) / this.clientHeight);
-  });
-  $("dot_canvas").addEventListener("keydown", function (e) {
-    var step = e.shiftKey ? 0.1 : 0.02, move = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
-    if (move) { cross.x = Math.min(1, Math.max(0, cross.x + move[0])); cross.y = Math.min(1, Math.max(0, cross.y + move[1])); }
-    else if (e.key !== "Enter" && e.key !== " ") return;
-    e.preventDefault(); crossOn = true;
-    if (move) dotPaint(); else if (!e.repeat) addDot(cross.x, cross.y);
-  });
-  $("dot_undo").addEventListener("click", function () { if (photo) { dots.pop(); total(); } });
-  $("dot_clear").addEventListener("click", function () { if (photo) { dots = []; total(); } });
-  window.addEventListener("resize", function () { if (photo) dotPaint(); });
-  $("dots").addEventListener("toggle", function () { if (photo) dotPaint(); });
 
   /* your data */
   $("export").addEventListener("click", function () {
@@ -672,7 +241,7 @@ meter{display:block;width:100%;height:24px}
   $("wipe").addEventListener("click", function () {
     if (!window.confirm("Delete everything saved by GaugeGoblin on this device?")) return;
     try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + ".unread"); held = false; } catch (e) {}
-    stop(); data = fresh(); load(); tell("Deleted.");
+    data = fresh(); load(); tell("Deleted.");
   });
 
   var note = adopt();
