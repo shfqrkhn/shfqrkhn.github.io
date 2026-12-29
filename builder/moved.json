@@ -35,9 +35,10 @@
   "title": "StepSleuth Step Counter", "id": "stepsleuth-steps",
   "pin": "strength-tracker",
   "aliases": [
+   "apps/flexxfiles-workout-log/stepsleuth",
    "tools/stepsleuth"
   ],
-  "to": "apps/flexxfiles-workout-log/stepsleuth"
+  "to": "apps/flexxfiles-workout-log"
  },
  "guides/widgetwhisperer-care-guides": {
   "title": "WidgetWhisperer Care Guides", "id": "widgetwhisperer-care-guides",

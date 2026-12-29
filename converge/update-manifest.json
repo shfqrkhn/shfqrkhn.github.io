@@ -457,16 +457,6 @@
       "notes": "Archived 2026-12-18."
     },
     {
-      "id": "stepsleuth-steps",
-      "registry_id": "stepsleuth-steps",
-      "archived": true,
-      "cadence": "never",
-      "paths": ["sources/apps/APPS-LIFE-StepSleuth-v*.html"],
-      "meta_probe": { "file": "html_json", "fields": ["dataVersion", "date"] },
-      "tests": [],
-      "notes": "Archived 2026-12-18."
-    },
-    {
       "id": "fixturefortune-predictions",
       "registry_id": "fixturefortune-predictions",
       "archived": true,

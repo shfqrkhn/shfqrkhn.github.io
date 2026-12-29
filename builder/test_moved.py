@@ -29,6 +29,7 @@ TARGETS = {"library/guides/a", "library/guides/b", "apps/dice"}
 http.server.ThreadingHTTPServer.request_queue_size = 128  # why: test_offline_packs.Server
 # a retired mode's address -> the page that hosted it
 RETIRED_MODES = {
+    "apps/flexxfiles-workout-log/stepsleuth": "apps/flexxfiles-workout-log",
     "tools/trimtuck-tools/transcripttidy": "tools/trimtuck-tools",
     "library/fizzferret": "library",
     "library/bonjourbureaucrat": "library",

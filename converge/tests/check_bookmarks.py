@@ -31,7 +31,6 @@ ROUTES = {
     "sourcesifter": (("view/library", "Complete library"), ("view/agent", "Agent development")),
     "spoonspool": (("recipe/eggspress-egg-salad", "Instant Pot Egg Salad"), ("help", "Help")),
     "stashsensei": (("calc/mortgage", "Mortgage"), ("calc/savings-goal", "Savings goal")),
-    "stepsleuth": (("activity/badminton_game", "#view-estimate"), ("factors", "#view-factors")),
     "tickletodo": (("today", "Today"), ("upcoming", "Upcoming")),
     "towertinkerer": (("section/thesis-statement", "Thesis Statement"),
                       ("section/component-selector-cost-estimator", "Component Selector")),
@@ -112,9 +111,7 @@ def check(page):
         first_title = page.title()
         page.reload()
         verify(first)
-        if name == "stepsleuth":
-            page.locator("#tab-factors").click()
-        elif name == "fixturefortune":
+        if name == "fixturefortune":
             page.locator('#tabs [data-tab="sim"]').click()
         else:
             page.goto(url + "#" + second[0])

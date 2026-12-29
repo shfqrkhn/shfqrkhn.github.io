@@ -35,19 +35,6 @@
     "keywords": "youtube channels videos learn watch subscriptions list reading teach education player playlist transcript notes review course captions",
     "former_names": ["PlaylistProf YouTube Channels", "YouTube Subscriptions", "BingeBrain", "StreamScholar", "StreamScholar YouTube Channels"]
   },
-  "apps/flexxfiles-workout-log/stepsleuth": {
-    "host": "apps/flexxfiles-workout-log",
-    "back": "FlexxFiles",
-    "source": "apps/APPS-LIFE-StepSleuth-v*.html",
-    "title": "StepSleuth",
-    "keys": "stepsleuth-steps",
-    "kind": "tools",
-    "topic": "health",
-    "hue": 73,
-    "blurb": "Estimates your steps from an activity's distance and time, in English or French.",
-    "keywords": "steps step count conversion activity distance time speed walk run km pace fitness stride french",
-    "former_names": ["StepSleuth Step Counter"]
-  },
   "apps/tickletodo-tasks/rootroutine": {
     "host": "apps/tickletodo-tasks",
     "back": "TickleTodo",
