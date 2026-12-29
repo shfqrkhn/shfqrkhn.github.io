@@ -83,9 +83,9 @@
     "kind": "apps",
     "topic": "money",
     "hue": 190,
-    "blurb": "Writes up a decision as a briefing: the question, rated options, evidence and a review date.",
-    "keywords": "decision choose choice options evidence compare pros cons judgement judgment review rate score weigh money numbers",
-    "former_names": ["MullMatrix Briefs", "LedgerSuite", "PonderPad", "DecisionDesk", "DecisionDesk Briefs"]
+    "blurb": "Writes up a decision as a briefing: the question, rated options, evidence and a review date. Also ranks a list two at a time and plans seating.",
+    "keywords": "decision choose choice options evidence compare pros cons judgement judgment review rate score weigh money numbers pairs rank seating plan wedding tables",
+    "former_names": ["MullMatrix Briefs", "LedgerSuite", "PonderPad", "DecisionDesk", "DitherDodo", "DecisionDesk Briefs"]
   },
   "tools/trimtuck-tools/intelinsight": {
     "host": "tools/trimtuck-tools",
@@ -191,18 +191,6 @@
     "hue": 15,
     "blurb": "Finds the cheapest pack per unit, keeps return deadlines and a grocery price book.",
     "keywords": "unit price cheapest per gram litre return deadline refund price adjustment grocery price book"
-  },
-  "apps/tickletodo-tasks/ditherdodo": {
-    "host": "apps/tickletodo-tasks",
-    "back": "TickleTodo",
-    "source": "apps/APPS-APPS-DitherDodo-v*.html",
-    "title": "DitherDodo",
-    "keys": "ditherdodo",
-    "kind": "apps",
-    "topic": "work",
-    "hue": 260,
-    "blurb": "Helps you decide: two at a time, ranges, a seating planner and club votes.",
-    "keywords": "decide compare pairs rank estimate range seating plan wedding tables motion vote minutes"
   },
   "apps/tickletodo-tasks/triptapir": {
     "host": "apps/tickletodo-tasks",
