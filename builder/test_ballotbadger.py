@@ -4,7 +4,7 @@ import functools
 import hashlib
 import json
 import re
-import shutil
+import sys
 import tempfile
 import threading
 import unittest
@@ -12,6 +12,9 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vendor_inline import expand_source  # noqa: E402  the shared stylesheet is put in by the build
 
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-APPS-BallotBadger-v0.1.0.html"
 STORE = "omn.apps.ballotbadger.v1"
@@ -34,7 +37,7 @@ class BallotBadger(unittest.TestCase):
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
-        shutil.copy(SOURCE, Path(temp.name) / "index.html")
+        (Path(temp.name) / "index.html").write_text(expand_source(str(SOURCE)), "utf8", newline="")
         server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=temp.name))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.server_close)
@@ -97,7 +100,7 @@ class BallotBadger(unittest.TestCase):
             "document.activeElement.getAttribute('aria-label') || document.activeElement.id")
 
     def test_home_link_and_policy(self):
-        text = SOURCE.read_text("utf8")
+        text = expand_source(str(SOURCE))
         self.assertEqual(text.count('href="../"'), 1)
         self.assertIn("default-src 'none'", text)
         self.assertNotIn("innerHTML", text.split("<script>")[1])
@@ -254,31 +257,6 @@ class BallotBadger(unittest.TestCase):
         self.assertIn("5050", self.page.locator("#res-sum").inner_text())
         self.assertIn("above", self.page.locator("#res-year").inner_text())
 
-    def test_nation_numbat_shows_bundled_figures_with_year_and_credit(self):
-        self.click("Countries")
-        table = self.page.locator("#facts")
-        first = self.page.get_by_label("Country", exact=True)
-        self.assertEqual(first.input_value(), "Canada")
-        self.assertGreater(first.locator("option").count(), 200)
-        text = table.inner_text().replace("\n", " ")
-        for part in ("41,651,653 (2025)", "82.1 (2024)", "US$55,728 (2025)", "94.4% (2024)", "82.9% (2025)"):
-            self.assertIn(part, text)
-        self.page.get_by_label("Compare with").select_option("Kenya")
-        text = table.inner_text().replace("\n", " ")
-        self.assertIn("57,532,493 (2025)", text)
-        self.assertIn("41,651,653 (2025)", text)
-        first.select_option("American Samoa")   # its internet figure is from 1990, too old to show
-        self.assertIn("No recent figure", table.inner_text())
-        self.assertNotIn("(1990)", table.inner_text())
-        provinces = self.page.locator("#provinces").inner_text()
-        for part in ("41,859,936", "Ontario", "16,283,081", "Nunavut", "43,233"):
-            self.assertIn(part, provinces)
-        credit = self.page.locator("#tab-facts").inner_text()
-        for part in ("World Bank", "CC BY 4.0", "data.worldbank.org", "Statistics Canada", "17-10-0009-01",
-                     "1 October 2026"):
-            self.assertIn(part, credit)
-        self.assertIsNone(self.saved(), "reading figures saves nothing")
-
     def test_backup_restore(self):
         self.click("Add option")
         with self.page.expect_download() as download:
@@ -304,7 +282,7 @@ class BallotBadger(unittest.TestCase):
             if dark:
                 self.page.locator("#look").click()
             self.page.fill("#options input >> nth=0", "W" * 40)
-            for name in ("Voting", "Estimates", "Countries"):
+            for name in ("Voting", "Estimates"):
                 self.click(name)
                 self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 360, name)
                 small = self.page.evaluate("""() => [...document.querySelectorAll('button,select,input,summary,a.ib')]
@@ -317,54 +295,8 @@ class BallotBadger(unittest.TestCase):
                 self.assertEqual(unnamed, [], name)
             self.click("Voting")
 
-
-    def test_hansardhedgehog_explains_law_making_and_the_record(self):
-        self.page.set_viewport_size({"width": 390, "height": 800})
-        self.click("Laws")
-        shown = self.page.locator("#tab-law").inner_text()
-        self.assertIn("HansardHedgehog", shown)
-        for part in ("First reading", "Committee", "Second chamber", "Hansard", "Congressional Record",
-                     "official record"):
-            self.assertIn(part.lower(), shown.lower(), part)
-        self.assertGreaterEqual(self.page.locator("#tab-law ol li").count(), 7)
-        self.assertNotRegex(shown, r"(?i)conservative|liberal|labour|republican|democrat|party")
-        self.assertFalse(self.page.locator("#tab-vote").is_visible())
-        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
-        self.assertEqual(self.page.evaluate("""() => [...document.querySelectorAll('button,a,input,select,summary')]
-            .filter(e => e.offsetParent && !e.classList.contains('skip') && !e.closest('p'))
-            .filter(e => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5)
-            .map(e => e.outerHTML.slice(0, 80))"""), [])
-
-    def test_mayor_muddle_runs_eight_years(self):
-        self.click("Mayor")
-        for _ in range(8):
-            self.page.locator("#mayorChoices button").first.click()
-        self.assertIn("Term over", self.page.locator("#mayorText").inner_text())
-        self.assertEqual(self.page.locator("#mayorChoices button").count(), 0)
-        self.click("New term")
-        self.assertIn("Year 1", self.page.locator("#mayorState").inner_text())
-        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 360)
-
-    def test_boundary_bandit_changes_the_winner_with_the_same_votes(self):
-        self.click("Districts")
-        self.assertIn("Circles 10", self.page.locator("#mapResult").inner_text())
-        self.click("Show rows")
-        rows = self.page.locator("#mapResult").inner_text()
-        self.assertIn("Circles win 2 districts, Triangles win 3", rows)
-        self.click("Show a squeeze")
-        squeeze = self.page.locator("#mapResult").inner_text()
-        self.assertIn("Circles win 3 districts, Triangles win 2", squeeze)
-        self.assertNotIn("not joined", squeeze)
-        self.click("District 1")
-        self.page.locator("#grid button").nth(24).click()
-        self.assertIn("needs exactly 5", self.page.locator("#mapResult").inner_text())
-        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 360)
-
-    def test_vote_vulture_links_to_recorded_votes(self):
-        self.click("Laws")
-        link = self.page.locator("#tab-law a[href='https://openparliament.ca/votes/']")
-        self.assertEqual(link.count(), 1)
-        self.assertIn("not a government site", self.page.locator("#tab-law").inner_text().lower())
+    def test_parts_offered(self):
+        self.assertEqual(self.page.locator("nav [data-tab]").all_inner_texts(), ["Voting", "Estimates"])
 
 
 if __name__ == "__main__":

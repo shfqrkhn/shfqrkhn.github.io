@@ -163,8 +163,8 @@
     "kind": "apps",
     "topic": "travel",
     "hue": 100,
-    "blurb": "Packing lists, a task broken into steps, camping food amounts and a campsite plan.",
-    "keywords": "packing list trip travel camping food amounts campsite layout break task into steps"
+    "blurb": "Packing lists, a task broken into steps, camping food amounts and long weekends.",
+    "keywords": "packing list trip travel camping food amounts long weekends holidays break task into steps"
   },
   "apps/riffready-music-practice/tuneturtle": {
     "host": "apps/riffready-music-practice",
@@ -427,7 +427,7 @@
     "kind": "apps",
     "topic": "health",
     "hue": 200,
-    "blurb": "Calm sounds and ear tools: two tones, ringing pitch finder, simple hearing check, pet noise practice and slow scenes.",
-    "keywords": "calm sound binaural tones tinnitus ringing ears pitch hearing check pet dog cat noise desensitisation thunder fireworks relax"
+    "blurb": "Calm sounds and ear tools: two tones, ringing pitch finder and pet noise practice.",
+    "keywords": "calm sound binaural tones tinnitus ringing ears pitch pet dog cat noise desensitisation thunder fireworks relax"
   }
 }

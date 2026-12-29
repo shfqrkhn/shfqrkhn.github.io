@@ -1,8 +1,7 @@
 """TripTapir source page, served as is over a local port, so its own CSP applies. Synthetic data."""
 import functools
 import json
-import re
-import shutil
+import sys
 import tempfile
 import threading
 import unittest
@@ -10,6 +9,9 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vendor_inline import expand_source  # noqa: E402  the shared stylesheet is put in by the build
 
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-APPS-TripTapir-v0.1.0.html"
 STORE = "omn.apps.triptapir.v1"
@@ -25,7 +27,7 @@ class TripTapir(unittest.TestCase):
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
-        shutil.copy(SOURCE, Path(temp.name) / "index.html")
+        (Path(temp.name) / "index.html").write_text(expand_source(str(SOURCE)), "utf8", newline="")
         server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=temp.name))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.server_close)
@@ -87,6 +89,23 @@ class TripTapir(unittest.TestCase):
         self.assertNotIn("innerHTML", text.split("<script>")[1])
         self.assertEqual(self.page.title(), "TripTapir")
 
+    def test_parts_offered(self):
+        self.assertEqual(self.page.locator("[data-tab]").all_inner_texts(), ["Pack", "Steps", "Food", "Long weekends"])
+
+    def test_campsite_data_saved_earlier_is_carried_unchanged(self):
+        site = {"w": 12, "h": 9, "fireGap": 2.5, "extra": "kept", "items": [{"kind": "tent", "x": 1, "y": 2, "w": 2, "h": 1.5}]}
+        self.make_list()
+        self.assertNotIn("site", self.saved())  # nothing new is made up for a new user
+        self.put(json.dumps({**self.saved(), "site": site}))
+        self.make_list("city", "1", "hot")
+        self.assertEqual(self.saved()["site"], site)
+        copy = self.backup()
+        self.assertEqual(copy["site"], site)
+        self.click("Delete all")
+        self.restore(copy)
+        self.page.wait_for_selector("#packItems input[type=text]")
+        self.assertEqual(self.saved()["site"], site)
+
     def test_packing_list(self):
         self.make_list()
         items = self.values("#packItems input[type=text]")
@@ -142,36 +161,6 @@ class TripTapir(unittest.TestCase):
         self.tab("Food")
         self.assertIn("27 litres", water.inner_text())
 
-    def test_layout_warnings(self):
-        self.tab("Camp")
-        warn = self.page.locator("#warn")
-        self.click("Add fire")
-        self.click("Add tent")
-        self.page.fill("#posX", "0")
-        self.page.fill("#posY", "0")
-        self.page.locator("#pick").select_option(index=0)
-        self.page.fill("#posX", "0")
-        self.page.fill("#posY", "0")
-        self.assertIn("overlap", warn.inner_text())
-        self.page.fill("#posX", "3")  # tent is 2 m wide: 1 m gap, under the 3 m default
-        self.assertIn("close to the fire", warn.inner_text())
-        self.assertNotIn("overlap", warn.inner_text())
-        self.page.fill("#fireGap", "0.5")
-        self.assertNotIn("close to the fire", warn.inner_text())
-        self.click("Right")
-        self.assertEqual(self.page.input_value("#posX"), "3.25")
-        box = self.page.locator("#plot [data-i='0']").bounding_box()
-        scale = self.page.locator("#plot").bounding_box()["width"] / 10
-        self.page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
-        self.page.mouse.down()
-        self.page.mouse.move(box["x"] + box["width"] / 2 + 2 * scale, box["y"] + box["height"] / 2, steps=5)
-        self.page.mouse.up()
-        self.assertAlmostEqual(float(self.page.input_value("#posX")), 5.25, delta=0.25)
-        self.click("Add car")
-        self.assertEqual(self.page.locator("#plot [data-i]").count(), 3)
-        self.click("Remove")
-        self.assertEqual(self.page.locator("#plot [data-i]").count(), 2)
-
     def test_backup_restore_delete(self):
         self.make_list()
         copy = self.backup()
@@ -182,7 +171,7 @@ class TripTapir(unittest.TestCase):
         self.restore(copy)
         self.page.wait_for_selector("#packItems input[type=text]")
         self.assertEqual(self.saved(), copy)
-        for bad in ("not json", {"app": "other"}, {**copy, "site": None},
+        for bad in ("not json", {"app": "other"}, {**copy, "food": None},
                     {**copy, "pack": {**copy["pack"], "items": [{"t": 5, "done": False}]}}):
             self.page.evaluate("() => document.getElementById('msg').textContent = ''")
             self.restore(bad)
@@ -194,10 +183,8 @@ class TripTapir(unittest.TestCase):
         for dark in (False, True):
             if dark:
                 self.page.locator("#look").click()
-            for name in ("Pack", "Steps", "Food", "Camp", "Long weekends"):
+            for name in ("Pack", "Steps", "Food", "Long weekends"):
                 self.tab(name)
-                if name == "Camp" and not dark:
-                    self.click("Add car")
                 self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390, name)
                 small = self.page.evaluate("""() => [...document.querySelectorAll('button,select,input,.tick,.file')]
                     .filter(e => e.type !== 'checkbox' && e.type !== 'file' && e.offsetParent)
@@ -295,137 +282,6 @@ class TripTapir(unittest.TestCase):
         self.page.fill("#bYear", "12")
         self.assertIn("1900", self.page.locator("#bSay").inner_text())
         self.assertEqual(self.page.locator("#bIdeas li").count(), 0)
-
-    def stored(self):
-        return self.page.evaluate("k => localStorage.getItem(k)", STORE)
-
-    def gpx(self, body):
-        self.page.locator("#gpx").set_input_files(
-            {"name": "synthetic.gpx", "mimeType": "application/gpx+xml", "buffer": body.encode()})
-
-    def test_breadcrumb_buddy_follows_a_gpx_trail(self):
-        self.tab("Trail")
-        points = "".join('<trkpt lat="0" lon="%s"/>' % x for x in ("0", "0.01", "0.02"))
-        self.gpx('<gpx xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>%s</trkseg></trk></gpx>' % points)
-        say = self.page.locator("#tSay")
-        self.page.wait_for_function("() => document.getElementById('tSay').textContent.includes('2.22 km')")
-        self.assertEqual(self.page.locator("#tMap polyline").count(), 1)
-        self.page.context.grant_permissions(["geolocation"])
-        self.page.context.set_geolocation({"latitude": 0.001, "longitude": 0.01})
-        self.click("Follow me")
-        self.page.wait_for_function("() => document.getElementById('tSay').textContent.includes('from the trail')")
-        self.assertIn("111 m from the trail", say.inner_text())
-        self.assertIn("1.11 km to the end", say.inner_text())
-        self.click("Stop following")
-        self.gpx("not a trail")
-        self.page.wait_for_function("() => document.getElementById('tSay').textContent.includes('could not be read')")
-        self.assertIsNone(self.stored())
-
-    def sky(self, prefix, lat, lon, day, time):
-        self.page.fill("#%sLat" % prefix, lat)
-        self.page.fill("#%sLon" % prefix, lon)
-        self.page.fill("#%sDate" % prefix, day)
-        self.page.fill("#%sTime" % prefix, time)
-        self.page.fill("#%sZone" % prefix, "0")
-
-    def test_twinkle_tracker_and_eclipses(self):
-        self.tab("Sky")
-        self.sky("sky", "45", "0", "2026-01-15", "22:00")
-        self.click("Show sky")
-        stars = self.page.locator("#skyStars li").all_inner_texts()
-        polaris = [s for s in stars if s.startswith("Polaris")]
-        self.assertRegex(polaris[0], r"^Polaris: (44|45|46)\u00b0 up, towards north$")
-        self.assertFalse([s for s in stars if s.startswith("Canopus")])  # never rises at 45 north
-        self.assertGreater(self.page.locator("#skyMap circle").count(), 8)
-        self.page.fill("#skyDate", "2025-01-01")
-        self.click("Show sky")
-        text = self.page.locator("#eclipses").inner_text()
-        # dates and kinds as published in NASA eclipse tables (typed from memory, checked only against this page)
-        for line in ("14 Mar 2025: total lunar", "29 Mar 2025: partial solar", "7 Sep 2025: total lunar",
-                     "17 Feb 2026: annular solar", "3 Mar 2026: total lunar", "12 Aug 2026: total solar",
-                     "28 Aug 2026: partial lunar"):
-            self.assertIn(line, text)
-        self.page.fill("#skyDate", "2027-03-01")
-        self.click("Show sky")
-        self.assertIn("2 Aug 2027: total solar", self.page.locator("#eclipses").inner_text())
-
-    def test_eclipse_peak_is_shown_in_utc_not_the_astronomers_clock(self):
-        self.tab("Sky")
-        self.sky("sky", "45", "0", "2026-08-01", "00:00")
-        self.click("Show sky")
-        line = [t for t in self.page.locator("#eclipses li").all_inner_texts() if t.startswith("12 Aug 2026")][0]
-        hour, minute = map(int, re.search(r"peak about (\d\d):(\d\d) UTC", line).groups())
-        # NASA lists greatest eclipse at 17:47:06 on its uniform clock, about 17:45:55 UTC
-        self.assertLessEqual(abs(hour * 60 + minute - (17 * 60 + 46)), 0)
-
-    def test_sky_notes_say_what_the_lists_hold(self):
-        self.tab("Sky")
-        text = self.page.locator("body").inner_text()
-        self.assertIn("44 bright stars", text)
-        self.assertIn("Very faint penumbral eclipses may be left out", text)
-
-    def test_shady_seat_sleuth(self):
-        self.tab("Seat")
-        answer = self.page.locator("#seatSay")
-        self.sky("seat", "0", "0", "2026-03-20", "07:00")  # just after an equinox sunrise: sun due east
-        self.page.select_option("#heading", "0")
-        self.click("Which side?")
-        self.assertIn("Sit on the left", answer.inner_text())
-        self.assertRegex(answer.inner_text(), r"(89|90|91)\u00b0")
-        self.page.fill("#seatTime", "17:00")  # setting in the west
-        self.click("Which side?")
-        self.assertIn("Sit on the right", answer.inner_text())
-        self.page.select_option("#heading", "270")
-        self.click("Which side?")
-        self.assertIn("ahead", answer.inner_text())
-        self.page.fill("#seatTime", "00:00")
-        self.click("Which side?")
-        self.assertIn("below the horizon", answer.inner_text())
-
-    def test_halfway_huddle(self):
-        self.tab("Meet")
-        self.page.fill("#spots", "0, 0\n0, 10")
-        self.click("Find the middle")
-        out = self.page.locator("#meetOut").inner_text()
-        self.assertIn("0.000, 5.000", out)
-        self.assertEqual(out.count("556 km"), 2)
-        self.page.fill("#spots", "nowhere")
-        self.click("Find the middle")
-        self.assertIn("latitude, longitude", self.page.locator("#meetOut").inner_text())
-
-    def test_look_it_up_elsewhere_is_plain_links(self):
-        self.tab("Elsewhere")
-        links = self.page.locator("#tab-links a")
-        self.assertGreaterEqual(links.count(), 6)
-        for a in links.all():
-            self.assertTrue(a.get_attribute("href").startswith("https://"))
-            self.assertIn("noopener", a.get_attribute("rel"))
-            self.assertGreaterEqual(a.bounding_box()["height"], 43.5)
-
-    def test_new_parts_fit_a_narrow_screen(self):
-        self.page.set_viewport_size({"width": 360, "height": 800})
-        for name in ("Trail", "Sky", "Seat", "Meet", "Elsewhere"):
-            self.tab(name)
-            if name == "Sky":
-                self.sky("sky", "45", "0", "2026-01-15", "22:00")
-                self.click("Show sky")
-            self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 360, name)
-            small = self.page.evaluate("""() => [...document.querySelectorAll('button,select,input,textarea')]
-                .filter(e => e.type !== 'file' && e.offsetParent)
-                .filter(e => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5)
-                .map(e => e.outerHTML.slice(0, 80))""")
-            self.assertEqual(small, [], name)
-            unnamed = self.page.evaluate("""() => [...document.querySelectorAll('input,select,textarea')]
-                .filter(e => !e.labels.length && !e.getAttribute('aria-label')).map(e => e.outerHTML)""")
-            self.assertEqual(unnamed, [], name)
-
-
-class Claims(unittest.TestCase):
-    def test_only_sourced_position_and_seat_claims(self):
-        text = SOURCE.read_text("utf8")
-        self.assertIn("several metres out, and more near buildings, bridges and trees", text)
-        self.assertNotIn("roof may shade", text)
-
 
 if __name__ == "__main__":
     unittest.main()
