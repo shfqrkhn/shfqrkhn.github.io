@@ -2,7 +2,7 @@
 
 Public snapshot only. No private names, handover text, or chat context (O-09, V-01). Refresh when substantive app, builder, or workflow land, or when durable gaps change.
 
-**Updated:** 2026-12-29 (consolidation branch). **Default branch:** `main`. **Ship path:** squash PR with neutral title and empty or neutral body (V-08, M-11).
+**Updated:** 2026-12-29 (consolidation). **Default branch:** `main`. **Ship path:** squash PR with neutral title and empty or neutral body (V-08, M-11).
 
 **Open PRs:** use `gh pr list` (O-09). This file does not mirror the queue.
 
@@ -12,9 +12,9 @@ Public snapshot only. No private names, handover text, or chat context (O-09, V-
 
 The hub uses the ADR-001 tab/desk shell with a header Look toggle (`paper` or `charcoal`, seeded from system `prefers-color-scheme`), sole visual theme Precision slab, and Vault plus Hub & App Data under Settings; Today is expanded-only, with Yours below the daily Today card. Opening the hub as a local `file://` page keeps the inlined Today snapshot and shows a status line instead of fetching sibling `today.json`; day prev/next need HTTPS or the installed PWA. Apps includes `#appFilter` for local name filtering. `check_site.py` enforces a 300000-byte hub shell budget excluding `today.json` and a 170000-byte `today.json` cap; PWA `theme_color` is Paper Day (`#f7f4ee`). Rollback runbook: `docs/STAGE0-ROLLBACK.md`.
 
-Consolidation is on the branch `feat/consolidation`, committed and not published. Retired addresses forward through `builder/moved.json`.
+The 2026-12-29 consolidation folds apps into fewer pages. Retired addresses forward through `builder/moved.json`.
 
-Apps on that branch: the registry has 26 entries, 25 live and PlanePeeper in Archive; the sprawl gate reports 4 hub groups. NosyNarwhal replaces the DrizzleDiva weather page. Taster Tray is removed. Style kit blocks come from `sources/kit/` at build time, so a test that serves a source page must expand it with `expand_source` (`builder/vendor_inline.py`).
+Apps: the registry has 26 entries, 25 live and PlanePeeper in Archive; the sprawl gate reports 4 hub groups. NosyNarwhal replaces the DrizzleDiva weather page. Taster Tray is removed. Style kit blocks come from `sources/kit/` at build time, so a test that serves a source page must expand it with `expand_source` (`builder/vendor_inline.py`).
 
 ## Standing pointers
 
