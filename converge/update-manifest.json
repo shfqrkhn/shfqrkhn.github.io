@@ -71,36 +71,11 @@
       ]
     },
     {
-      "id": "yapyard-ai-chat",
-      "registry_id": "yapyard-ai-chat",
-      "archived": false,
-      "cadence": "monthly",
-      "paths": ["sources/apps/APPS-TOOL-YapYard-v*.html"],
-      "meta_probe": { "file": "html_json", "hint": "provider", "fields": ["dataVersion", "date"] },
-      "tests": [],
-      "notes": "Provider preset list (endpoints/models); prompts are user-local. Check OpenAI-compatible vendor docs.",
-      "checklist": [
-        "Review provider docs for endpoint/model changes.",
-        "Update provider preset JSON block; bump dataVersion and date.",
-        "Run the full build; confirm CSP still allows only declared connect-src targets."
-      ]
-    },
-    {
       "id": "rootroutine-planting-calendar",
       "registry_id": "rootroutine-planting-calendar",
       "archived": true,
       "cadence": "never",
       "paths": ["sources/apps/APPS-GUID-RootRoutine-v*.html"],
-      "meta_probe": {},
-      "tests": [],
-      "notes": "Archived 2026-12-21."
-    },
-    {
-      "id": "towertinkerer-pc-workstation-guide",
-      "registry_id": "towertinkerer-pc-workstation-guide",
-      "archived": true,
-      "cadence": "never",
-      "paths": ["sources/apps/APPS-GUID-TowerTinkerer-v*.html"],
       "meta_probe": {},
       "tests": [],
       "notes": "Archived 2026-12-21."
@@ -208,16 +183,6 @@
       ]
     },
     {
-      "id": "widgetwhisperer-care-guides",
-      "registry_id": "widgetwhisperer-care-guides",
-      "archived": true,
-      "cadence": "never",
-      "paths": ["sources/apps/APPS-TECH-WidgetWhisperer-v*.html"],
-      "meta_probe": {},
-      "tests": [],
-      "notes": "Archived 2026-12-21."
-    },
-    {
       "id": "stashsensei-budget",
       "registry_id": "stashsensei-budget",
       "archived": false,
@@ -260,16 +225,6 @@
       "meta_probe": { "file": "html_json", "id": "content-meta", "fields": ["dataVersion", "date"] },
       "tests": [],
       "notes": "No bundled dataset; user CSV only."
-    },
-    {
-      "id": "slysolve-puzzle-parlour",
-      "registry_id": "slysolve-puzzle-parlour",
-      "archived": false,
-      "cadence": "never",
-      "paths": ["sources/apps/APPS-GAME-SlySolve-v*.html"],
-      "meta_probe": {},
-      "tests": [],
-      "notes": "Procedural seeds; no editorial catalogue."
     },
     {
       "id": "ratiorodeo-accounting-calculators",
@@ -440,26 +395,6 @@
       "meta_probe": {},
       "tests": [],
       "notes": "Archived 2026-12-18."
-    },
-    {
-      "id": "fixturefortune-predictions",
-      "registry_id": "fixturefortune-predictions",
-      "archived": true,
-      "cadence": "never",
-      "paths": ["sources/apps/APPS-GAME-FixtureFortune-v*.html"],
-      "meta_probe": {},
-      "tests": [],
-      "notes": "Archived; 2026 World Cup snapshot."
-    },
-    {
-      "id": "batterybingo-pc-games",
-      "registry_id": "batterybingo-pc-games",
-      "archived": true,
-      "cadence": "never",
-      "paths": ["sources/apps/APPS-GUID-BatteryBingo-v*.html"],
-      "meta_probe": { "file": "html_json", "id": "content-meta", "fields": ["dataVersion", "date"] },
-      "tests": [],
-      "notes": "Archived; Steam/handheld catalogue frozen at 2026-10 snapshot unless revived."
     },
     {
       "id": "intelinsight-workbench",

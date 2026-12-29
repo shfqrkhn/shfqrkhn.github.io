@@ -94,7 +94,7 @@ class TestPageUsesEngine(unittest.TestCase):
     """The page holds no copy of the rules: the build inlines ENGN-SlySolve-Core.js where the page has its marker."""
 
     def test_source_has_marker_not_copy(self):
-        page = glob.glob(os.path.join(REPO, "sources", "apps", "APPS-GAME-SlySolve-v*.html"))
+        page = glob.glob(os.path.join(REPO, "sources", "apps", "APPS-GUID-DiceDigest-v*.html"))
         self.assertEqual(len(page), 1)
         text = Path(page[0]).read_text(encoding="utf8")
         self.assertEqual(text.count("@@SLYSOLVE-CORE@@"), 1)
@@ -102,7 +102,7 @@ class TestPageUsesEngine(unittest.TestCase):
         self.assertIn("window.OmnevumSlySolve", text)
 
     def test_built_page_holds_engine(self):
-        built = os.path.join(REPO, "site", "games", "slysolve-puzzle-parlour", "index.html")
+        built = os.path.join(REPO, "site", "games", "dicedigest-board-game-guides", "index.html")
         if not os.path.isfile(built):
             self.skipTest("site not built")
         engine = Path(ENGINE).read_text(encoding="utf8").replace("\r\n", "\n").rstrip("\n")
