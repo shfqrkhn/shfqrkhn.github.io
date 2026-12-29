@@ -49,6 +49,12 @@ class Map(unittest.TestCase):
         self.assertEqual(moved.retired(TABLE, live), ["gone"])
         self.assertEqual(moved.pins(TABLE, live), {"gone": "dice"})
 
+    def test_a_retired_mode_has_the_offline_copy_named_after_its_address_deleted(self):
+        table = {"apps/host/mo-de": {"id": "m", "to": "apps/host"}, "library/mo-de2": {"id": "n", "to": "library"}}
+        found = moved.retired(table, set())
+        for slug in ("apps_host_mo_de", "library_mo_de2"):  # the names build.py gives a mode's cache
+            self.assertIn(slug, found)
+
     def test_every_shipped_entry_names_the_page_it_retires(self):
         self.assertEqual([k for k, e in moved.load().items() if not e.get("title")], [])
 
@@ -116,6 +122,14 @@ class Browser(unittest.TestCase):
         self.assertEqual(self.land(base, "/nothing/here/"), "/nothing/here/")
         self.assertEqual(self.land(base, "/games/gone/"), "/apps/dice/#puzzles")
         self.assertEqual(self.land(base, "/games/gone/#puzzle/7"), "/apps/dice/#puzzle/7")
+
+    def test_a_retired_mode_three_parts_deep_lands_on_its_host(self):
+        table = {"apps/host/mode": {"id": "mode", "aliases": [], "to": "apps/host", "hash": {}}}
+        lost = "<!doctype html><title>Lost</title><script>%s</script>" % moved.nf_script(moved.forwards(table, set()))
+        base = Server(self, {"/apps/host/": "<!doctype html>host"}, lost).base
+        self.assertEqual(self.land(base, "/apps/host/mode/"), "/apps/host/")
+        self.assertEqual(self.land(base, "/apps/host/mode/?q=1#part"), "/apps/host/?q=1#part")
+        self.assertEqual(self.land(base, "/apps/host/other/"), "/apps/host/other/")
 
     def test_pins_and_recents_move_to_the_new_tile(self):
         state = {"schemaVersion": 1, "pins": ["old", "course-library", "kept"],
