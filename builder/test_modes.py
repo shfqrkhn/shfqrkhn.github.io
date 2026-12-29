@@ -66,7 +66,7 @@ NEW = tuple(("%s/%s" % (host, name), "omn.%s.%s.v1" % (kind, name)) for host, na
     ("library", "genregenie", "references"), ("library", "bonjourbureaucrat", "apps"), ("apps/mellowmuffle-radio", "retroreindeer", "apps")))
 # a mode that is one part of its old page, built from a source of its own, so it has nothing to be equal to
 EXTRACTED = {"library/promptpantry"}
-STATELESS = {"transcripttidy", "filefalcon", "gizmogecko", "fizzferret", "anatomyarmadillo-body-atlas"}  # saves nothing, so the storage map has no rule for it
+STATELESS = {"transcripttidy", "filefalcon", "gizmogecko", "fizzferret"}  # saves nothing, so the storage map has no rule for it
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):

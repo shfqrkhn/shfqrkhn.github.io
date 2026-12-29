@@ -98,8 +98,8 @@ def _extract_json_script(html_text: str, script_id: str) -> tuple[re.Match, obje
     return m, json.loads(m.group(2))
 
 
-# large vendored data only the body atlas and FlexxFiles use; neither is in the subset built here
-_UNUSED_VENDOR = ("bodyparts3d", "talktofit", "flexxfiles-pics.js")
+# large vendored data only FlexxFiles uses; it is not in the subset built here
+_UNUSED_VENDOR = ("talktofit", "flexxfiles-pics.js")
 
 
 def _stage_disposable_workspace(tmp_root: Path) -> dict[str, str]:

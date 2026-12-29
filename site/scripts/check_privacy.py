@@ -41,13 +41,10 @@ for _a in sys.argv[1:]:
         print("usage: check_privacy.py [--root <folder>]  (unknown option %s)" % _a); sys.exit(2)
 SKIP_DIRS = {".git"}
 SKIP_EXT = {".pyc", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".woff", ".woff2", ".ico"}
-# Packed numbers, not text (3D shapes written by builder/fetch_atlas.py and builder/make_talktofit.py): random bytes there look like handles and
+# Packed numbers, not text (3D shapes written by builder/make_talktofit.py): random bytes there look like handles and
 # email addresses, so the pattern rules skip the content of these exact files. The file name and the private-name list
 # are still checked, and a changed file has another hash and is read as text again.
 BINARY_DATA = {
-    "5131567ba9379b76e55d7715d84940b14970c74c0edc1a95e072f2451f4882a3",  # bodyparts3d/bones.bin.gz
-    "f10ae78b311ef727275d7d0a663bd0b15b8abf9d3ddc566825281afa19f0c62d",  # bodyparts3d/muscles.bin.gz
-    "52bfbeef75daaf145cd27d58c4ac3036cfffe1da5d9d49a86e82c5fa221ed43a",  # bodyparts3d/organs.bin.gz
     "0ce7a2a3fb58d7761cc90121185db8f28f53f0021d1e680f524fa02201a01d58",  # talktofit/clips/barbell-hip-thrust-male.bin.gz
     "7ca7a6a0aaa20447a752425c931eaf80e3955484e8b7398dbb668a9363b8f4d7",  # talktofit/clips/dumbbell-seated-overhead-press-female.bin.gz
     "70ab111a6506f2a256bc0d5711a844ee9eb06f2d363b02f84b9e594293c05a87",  # talktofit/clips/dumbbell-seated-overhead-press-male.bin.gz

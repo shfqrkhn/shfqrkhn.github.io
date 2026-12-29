@@ -1495,10 +1495,6 @@ for _address, _mode in MODES.items():
     # -v<n>-<hash> is the shape the worker reads to find older copies of a page
     _cache = "app-%s-v1-%s" % (_address.replace("/", "_").replace("-", "_"), hashlib.sha256(_body).hexdigest()[:8])
     PAGES[_address] = {"cache": _cache, "start": "./%s/" % _address, "bytes": len(_body)}
-# the body atlas fetches its shapes from beside its page, only when the person asks
-if "library/body-atlas" in PAGES:  # a cut-down build without the app has no page to put them beside
-    for _name in ("index.json", "bones.bin.gz", "muscles.bin.gz", "organs.bin.gz", "ATTRIBUTION.md"):
-        shutil.copyfile(os.path.join(V, "vendor", "bodyparts3d", _name), os.path.join(OUT, "library", "body-atlas", _name))
 # FlexxFiles' 3D view: its own page and policy; the player and data load only when a person opens it
 if "apps/flexxfiles-workout-log" in PAGES:
     _view = os.path.join(OUT, "apps", "flexxfiles-workout-log", "3d")

@@ -18,6 +18,7 @@ from playwright.sync_api import sync_playwright
 OM = Path(__file__).resolve().parent
 sys.path.insert(0, str(OM))
 import archive  # noqa: E402
+import modes  # noqa: E402
 import moved  # noqa: E402
 
 TABLE = {"guides/old": {"id": "old", "pin": "course-library", "aliases": ["guides/older"], "to": "library/guides/a",
@@ -25,6 +26,10 @@ TABLE = {"guides/old": {"id": "old", "pin": "course-library", "aliases": ["guide
          "games/gone": {"id": "gone", "pin": "dice", "aliases": [], "to": "apps/dice", "hash": {}, "fragment": "puzzles"}}
 TARGETS = {"library/guides/a", "library/guides/b", "apps/dice"}
 http.server.ThreadingHTTPServer.request_queue_size = 128  # why: test_offline_packs.Server
+# a retired mode's address -> the page that hosted it
+RETIRED_MODES = {
+    "library/body-atlas": "library",
+}
 
 
 class Map(unittest.TestCase):
@@ -65,6 +70,21 @@ class Map(unittest.TestCase):
 
     def test_the_shipped_map_loads(self):
         self.assertIsInstance(moved.load(), dict)
+
+
+class RetiredModes(unittest.TestCase):
+    def test_a_retired_mode_forwards_to_its_host_and_keeps_its_row(self):
+        live = {"%s/%s" % (p["kind"], p["slug"]) for p in json.loads((OM / "registry.json").read_text("utf-8"))["pages"]}
+        table = moved.load()
+        forwards = moved.forwards(table, live)
+        rows = {r["id"] for r in moved.retired_rows(table, live)}
+        for address, host in RETIRED_MODES.items():
+            with self.subTest(address):
+                self.assertNotIn(address, modes.load())
+                self.assertEqual(forwards.get(address, {}).get("to"), host)
+                owner = [e["id"] for k, e in table.items() if address == k or address in e.get("aliases", [])]
+                self.assertEqual(len(owner), 1)
+                self.assertIn(owner[0], rows)
 
 
 class Server:

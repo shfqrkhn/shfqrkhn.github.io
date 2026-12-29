@@ -322,5 +322,10 @@
   ],
   "to": "library/free-apps",
   "hash": {}
+ },
+ "library/body-atlas": {
+  "title": "Anatomy Armadillo", "id": "anatomyarmadillo-body-atlas",
+  "aliases": [],
+  "to": "library"
  }
 }
