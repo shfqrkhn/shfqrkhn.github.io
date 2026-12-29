@@ -208,21 +208,6 @@
       ]
     },
     {
-      "id": "levellore-game-guides",
-      "registry_id": "levellore-game-guides",
-      "archived": false,
-      "cadence": "as-needed",
-      "paths": ["sources/apps/APPS-GUID-LevelLore-v*.html"],
-      "meta_probe": { "file": "html_json", "hint": "CONTENT", "fields": ["dataVersion", "date"] },
-      "tests": ["converge/tests/LevelLore/test_p10_levellore.py"],
-      "notes": "Video game build guides (e.g. Hades).",
-      "checklist": [
-        "Verify against current game patch notes.",
-        "Update CONTENT block; bump dataVersion and gameVersion as needed.",
-        "Run LevelLore tests and build."
-      ]
-    },
-    {
       "id": "widgetwhisperer-care-guides",
       "registry_id": "widgetwhisperer-care-guides",
       "archived": true,

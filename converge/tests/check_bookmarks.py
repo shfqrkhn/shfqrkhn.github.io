@@ -19,7 +19,6 @@ ROUTES = {
     "fixturefortune": (("groups", "#groups"), ("sim", "#sim")),
     "flexxfiles": (("plan", "#view-plan"), ("data", "#view-data")),
     "intelinsight": (("case", "#case"), ("analysis", "#analysis")),
-    "levellore": (("guide/boonbuilder-hades", "Hades"), ("guide/boonbuilder-hades/faq", "#faq")),
     "mellowmuffle": (("relax", "Relax"), ("sleep", "Sleep")),
     "mullmatrix": (("options", "Options"), ("help", "Help")),
     "musingmug": (("assessments", "Assessments"), ("journal", "Journal")),

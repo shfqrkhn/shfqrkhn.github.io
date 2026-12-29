@@ -206,7 +206,7 @@ class TestPlatformExtensibility(unittest.TestCase):
             resolve_target_closure("nonexistent-synthetic-id")
 
     def test_t14_guide_content_seam_add_revise_escape_rollback(self):
-        src = sorted((REPO_ROOT / "sources" / "apps").glob("APPS-GUID-LevelLore-v*.html"))[-1]
+        src = sorted((REPO_ROOT / "sources" / "apps").glob("APPS-GUID-SpoonSpool-v*.html"))[-1]
         orig_bytes = src.read_bytes()
         orig_sha = hashlib.sha256(orig_bytes).hexdigest()
 
@@ -214,19 +214,19 @@ class TestPlatformExtensibility(unittest.TestCase):
             copy_path = Path(tmp) / src.name
             copy_path.write_bytes(orig_bytes)
             text = copy_path.read_text(encoding="utf-8")
-            m, data = _extract_json_script(text, "hades-content")
+            m, data = _extract_json_script(text, "recipe-content")
 
             # Add synthetic item with dangerous HTML chars; verify safe JSON encoding (\u003c / escaped)
             unsafe = '<script>alert("xss")</script>'
-            data["facts"]["probe_v08"] = "Probe value " + html.escape(unsafe, quote=True)
-            data["facts"]["probe_v08"] = "Revised " + html.escape(unsafe, quote=True)
+            data["probe_v08"] = "Probe value " + html.escape(unsafe, quote=True)
+            data["probe_v08"] = "Revised " + html.escape(unsafe, quote=True)
             serialized = json.dumps(data, indent=1, ensure_ascii=True).replace("<", "\\u003c")
             updated = text[: m.start(2)] + "\n" + serialized + "\n" + text[m.end(2) :]
             copy_path.write_text(updated, encoding="utf-8")
 
             re_read = copy_path.read_text(encoding="utf-8")
-            m2, parsed2 = _extract_json_script(re_read, "hades-content")
-            self.assertEqual(parsed2["facts"]["probe_v08"], "Revised &lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;")
+            m2, parsed2 = _extract_json_script(re_read, "recipe-content")
+            self.assertEqual(parsed2["probe_v08"], "Revised &lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;")
             self.assertNotIn("<script>alert", m2.group(2))
 
             # Rollback verification restores byte-identical original hash

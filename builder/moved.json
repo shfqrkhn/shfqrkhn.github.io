@@ -223,6 +223,7 @@
   "title": "LevelLore Game Guides", "id": "levellore-game-guides",
   "pin": "course-library",
   "aliases": [
+   "library/game-guides",
    "guides/hadeserisprotocol",
    "guides/tartarustactics",
    "guides/boonbuilder",
@@ -230,7 +231,7 @@
    "guides/boonbuilder-hades-guide",
    "guides/walkthroughwizard-game-guides"
   ],
-  "to": "library/game-guides",
+  "to": "library",
   "hash": {}
  },
  "recipes/spoonspool-recipes": {
