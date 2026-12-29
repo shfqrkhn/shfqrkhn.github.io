@@ -525,8 +525,8 @@
     "kind": "apps",
     "topic": "health",
     "hue": 200,
-    "blurb": "Calm sounds and ear tools: two tones, ringing pitch finder, simple hearing check, pet noise practice and slow scenes.",
-    "keywords": "calm sound binaural tones tinnitus ringing ears pitch hearing check pet dog cat noise desensitisation thunder fireworks relax"
+    "blurb": "Calm sounds and ear tools: two tones, ringing pitch finder and pet noise practice.",
+    "keywords": "calm sound binaural tones tinnitus ringing ears pitch pet dog cat noise desensitisation thunder fireworks relax"
   },
   "library/body-atlas": {
     "host": "library",
