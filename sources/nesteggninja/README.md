@@ -22,7 +22,6 @@ The retirement planner that PennyPlanner opens from Planning, Retirement. Its or
 | `src/ageing-costs-engine.js`, `src/ageing-costs.js` | Clean-room ageing cost illustration (CES-style bands; Omnevum figures, not NIA). Engine on `globalThis.nfAgeingCosts`; panel can set `annual_spend` via `updateProfile`. |
 | `src/console-quiet.js`, `src/svg-aria.js`, `src/lab.js`, `src/compare.js`, `src/life.js` | Small add-ons: console filter, chart labels for screen readers, the stress test panel, Compare two plans (kept in `localStorage` key `nfire_compare`; opens a kept plan through the store's `importData`), life events, partner and the one-page print summary (`life.js`: writes `profile.events` and `profile.couple` through `updateProfile`; the engine in part 15 reads them, and a plan without them works as before) |
 | `tests/behave.py`, `tests/baseline.json` | Behaviour test and the outputs it recorded from the old embed |
-| `tools/recover.js`, `tools/recover-report.json` | The one-off recovery script and its report |
 | `THIRD-PARTY-NOTICES.md` | Bundled packages and their licences |
 
 ## Bundle parts
@@ -56,7 +55,7 @@ The parts are cuts of one ES module at top-level statement boundaries. They only
 1. The page was decoded from the gzip and base64 blob in PennyPlanner 1.4.1 (the `ff-nen` script).
 2. Its 12 inline blocks were split into files. One block, a style that hid the hub link, was dropped: the build now removes the link itself.
 3. The module was parsed with acorn, and cut at 23 statement boundaries where each package starts or ends. Packages were named from version strings and code shape.
-4. `tools/recover.js` (Node, with @babel/parser, @babel/traverse and @babel/generator 7.25.6 and prettier 3.3.3) renamed clear top-level names, printed the code, and formatted each part. It escapes `</script` back as `<\/script` so the code can sit in a script block. Rerun: `npm i @babel/parser@7.25.6 @babel/traverse@7.25.6 @babel/generator@7.25.6 prettier@3.3.3`, then `node --max-old-space-size=8192 tools/recover.js <decoded page> <out folder>`.
+4. A one-off script (`tools/recover.js`, removed 2026-12-29; it is in git history) (Node, with @babel/parser, @babel/traverse and @babel/generator 7.25.6 and prettier 3.3.3) renamed clear top-level names, printed the code, and formatted each part. It escapes `</script` back as `<\/script` so the code can sit in a script block.
 5. Names restored where the code makes them clear: `jsxRuntime`, `React`, `ReactDefault`, `ReactDOMClient`, `MantineProvider`, `Modal`, `Tabs`, `Button`, `motion`, `Dexie`, `nfireDb`, `createStore`, `defaultProfile`, `useFireStore`, `taxPolicy`, `LoadingScreen`, `HydrationGate`, `GuideModal`, `Header`, `ResultPanel`, `AssumptionsForm`, `ChartTooltip`, `SavingsAreaChart`, `SavingsChartSection`, `WelcomeModal`, `Page`, `App`. Names already used elsewhere in the module were left minified (`Ze` is Decimal; `Up`, `Hp`, `XB`, `ZB`, `V0`, `z0` are the engine's OAS threshold, tax, gross-up, pension, solvency test and simulation).
 
 ## Proof

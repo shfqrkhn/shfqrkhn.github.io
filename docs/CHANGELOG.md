@@ -3,6 +3,7 @@
 Newest first. History only: a line here is never a rule.
 
 - 2026-12-29: Resetting a retired app no longer offers to erase data that MullMatrix or DiceDigest still use, and the YarnYeti and PuzzlePlatypus reset dialogs say which board games go with which.
+- 2026-12-29: Deleted files nothing builds or runs any more: 13 old app pages (retired or moved), the checks that only tested them, committed test screenshots, a one-off recovery script and a closed audit report. Their old addresses still forward.
 - 2026-12-29: Removed Taster Tray, the home page's ready-made text starters (including the short "Body atlas" sheet), and its `#do=try` link.
 - 2026-12-29: SourceSifter catalogue 4.13.0 groups projects that do the same job and keeps one per group: 1,125 entries are current and 2,066 are in the historical archive (318 before). Nothing is removed; search and the Decision filter still show archived entries. 22 of 90 priority pilots are among those archived. The groups were labelled by AI agents and only sample-checked. Tests: `builder/test_sourcesifter_add.py`, `builder/test_sifter_discovery.py`.
 - 2026-12-29: Removed or reworded claims in six apps that no source backed: the PIPEDA erasure sentence, BloatBouncer's unattributed "usually safe" wording (now attributed to Asurion, with their condition), a charging-cable remark, a liquid-layers remark, and wording about camera labels, a saved photo drawing and saved video clips.
