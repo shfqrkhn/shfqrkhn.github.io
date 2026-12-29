@@ -114,9 +114,11 @@
     return (map.rescueDatabases || []).filter(function (r) { return !appId || r.namespace === appId; });
   }
 
-  /** What an app reset keeps (appId), or what "Reset everything" also deletes (no appId). */
+  /** What an app reset keeps or shares with another app (appId), or what "Reset everything" also deletes (no appId). */
   function rescueNote(map, appId) {
-    return rescueRows(map, appId).map(function (r) { return appId ? r.keptNote : r.label; }).filter(Boolean).join(" ");
+    var notes = rescueRows(map, appId).map(function (r) { return appId ? r.keptNote : r.label; });
+    if (appId && map.resetNotes) notes.push(map.resetNotes[appId]);
+    return notes.filter(Boolean).join(" ");
   }
 
   function clearLocalForNs(map, ns) {

@@ -1,6 +1,5 @@
 """Hub extras built into the home page: holiday calendar files (Holiday Hopper), reminder files with an alarm
-(Alarm Albatross), easier reading (Legible Llama), action links, the big screen (Wall Walrus) and ready-made
-starters (Taster Tray). The script is sources/engine/ENGN-Hub-Extras.js. Holiday dates come only from
+(Alarm Albatross), easier reading (Legible Llama), action links and the big screen (Wall Walrus). The script is sources/engine/ENGN-Hub-Extras.js. Holiday dates come only from
 builder/holidays.json, which records where and when each list was fetched."""
 import html
 import json
@@ -114,23 +113,9 @@ def settings_html(site_url):
     )
 
 
-TRAY_HTML = (
-    '<details class="sec arch" data-s="tray" id="omnTray"><summary><span class="sic" style="--h:200">@@ICON@@</span>'
-    '<h2>Taster Tray: ready to try</h2>@@CHEV@@</summary><p>Ready-made starters. Change the words, then show, print or download. Nothing is saved.</p>'
-    '<ul class="omn-rows" id="trayRows"></ul></details>'
-)
-
 DIALOGS = (
     '<dialog class="omn-wall" id="wallDlg" aria-label="Big screen"><div id="wallBoard"></div>'
     '<button class="omn-btn" type="button" id="wallClose">Close big screen</button></dialog>\n'
-    '<dialog class="omn-tray" id="trayDlg" aria-labelledby="trayName"><h2 id="trayName"></h2><p id="trayHint"></p>'
-    '<label>Text <textarea id="trayText" rows="8" spellcheck="true"></textarea></label>'
-    '<div id="trayOut" tabindex="0" aria-live="polite"></div>'
-    '<div class="omn-form"><button class="omn-btn" type="button" id="trayPrev">Previous slide</button>'
-    '<button class="omn-btn" type="button" id="trayNext">Next slide</button>'
-    '<button class="omn-btn" type="button" id="trayPrint">Print</button>'
-    '<button class="omn-btn" type="button" id="traySave">Download text</button>'
-    '<button class="omn-btn" type="button" id="trayClose">Close</button></div></dialog>\n'
 )
 
 # The easier-reading rules for the generated group and Library pages; app pages get theirs from personalize.js.
@@ -145,9 +130,9 @@ CSS = EASY_CSS + """
 .omn-rows{list-style:none;margin:0;padding:0}.omn-rows li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px;margin:0 0 var(--s2)}
 .omn-rows li>span{flex:1 1 14rem;min-width:0;overflow-wrap:anywhere}.omn-rows small{display:block;color:var(--mut)}
 .omn-form{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:end}.omn-form label{display:flex;flex-direction:column;gap:2px;min-width:0;max-width:100%}
-.omn-form input:not([type=checkbox]),.omn-form select,.omn-tray textarea{min-height:44px;max-width:100%;box-sizing:border-box;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit}
+.omn-form input:not([type=checkbox]),.omn-form select{min-height:44px;max-width:100%;box-sizing:border-box;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit}
 .omn-check,.omn-form label.omn-check{display:inline-flex;flex-direction:row;align-items:center;gap:8px;min-height:44px}.omn-check input{width:22px;height:22px}
-.omn-wall,.omn-tray{box-sizing:border-box;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--fg);padding:var(--s4)}
+.omn-wall{box-sizing:border-box;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--fg);padding:var(--s4)}
 .omn-wall{width:100vw;height:100vh;height:100dvh;max-width:100vw;max-height:100dvh;overflow:auto;text-align:center}
 .omn-wall[open]{display:flex;flex-direction:column;justify-content:safe center;align-items:center;gap:var(--s4)}
 .flap-row{display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem .7rem;font-size:clamp(1rem,3.5vw,2.6rem);margin:0 0 .6rem}
@@ -155,11 +140,6 @@ CSS = EASY_CSS + """
 .flap-word{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:100%}
 .flap{display:inline-block;min-width:.95em;padding:.15em .05em;border-radius:3px;background:var(--fg);color:var(--bg);font-family:ui-monospace,Consolas,monospace;text-align:center;box-shadow:inset 0 -.04em 0 color-mix(in srgb,var(--bg) 35%,transparent)}
 @media (prefers-reduced-motion:no-preference){.flap{animation:omn-flap .35s ease-in both;animation-delay:calc(var(--n)*18ms)}@keyframes omn-flap{from{transform:rotateX(90deg)}to{transform:rotateX(0)}}}
-.omn-tray{width:min(94vw,44rem);max-height:92dvh;overflow:auto}.omn-tray label{display:flex;flex-direction:column;gap:2px}.omn-tray textarea{width:100%}
-#trayOut{margin:var(--s2) 0;padding:var(--s3);border:1px solid var(--line);border-radius:var(--r);overflow-wrap:anywhere;white-space:pre-wrap}
-#trayOut.slide{font-size:clamp(1.2rem,4vw,2.2rem);min-height:8em}#trayOut ol{margin:0;padding-left:1.4em;white-space:normal}
-#trayPrintSheet{display:none}
-@media print{html[data-tray-print] body>*{display:none!important}html[data-tray-print] body>#trayPrintSheet{display:block!important;white-space:pre-wrap;color:#000;background:#fff}}
 """
 
 
@@ -171,8 +151,7 @@ def llms_lines(site_url):
              "- `/#do=remind&title=TEXT&date=YYYY-MM-DD&time=HH:MM&before=MINUTES&repeat=DAILY|WEEKLY|MONTHLY|YEARLY`: fill in a reminder; before is 0, 10, 60 or 1440. The person then makes the calendar file.",
              "- `/#do=calendars`: the holiday calendars.",
              "- `/#do=easy`: the easier-reading setting.",
-             "- `/#do=wall`: the big-screen settings.",
-             "- `/#do=try`: the ready-made starters.", "",
+             "- `/#do=wall`: the big-screen settings.", "",
              "## Holiday calendars", ""]
     for c in holidays()["calendars"]:
         lines.append("- [%s](/library/calendars/%s.ics): iCalendar file, %s to %s, from %s (%s)." % (

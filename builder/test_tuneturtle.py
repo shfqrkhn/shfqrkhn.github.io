@@ -1,7 +1,7 @@
 """TuneTurtle source page, served as is (its own CSP applies). Synthetic data."""
 import functools
 import json
-import shutil
+import sys
 import tempfile
 import threading
 import unittest
@@ -9,6 +9,9 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vendor_inline import expand_source  # noqa: E402  the shared kit style is put in by the build
 
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-APPS-TuneTurtle-v0.1.0.html"
 STORE = "omn.apps.tuneturtle.v1"
@@ -24,7 +27,7 @@ class TuneTurtle(unittest.TestCase):
     def setUpClass(cls):
         folder = tempfile.TemporaryDirectory()
         cls.addClassCleanup(folder.cleanup)
-        shutil.copy(SOURCE, Path(folder.name) / "index.html")
+        (Path(folder.name) / "index.html").write_text(expand_source(str(SOURCE)), "utf-8", newline="")
         server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=folder.name))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.server_close)

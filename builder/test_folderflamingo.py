@@ -124,7 +124,7 @@ class FolderFlamingo(unittest.TestCase):
         self.assert_pins(expand_source(SOURCE))
         self.assertNotIn("innerHTML", text)
         self.assertNotRegex(text, r"\bKEY\s*=")
-        ats = set(re.findall(r"@([A-Za-z]+)", re.sub(r"(?m)^@@(QRGEN|QRSCAN)@@$", "", text)))
+        ats = set(re.findall(r"@([A-Za-z]+)", re.sub(r"(?m)^@@(QRGEN|QRSCAN)@@$|/\* @@KIT-CSS:[A-Za-z]+@@ \*/", "", text)))
         self.assertLessEqual(ats, {"media", "keyframes"})  # CSS at-rules only
         self.assertEqual(self.page.title(), "FolderFlamingo")
 

@@ -231,12 +231,13 @@ class FileFalcon(unittest.TestCase):
 
     def test_home_link_and_policy(self):
         text = SOURCE.read_text("utf8")
+        built = expand_source(str(SOURCE)).replace("\r\n", "\n")  # pins are checked on what the build ships
         self.assertEqual(text.count('href="../"'), 1)
         self.assertIn("default-src 'none'", text)
         self.assertIn("img-src data:;", text)
         for tag in ("script", "style"):
-            policy = re.search("%s-src ([^;\"]+)" % tag, text).group(1)
-            for body in re.findall("<%s>(.*?)</%s>" % (tag, tag), text, re.S):
+            policy = re.search("%s-src ([^;\"]+)" % tag, built).group(1)
+            for body in re.findall("<%s>(.*?)</%s>" % (tag, tag), built, re.S):
                 digest = base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
                 self.assertIn("'sha256-%s'" % digest, policy)
         self.assertNotIn("innerHTML", text)

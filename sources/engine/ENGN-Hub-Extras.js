@@ -1,5 +1,5 @@
 // Home-page extras, built into the hub's inline script after ENGN-Calendar.js and the OMN_HOLIDAYS lists.
-// Easier reading, reminder files, the big screen, ready-made starters and action links. No network use.
+// Easier reading, reminder files, the big screen and action links. No network use.
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -177,71 +177,6 @@
     lock = null;
   });
 
-  /* Taster Tray. Blank lines split slides; a timeline has one "when: what" per line. Figures are examples only. */
-  var STARTERS = [
-    { id: "talk", name: "Three-slide talk", mode: "slides", hint: "A blank line starts the next slide.",
-      text: "My topic\nOne line on why it matters\n\nThe main point\nOne example\n\nWhat to do next\nThank you. Questions?" },
-    { id: "timeline", name: "Timeline", mode: "list", hint: "One event per line, as when: what.",
-      text: "1 March: Start\n15 March: First draft\n1 April: Review\n30 April: Finish" },
-    { id: "emergency", name: "Emergency sheet", mode: "sheet", hint: "Fill it in, print it and keep it somewhere safe. It is not saved here.",
-      text: "Local emergency number: ______\nMeeting place outside: ______\nContact away from home: ______\nMedicines and allergies: ______\nWhere to turn off water, gas and power: ______\nPets: ______\nDocuments are kept: ______" },
-    { id: "tote", name: "Tote bag cutting sheet", mode: "sheet", hint: "Example sizes. Check them against your fabric before cutting.",
-      text: "Plain tote bag, example sizes, 1 cm seam allowance included\n\nBody: cut 2 pieces, 40 cm wide by 45 cm high\nHandles: cut 2 strips, 65 cm long by 10 cm wide\n\n1. Sew the two body pieces together on the sides and bottom.\n2. Fold the top edge over twice and stitch.\n3. Fold each strip into a narrow band, stitch, and attach to the top." },
-    { id: "planter", name: "Planter box cut list", mode: "sheet", hint: "Example sizes. Measure your boards first; wear eye protection when cutting.",
-      text: "Small planter box, example sizes, boards 2 cm thick and 20 cm wide\n\nLong sides: 2 pieces, 60 cm\nShort ends: 2 pieces, 20 cm (they fit between the long sides)\nBase: 1 piece, 56 cm (the full 20 cm width of the board)\n\n1. Screw the long sides to the ends.\n2. Fit the base and drill drain holes.\n3. Use an outdoor-safe finish, or none for food plants." },
-    { id: "body", name: "Body atlas", mode: "sheet", hint: "A short study sheet of main parts, not medical advice. Cover a line and name it from memory.",
-      text: "Body atlas: main parts by region\n\nHead and neck\nBones: Skull, Jaw (mandible), Neck vertebrae\nMuscles: Jaw muscle (masseter), Sternocleidomastoid\nOrgans: Brain, Eyes, Thyroid\n\nChest and back\nBones: Ribs, Breastbone (sternum), Collarbone (clavicle), Shoulder blade (scapula), Spine\nMuscles: Pectorals, Latissimus dorsi, Trapezius, Diaphragm\nOrgans: Heart, Lungs\n\nAbdomen and hips\nBones: Lower spine, Pelvis\nMuscles: Abdominals, Gluteals\nOrgans: Liver, Stomach, Spleen, Pancreas, Kidneys, Intestines, Bladder\n\nArm and hand\nBones: Humerus, Radius, Ulna, Wrist (carpals), Metacarpals, Finger bones (phalanges)\nMuscles: Deltoid, Biceps, Triceps\n\nLeg and foot\nBones: Femur (thigh bone), Kneecap (patella), Shin (tibia), Fibula, Ankle (tarsals), Metatarsals, Toe bones (phalanges)\nMuscles: Quadriceps, Hamstrings, Calf" }
-  ];
-  var tray = $("trayDlg"), words = $("trayText"), out = $("trayOut"), now = null, slide = 0;
-  function blocks() { return words.value.split(/\n\s*\n/).filter(function (b) { return b.trim(); }); }
-  function show() {
-    out.textContent = "";
-    out.className = now.mode === "slides" ? "slide" : "";
-    var many = blocks();
-    slide = Math.max(0, Math.min(slide, many.length - 1));
-    if (now.mode === "slides") out.textContent = many.length ? many[slide] : "";
-    else if (now.mode === "list") {
-      var ol = el("ol");
-      words.value.split("\n").forEach(function (line) { if (line.trim()) ol.appendChild(el("li", line.trim())); });
-      out.appendChild(ol);
-    } else out.textContent = words.value;
-    $("trayPrev").hidden = $("trayNext").hidden = now.mode !== "slides";
-    $("trayPrev").disabled = slide <= 0;
-    $("trayNext").disabled = slide >= many.length - 1;
-  }
-  STARTERS.forEach(function (s) {
-    var li = el("li"), b = el("button", "Try it", "omn-btn");
-    b.type = "button";
-    b.setAttribute("aria-label", "Try it: " + s.name);
-    b.addEventListener("click", function () {
-      now = s;
-      slide = 0;
-      $("trayName").textContent = s.name;
-      $("trayHint").textContent = s.hint;
-      words.value = s.text;
-      show();
-      tray.showModal();
-      words.setSelectionRange(0, 0);
-      words.scrollTop = 0;
-    });
-    li.append(el("span", s.name), b);
-    $("trayRows").appendChild(li);
-  });
-  words.addEventListener("input", show);
-  $("trayPrev").addEventListener("click", function () { slide--; show(); });
-  $("trayNext").addEventListener("click", function () { slide++; show(); });
-  $("trayClose").addEventListener("click", function () { tray.close(); });
-  $("traySave").addEventListener("click", function () { save(now.id + ".txt", words.value, "text/plain"); });
-  $("trayPrint").addEventListener("click", function () {
-    var sheet = $("trayPrintSheet");
-    if (!sheet) { sheet = el("div"); sheet.id = "trayPrintSheet"; document.body.appendChild(sheet); }
-    sheet.textContent = $("trayName").textContent + "\n\n" + words.value;
-    tray.close();
-    document.documentElement.setAttribute("data-tray-print", "");
-    window.print();
-  });
-  addEventListener("afterprint", function () { document.documentElement.removeAttribute("data-tray-print"); });
-
   /* Action links: /#do=... opens a view or fills a form. Nothing is saved, sent or downloaded by a link. */
   function act() {
     var p = new URLSearchParams(location.hash.slice(1)), what = p.get("do");
@@ -269,11 +204,6 @@
     } else if (what === "calendars") go("settings", "calTitle");
     else if (what === "easy") go("settings", "easyOn");
     else if (what === "wall") go("settings", "wallTitle");
-    else if (what === "try") {
-      $("omnTray").open = true;
-      window.omnevumShowPanel("apps");
-      $("omnTray").querySelector("summary").focus();
-    }
   }
   addEventListener("hashchange", act);
   act();

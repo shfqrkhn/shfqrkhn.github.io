@@ -1246,7 +1246,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<label class="omn-app-filter" for="appFilter"><span class="vh">Filter apps</span>'
  '<input id="appFilter" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Filter by name" aria-controls="omnAppGroups"></label>\n'
  '<div class="omn-more" id="omnMore" hidden></div>\n'
- '<div class="groups" id="omnAppGroups">%s</div>\n%s\n@@TRAY@@\n</section>\n'
+ '<div class="groups" id="omnAppGroups">%s</div>\n%s\n</section>\n'
  '<section class="omn-panel" id="panel-settings" hidden>\n<h2 class="omn-title">Settings</h2>\n'
  '<div class="omn-settings-block" id="omnPointers"><h3 id="omnPointersTitle" tabindex="-1">Pocket Pointers</h3>\n'
  '<p>Install, keep and move what you do here.</p>\n'
@@ -1278,8 +1278,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
 present = [k for k in KINDS if any(a["kind"] == k[0] and not a["sensitive"] for a in apps)]
 page = (page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS)
         .replace("@@NAV@@", OMN_NAV_DESK).replace("@@TABS@@", OMN_TABS_MOBILE).replace("@@FRESH@@", fj))
-page = (page.replace("@@EXTRAS@@", hub_extras.settings_html(BRAND["site_url"])).replace("@@DIALOGS@@", hub_extras.DIALOGS)
-        .replace("@@TRAY@@", hub_extras.TRAY_HTML.replace("@@ICON@@", UI("yours")).replace("@@CHEV@@", CHEV)))
+page = (page.replace("@@EXTRAS@@", hub_extras.settings_html(BRAND["site_url"])).replace("@@DIALOGS@@", hub_extras.DIALOGS))
 page = re.sub(r' data-k="[^"]*"', "", page)  # search is gone, so the tiles carry no search text
 _btns = ('<button class="ib" id="look" type="button" aria-label="Look" title="Look">%s</button>'
          '<button class="ib" id="install" type="button" aria-label="Install" title="Install" hidden>%s</button>'

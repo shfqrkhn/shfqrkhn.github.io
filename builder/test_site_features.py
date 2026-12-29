@@ -1,5 +1,5 @@
 """Home-page extras on the built site: holiday calendar files, reminder files, easier reading, action links,
-the big screen and the ready-made starters. Synthetic data. Chromium only."""
+and the big screen. Synthetic data. Chromium only."""
 import json
 import re
 from pathlib import Path
@@ -173,8 +173,6 @@ class SiteFeatures(OfflineFiles):
         page.evaluate("location.hash='do=easy'")
         self.wait(page, "()=>!document.getElementById('panel-settings').hidden")
         self.assertFalse(page.is_checked("#easyOn"))
-        page.evaluate("location.hash='do=try'")
-        self.wait(page, "()=>document.getElementById('omnTray').open&&!document.getElementById('panel-apps').hidden")
         self.assertEqual(downloads, [])
 
     def test_action_links_and_word_matching_are_named_on_screen(self):
@@ -242,36 +240,12 @@ class SiteFeatures(OfflineFiles):
         self.assertEqual(page.locator("#omnWall input:checked").count(), 0)
         self.assertEqual(page.input_value("#wallHoliday"), "")
 
-    def test_starters_edit_show_download_and_save_nothing(self):
+    def test_the_home_page_has_no_ready_made_starters(self):
+        # Taster Tray was removed: no section, no dialog and no action link for it.
         page = self.page("#apps")
-        # The platform's own migration marker may appear at any time; nothing else may.
-        keys = "()=>Object.keys(localStorage).filter(k=>k!=='omnevum.vault.migrated.v1').sort()"
-        stored = page.evaluate(keys)
-        page.click("#omnTray summary")
-        page.get_by_role("button", name="Try it: Three-slide talk").click()
-        self.assertIn("My topic", page.locator("#trayOut").inner_text())
-        page.click("#trayNext")
-        self.assertIn("The main point", page.locator("#trayOut").inner_text())
-        page.fill("#trayText", "<img src=x onerror=alert(1)>")
-        self.assertEqual(page.locator("#trayOut img").count(), 0)
-        name, text = self.text_of(page, lambda: page.click("#traySave"))
-        self.assertEqual((name, text), ("talk.txt", "<img src=x onerror=alert(1)>"))
-        self.assertTrue(page.evaluate(NARROW))
-        page.click("#trayClose")
-        page.get_by_role("button", name="Try it: Timeline").click()
-        self.assertEqual(page.locator("#trayOut li").count(), 4)
-        page.click("#trayClose")
-        self.assertEqual(page.evaluate(keys), stored)
-
-    def test_body_atlas_starter_names_parts_by_region(self):
-        page = self.page("#apps")
-        page.click("#omnTray summary")
-        page.get_by_role("button", name="Try it: Body atlas").click()
-        shown = page.locator("#trayOut").inner_text()
-        for word in ("Skull", "Femur", "Biceps", "Liver"):
-            self.assertIn(word, shown)
-        self.assertIn("not medical advice", page.locator("#trayHint").inner_text())
-        self.assertTrue(page.evaluate(NARROW))
+        self.assertEqual(page.locator("#omnTray, #trayDlg, #trayRows").count(), 0)
+        self.assertNotIn("Taster Tray", page.content())
+        self.assertNotIn("do=try", (SITE / "llms.txt").read_text("utf-8"))
 
     def test_search_finds_a_page_by_a_related_word(self):
         page = self.page("#apps")

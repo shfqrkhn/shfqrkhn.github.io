@@ -80,6 +80,10 @@
       "note": "Left out of backup and restore on purpose. Reset keeps it, writes the marker, and FlexxFiles skips it while the marker is set."
     }
   ],
+  "resetNotes": {
+    "yarnyeti": "The tic-tac-toe, four-in-a-row and Pebble Parlour games now played in PuzzlePlatypus are part of this data and are deleted too.",
+    "puzzleplatypus": "Tic-tac-toe, four-in-a-row and Pebble Parlour games are kept with YarnYeti's data, so this reset leaves them."
+  },
   "prefixRules": [
     {
       "prefix": "mellowmuffle:",
@@ -224,7 +228,7 @@
     "omn.tools.grumblegoose.v1": "grumblegoose",
     "omn.apps.budgetbuffalo.v1": "budgetbuffalo",
     "omn.apps.refundrhino.v1": "refundrhino",
-    "omn.apps.ditherdodo.v1": "ditherdodo",
+    "omn.apps.ditherdodo.v1": "mullmatrix-briefs",
     "omn.apps.triptapir.v1": "triptapir",
     "omn.apps.tuneturtle.v1": "tuneturtle",
     "omn.tools.gaugegoblin.v1": "gaugegoblin",
@@ -282,7 +286,7 @@
     "modeltab-state-recovery-v1": "yapyard-ai-chat",
     "omn.apps.promptpantry-library.v1": "yapyard-ai-chat",
     "omn.apps.riffready-music-practice.v1": "riffready-music-practice",
-    "omn.games.slysolve-puzzle-parlour.v1": "slysolve-puzzle-parlour",
+    "omn.games.slysolve-puzzle-parlour.v1": "dicedigest-board-game-guides",
     "omn.tools.intelinsight-workbench.v1": "intelinsight-workbench",
     "codex_save_v7": "dicedigest-board-game-guides",
     "codex_save_v7_recovery": "dicedigest-board-game-guides",
