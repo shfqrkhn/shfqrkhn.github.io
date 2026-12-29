@@ -92,7 +92,7 @@
   function readKp(j) { const last = list(j).filter(x => x && num(x.Kp) !== null).pop(); return last ? { kp: last.Kp, time: last.time_tag } : null; }
   const readLaunches = j => list(j && j.results).map(x => ({ name: text(x.name), when: Date.parse(x.net), status: text(x.status && x.status.abbrev) })).filter(x => x.name && x.when);
   const readStation = (j, p) => (j && num(j.latitude) !== null && num(j.longitude) !== null ? { lat: j.latitude, lon: j.longitude, km: km(p, { lat: j.latitude, lon: j.longitude }) } : null);
-  const plain = s => String(s).replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]*>/g, '').replace(/&(amp|lt|gt|quot|#039|nbsp);/g, (m, k) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#039': "'", nbsp: ' ' })[k]);
+  const plain = s => String(s).replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]*>/g, '').replace(/</g, '').replace(/&(amp|lt|gt|quot|#039|nbsp);/g, (m, k) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#039': "'", nbsp: ' ' })[k]);
   const readNews = j => list(j && j.news).map(x => text(plain(x.story || ''))).filter(Boolean).slice(0, 6);
   function readAirport(j) {
     const b = list(j && j.results && j.results.bindings)[0];

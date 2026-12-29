@@ -14,7 +14,7 @@ The hub uses the ADR-001 tab/desk shell with a header Look toggle (`paper` or `c
 
 The 2026-12-29 consolidation folds apps into fewer pages. Retired addresses forward through `builder/moved.json`.
 
-Apps: the registry has 26 entries, 25 live and PlanePeeper in Archive; the sprawl gate reports 4 hub groups. NosyNarwhal replaces the DrizzleDiva weather page. Taster Tray is removed. Style kit blocks come from `sources/kit/` at build time, so a test that serves a source page must expand it with `expand_source` (`builder/vendor_inline.py`).
+Apps: the registry has 26 entries, 25 live and PlanePeeper in Archive; the sprawl gate reports 4 hub groups. The DrizzleDiva app, with new Nearby, Country, World and Skies views, replaces the DrizzleDiva weather page. Taster Tray is removed. Style kit blocks come from `sources/kit/` at build time, so a test that serves a source page must expand it with `expand_source` (`builder/vendor_inline.py`).
 
 ## Standing pointers
 

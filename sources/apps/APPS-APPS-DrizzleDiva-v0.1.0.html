@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-3nfWblB7NaMIM/EtNTJnLNKWTURssAX5DgHq2l+o5G0=' 'sha256-uf7MpCuvAIK+lsIRSz0POcMZEbAcK4hudA+Kmka8XeQ=' 'sha256-i8iWm+EOtLzOfaH30k4F1ECnLBFZrItmqlncUGpV+5I=' 'sha256-qop6Dmj7modIR4Hh51Ur8YFi3Qky6YFUEVuEsMVOVsk=' 'sha256-E90222avdcY+U86gU4510FvQupgCxKdEhDZs7M8n/3k=' 'sha256-mGtG4EHTNhp417lyHTPzHUt2prwRz+XSTCEfQYVTTa0=' 'sha256-PoJIDOTB+1XnpIjiW722t4nqgYn32957Bmcak5szQSE='; style-src 'sha256-miMQrnj2U13WYgjrj3Wh43r6DyBaDJfzlUYsSqidM0E='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no https://data.weather.gov.hk https://nominatim.openstreetmap.org https://overpass-api.de https://en.wikipedia.org https://query.wikidata.org https://date.nager.at https://api.frankfurter.dev https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://services.swpc.noaa.gov https://ll.thespacedevs.com https://api.wikimedia.org https://api.wheretheiss.at; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-3nfWblB7NaMIM/EtNTJnLNKWTURssAX5DgHq2l+o5G0=' 'sha256-uf7MpCuvAIK+lsIRSz0POcMZEbAcK4hudA+Kmka8XeQ=' 'sha256-i8iWm+EOtLzOfaH30k4F1ECnLBFZrItmqlncUGpV+5I=' 'sha256-qop6Dmj7modIR4Hh51Ur8YFi3Qky6YFUEVuEsMVOVsk=' 'sha256-oWjyYy9FBAy1aoijEs9Lrt/6WyXPq+nfHeFpHJE17FI=' 'sha256-mGtG4EHTNhp417lyHTPzHUt2prwRz+XSTCEfQYVTTa0=' 'sha256-C0krUXhGOZSXstmRuuIT8v2bm/FrIneHklqW4LkCxqc='; style-src 'sha256-miMQrnj2U13WYgjrj3Wh43r6DyBaDJfzlUYsSqidM0E='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no https://data.weather.gov.hk https://nominatim.openstreetmap.org https://overpass-api.de https://en.wikipedia.org https://query.wikidata.org https://date.nager.at https://api.frankfurter.dev https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://services.swpc.noaa.gov https://ll.thespacedevs.com https://api.wikimedia.org https://api.wheretheiss.at; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#faf8f4">
 <meta name="description" content="Your weather, what is nearby, your country, the world and the sky above, from free public sources.">
 <meta name="application-version" content="0.1.0">
-<title>NosyNarwhal</title>
+<title>DrizzleDiva Weather</title>
 <style>
 /* @@KIT-CSS:Core@@ */
 /* DrizzleDiva: the clothing line is the headline; everything else stays quiet. */
@@ -137,7 +137,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 <div class="wrap narrow">
   <header class="ph">
     <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
-    <h1>NosyNarwhal</h1>
+    <h1>DrizzleDiva</h1>
     <button class="ib" id="help" type="button" aria-label="Help" title="Help"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></svg></button>
     <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
   </header>
@@ -1320,7 +1320,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   function readKp(j) { const last = list(j).filter(x => x && num(x.Kp) !== null).pop(); return last ? { kp: last.Kp, time: last.time_tag } : null; }
   const readLaunches = j => list(j && j.results).map(x => ({ name: text(x.name), when: Date.parse(x.net), status: text(x.status && x.status.abbrev) })).filter(x => x.name && x.when);
   const readStation = (j, p) => (j && num(j.latitude) !== null && num(j.longitude) !== null ? { lat: j.latitude, lon: j.longitude, km: km(p, { lat: j.latitude, lon: j.longitude }) } : null);
-  const plain = s => String(s).replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]*>/g, '').replace(/&(amp|lt|gt|quot|#039|nbsp);/g, (m, k) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#039': "'", nbsp: ' ' })[k]);
+  const plain = s => String(s).replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]*>/g, '').replace(/</g, '').replace(/&(amp|lt|gt|quot|#039|nbsp);/g, (m, k) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#039': "'", nbsp: ' ' })[k]);
   const readNews = j => list(j && j.news).map(x => text(plain(x.story || ''))).filter(Boolean).slice(0, 6);
   function readAirport(j) {
     const b = list(j && j.results && j.results.bindings)[0];
@@ -1955,7 +1955,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
       const places = b.places.map(L.place);
       set(Object.assign({}, b, { places, log: b.log && L.cleanLog(places, b.log) }));   // a copy without a log leaves the log as it is
       say($('bk-msg'), 'Restored ' + b.places.length + (b.places.length === 1 ? ' place' : ' places') + ' and your settings.', 'Undo', () => { set(before); say($('bk-msg'), 'Put back what you had before.'); });
-    } catch (e) { say($('bk-msg'), 'That file is not a NosyNarwhal copy. Nothing was changed.'); }
+    } catch (e) { say($('bk-msg'), 'That file is not a DrizzleDiva copy. Nothing was changed.'); }
   }
 
   function safariTab() {

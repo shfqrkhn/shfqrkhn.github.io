@@ -65,3 +65,8 @@ test('the nearest airport gives its code; a link is only ever https', () => {
 test('a map position stays inside the map', () => {
   eq(F.project(90, -180, 360, 180), [0, 0]); eq(F.project(0, 0, 360, 180), [180, 90]);
 });
+test('news text keeps no markup, even when tags are broken or nested', () => {
+  const got = F.readNews({ news: [{ story: 'A <b>bold</b> <!-- note --> <<script>script x <!<!-- -->-- y <script' }, { story: '2 &lt; 3' }] });
+  assert.ok(!got[0].includes('<'), got[0]);
+  assert.equal(got[1], '2 < 3');
+});
