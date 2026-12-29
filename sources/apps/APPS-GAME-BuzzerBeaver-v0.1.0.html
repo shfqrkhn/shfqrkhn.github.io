@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GB/WkDcAeTB2OgKYLlDzqgPU24pdHqQfZEFfjAnliLc='; style-src 'sha256-Gxj+eNVpqvd7Z8T2fg0PglA7y//XKZE6++5mexTJJSc='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZgcksRIXLgmwvLmWVpeTze2F1QESuMJUhyrblBqzRXo='; style-src 'sha256-HWkFsLdp3Ns1z7aND6pBh7Xi7u3z4GZuxkk+F3kBeos='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Party night tools on one phone: bracket, blind timer, name picker, word game, bingo cards.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -42,18 +42,6 @@ textarea{min-height:120px;resize:vertical}
 #msg{min-height:1.5em;margin:var(--s2) 0}
 input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 @media print{body.bingo-open .ph,body.bingo-open .modes,body.bingo-open .note,body.bingo-open #msg,body.bingo-open .page>section:not(#tab-bingo),body.bingo-open #tab-bingo>:not(#cards){display:none!important}body.bingo-open .card{border:0;padding:0}.bingo th,.bingo td{border-color:#000}.bingo td{height:30mm;font-size:11pt}.bingo{page-break-inside:avoid}}
-#bzBoard{display:grid;grid-template-columns:repeat(8,1fr);margin:var(--s2) auto;width:100%}
-#bzBoard button{aspect-ratio:1;min-width:0;min-height:0;padding:0;border:0;border-radius:0;display:flex;align-items:center;justify-content:center;font-size:min(8vw,2.4rem);line-height:1;cursor:pointer;background:#f0d9b5}
-#bzBoard button.dk{background:#b58863}
-#bzBoard button[aria-pressed=true]{outline:3px solid #c62828;outline-offset:-3px}
-.pc{display:flex;align-items:center;justify-content:center;width:72%;aspect-ratio:1}
-.pc.man,.pc.king{border-radius:50%;border:2px solid;font-size:.6em;font-weight:700}
-.pc.lt{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000;border-color:#222}
-.pc.dt{color:#111;text-shadow:0 0 2px #fff;border-color:#eee}
-.pc.man.lt,.pc.king.lt{background:#fafafa;color:#111;text-shadow:none}
-.pc.man.dt,.pc.king.dt{background:#222;color:#fff;text-shadow:none}
-#bzTray{gap:6px}
-#bzTray button{flex:0 0 auto;width:48px;height:48px;padding:0;font-size:1.6rem}
 </style>
 </head>
 <body>
@@ -75,7 +63,6 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn" type="button" data-tab="bingo">Bingo</button>
       <button class="btn" type="button" data-tab="imposta">Imposter</button>
       <button class="btn" type="button" data-tab="herd">Herd</button>
-      <button class="btn" type="button" data-tab="bezel">Bezel</button>
     </nav>
     <p id="msg" role="status"></p>
 
@@ -155,21 +142,6 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <div id="herdResult"></div>
     </section>
 
-    <section class="card" id="tab-bezel" hidden>
-      <h2>Bridge the Bezel: one board on two phones</h2>
-      <p class="note">Open this on two phones and put them top edge to top edge: each shows one half of the board. The phones do not talk to each other, so to move a piece across the join, lift it off your phone and put it down on the other. No rules are checked. The board is forgotten when the page is closed.</p>
-      <div class="row">
-        <label class="field">Game <select id="bzGame"><option value="draughts">Draughts (checkers)</option><option value="chess">Chess</option></select></label>
-        <label class="field">This phone's side <select id="bzSide"><option value="light">Light</option><option value="dark">Dark</option></select></label>
-      </div>
-      <button class="btn" type="button" id="bzSet">Set up my half</button>
-      <p class="note">The join is at the top.</p>
-      <div id="bzBoard" role="group" aria-label="My half of the board"></div>
-      <label class="field">Board size, to match the other phone <input id="bzSize" type="range" min="60" max="100" step="1" value="100"></label>
-      <div class="row"><button class="btn" type="button" id="bzLift" disabled>Lift off the board</button></div>
-      <p class="note">To put down a piece that has arrived, tap it here, then tap a square.</p>
-      <div class="row" id="bzTray"></div>
-    </section>
 
     <section class="card">
       <h2>Your data</h2>
@@ -634,68 +606,6 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     herdScore.forEach(function (s, i) { out.appendChild(el("p", "Player " + (i + 1) + ": " + s)); });
     herd.told = true; paintHerd();
   });
-
-  // ----- bridge the bezel: two phones, one board, nothing sent between them; kept in memory only -----
-  var BZ_GLYPH = { king: "\u265A", queen: "\u265B", rook: "\u265C", bishop: "\u265D", knight: "\u265E", pawn: "\u265F" };
-  var bz = null, bzPick = null;   // bz = { game, side, at: { "c3": "light man" } }; bzPick = { sq } or { piece }
-  function bzName(col, row) {   // col and row as this phone's owner sees them, row 0 at the top
-    var dark = bz.side === "dark", file = dark ? 7 - col : col, rank = dark ? 5 + row : 4 - row;
-    return "abcdefgh".charAt(file) + rank;
-  }
-  function bzShade(name) { return ("abcdefgh".indexOf(name.charAt(0)) + Number(name.charAt(1))) % 2 === 1; }
-  function bzPiece(what) {
-    var parts = what.split(" "), kind = parts[1], span = document.createElement("span"), man = kind === "man" || (bz.game === "draughts" && kind === "king");
-    span.className = "pc " + (parts[0] === "light" ? "lt" : "dt") + (man ? " " + kind : "");
-    span.setAttribute("aria-hidden", "true");
-    span.textContent = man ? (kind === "king" ? "K" : "") : BZ_GLYPH[kind] + "\uFE0E";
-    return span;
-  }
-  function paintBz() {
-    var board = $("bzBoard"), tray = $("bzTray"), had = document.activeElement && document.activeElement.getAttribute("data-sq");
-    board.textContent = ""; tray.textContent = "";
-    $("bzLift").disabled = !(bzPick && bzPick.sq);
-    if (!bz) return;
-    for (var row = 0; row < 4; row++) for (var col = 0; col < 8; col++) (function (name) {
-      var b = document.createElement("button"), what = bz.at[name];
-      b.type = "button"; b.className = bzShade(name) ? "dk" : ""; b.setAttribute("data-sq", name);
-      b.setAttribute("aria-label", name + ", " + (what || "empty"));
-      b.setAttribute("aria-pressed", bzPick && bzPick.sq === name ? "true" : "false");
-      if (what) b.appendChild(bzPiece(what));
-      b.addEventListener("click", function () { bzTap(name); });
-      board.appendChild(b);
-    })(bzName(col, row));
-    var kinds = bz.game === "chess" ? ["king", "queen", "rook", "bishop", "knight", "pawn"] : ["man", "king"];
-    ["light", "dark"].forEach(function (colour) {
-      kinds.forEach(function (kind) {
-        var b = document.createElement("button"), what = colour + " " + kind, name = what.charAt(0).toUpperCase() + what.slice(1);
-        b.type = "button"; b.className = "btn"; b.setAttribute("aria-label", name); b.setAttribute("title", name);
-        b.setAttribute("aria-pressed", bzPick && bzPick.piece === what ? "true" : "false");
-        b.appendChild(bzPiece(what));
-        b.addEventListener("click", function () { bzPick = bzPick && bzPick.piece === what ? null : { piece: what }; paintBz(); });
-        tray.appendChild(b);
-      });
-    });
-    if (had) { var back = board.querySelector('[data-sq="' + had + '"]'); if (back) back.focus(); }
-  }
-  function bzTap(name) {
-    if (bzPick && bzPick.piece) { bz.at[name] = bzPick.piece; bzPick = null; }
-    else if (bzPick && bzPick.sq === name) bzPick = null;
-    else if (bzPick) { bz.at[name] = bz.at[bzPick.sq]; delete bz.at[bzPick.sq]; bzPick = null; }
-    else if (bz.at[name]) bzPick = { sq: name };
-    bz.moved = bz.moved || !bzPick; paintBz();
-  }
-  $("bzSet").addEventListener("click", function () {
-    if (bz && bz.moved && !confirm("Start again and lose the pieces on this half?")) return;
-    bz = { game: $("bzGame").value, side: $("bzSide").value, at: {}, moved: false }; bzPick = null;
-    var back = "rook knight bishop queen king bishop knight rook".split(" "), home = bz.side === "dark" ? 8 : 1, step = bz.side === "dark" ? -1 : 1;
-    "abcdefgh".split("").forEach(function (file, f) {
-      if (bz.game === "chess") { bz.at[file + home] = bz.side + " " + back[f]; bz.at[file + (home + step)] = bz.side + " pawn"; }
-      else for (var k = 0; k < 3; k++) { var name = file + (home + k * step); if (bzShade(name)) bz.at[name] = bz.side + " man"; }
-    });
-    paintBz();
-  });
-  $("bzLift").addEventListener("click", function () { delete bz.at[bzPick.sq]; bzPick = null; bz.moved = true; paintBz(); });
-  $("bzSize").addEventListener("input", function () { $("bzBoard").style.width = $("bzSize").value + "%"; });
 
   // ----- look -----
   function sys() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }
