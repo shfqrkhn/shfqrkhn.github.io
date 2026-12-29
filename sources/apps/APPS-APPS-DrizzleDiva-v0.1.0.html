@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-3nfWblB7NaMIM/EtNTJnLNKWTURssAX5DgHq2l+o5G0=' 'sha256-uf7MpCuvAIK+lsIRSz0POcMZEbAcK4hudA+Kmka8XeQ=' 'sha256-i8iWm+EOtLzOfaH30k4F1ECnLBFZrItmqlncUGpV+5I=' 'sha256-qop6Dmj7modIR4Hh51Ur8YFi3Qky6YFUEVuEsMVOVsk=' 'sha256-iVVveuo8p8EpU8AQC+a+eyHbCiF3CuVvCSh7icovySs='; style-src 'sha256-dIqMrFASkSJi0gencEqw0p1MwyGjqTOMia1hUolRyOU='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no https://data.weather.gov.hk; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-3nfWblB7NaMIM/EtNTJnLNKWTURssAX5DgHq2l+o5G0=' 'sha256-uf7MpCuvAIK+lsIRSz0POcMZEbAcK4hudA+Kmka8XeQ=' 'sha256-i8iWm+EOtLzOfaH30k4F1ECnLBFZrItmqlncUGpV+5I=' 'sha256-qop6Dmj7modIR4Hh51Ur8YFi3Qky6YFUEVuEsMVOVsk=' 'sha256-E90222avdcY+U86gU4510FvQupgCxKdEhDZs7M8n/3k=' 'sha256-mGtG4EHTNhp417lyHTPzHUt2prwRz+XSTCEfQYVTTa0=' 'sha256-PoJIDOTB+1XnpIjiW722t4nqgYn32957Bmcak5szQSE='; style-src 'sha256-miMQrnj2U13WYgjrj3Wh43r6DyBaDJfzlUYsSqidM0E='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no https://data.weather.gov.hk https://nominatim.openstreetmap.org https://overpass-api.de https://en.wikipedia.org https://query.wikidata.org https://date.nager.at https://api.frankfurter.dev https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://services.swpc.noaa.gov https://ll.thespacedevs.com https://api.wikimedia.org https://api.wheretheiss.at; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#faf8f4">
-<meta name="description" content="See what to wear today, how sure the forecast is, and how today compares with past years.">
+<meta name="description" content="Your weather, what is nearby, your country, the world and the sky above, from free public sources.">
 <meta name="application-version" content="0.1.0">
-<title>DrizzleDiva Weather</title>
+<title>NosyNarwhal</title>
 <style>
 /* @@KIT-CSS:Core@@ */
 /* DrizzleDiva: the clothing line is the headline; everything else stays quiet. */
@@ -117,19 +117,40 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 #find label{font-weight:600}
 #q{flex:1;min-width:0;min-height:44px;padding:0 var(--s3);border:1px solid var(--mut);border-radius:var(--r);background:var(--bg);color:var(--fg);font-size:16px}
 @media(min-width:700px){#days summary{grid-template-columns:4rem 3rem minmax(0,1fr) 3rem 6rem}}
+.views{display:flex;gap:var(--s1);overflow-x:auto;padding:var(--s1) 0;margin-bottom:var(--s2)}
+.views .btn{flex:1 1 auto;min-width:44px;padding-inline:4px;font-size:.9rem}
+.views [aria-current]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.feed{margin:var(--s2) 0;padding:0;list-style:none;display:grid;gap:var(--s2)}
+.feed li{overflow-wrap:anywhere}
+.feed small{color:var(--mut)}
+.sos{display:inline-flex;align-items:center;min-height:44px;min-width:44px;font-size:1.5rem;font-weight:700}
+#wo-map svg{display:block;width:100%;height:auto}
+#wo-map .land{fill:var(--line)}
+#wo-map .dot.quake{fill:#b3001b}
+#wo-map .dot.event{fill:#c45f00}
+#wo-map .me{fill:none;stroke:var(--fg);stroke-width:2}
+.peeper{display:block;width:100%;height:70vh;border:1px solid var(--line);border-radius:var(--r)}
 </style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to the weather</a>
+<a class="skip" href="#main">Skip to the content</a>
 <div class="wrap narrow">
   <header class="ph">
     <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
-    <h1>DrizzleDiva</h1>
+    <h1>NosyNarwhal</h1>
     <button class="ib" id="help" type="button" aria-label="Help" title="Help"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></svg></button>
     <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
   </header>
+  <nav class="views" aria-label="Views">
+    <button type="button" class="btn" id="tab-weather">Weather</button>
+    <button type="button" class="btn" id="tab-nearby">Nearby</button>
+    <button type="button" class="btn" id="tab-country">Country</button>
+    <button type="button" class="btn" id="tab-world">World</button>
+    <button type="button" class="btn" id="tab-skies">Skies</button>
+  </nav>
   <main id="main" tabindex="-1">
     <p id="store-msg" class="msg" role="status" hidden></p>
+    <div id="view-weather">
     <section id="first" class="card" aria-labelledby="first-h" hidden>
       <h2 id="first-h">What should I wear today?</h2>
       <p>Pick a place to see what to wear, and how far to trust the forecast.</p>
@@ -238,6 +259,38 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
       <p id="bk-msg" class="msg" role="status" hidden></p>
       <p id="keep" class="msg" hidden>Safari can delete saved places after 7 days without a visit. Add this page to your Home Screen, or save a copy. <a href="https://shfqrkhn.github.io/#pointers">Pocket Pointers</a></p>
     </section>
+    </div>
+    <div id="view-nearby" hidden>
+      <p class="need msg" hidden></p>
+      <section class="card"><h2>Where this is</h2><div id="nb-where" aria-live="polite"></div></section>
+      <section class="card"><h2>Essentials within 3 km</h2><div id="nb-need" aria-live="polite"></div></section>
+      <section class="card"><h2>Places with an article</h2><div id="nb-wiki" aria-live="polite"></div></section>
+      <p class="credit">Map data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">&copy; OpenStreetMap contributors</a>. Places: <a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a>, CC BY-SA.</p>
+    </div>
+    <div id="view-country" hidden>
+      <p class="need msg" hidden></p>
+      <section class="card"><h2>Emergency numbers</h2><div id="co-sos" aria-live="polite"></div></section>
+      <section class="card"><h2 id="co-h">Country</h2><div id="co-facts" aria-live="polite"></div></section>
+      <section class="card"><h2>Next public holidays</h2><div id="co-days" aria-live="polite"></div></section>
+      <section class="card"><h2>Official and news links</h2><div id="co-links" aria-live="polite"></div></section>
+      <p class="credit">Facts: <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a>, CC0. Holidays: <a href="https://date.nager.at/" target="_blank" rel="noopener noreferrer">Nager.Date</a>. Rates: <a href="https://frankfurter.dev/" target="_blank" rel="noopener noreferrer">Frankfurter</a>.</p>
+    </div>
+    <div id="view-world" hidden>
+      <p class="need msg" hidden></p>
+      <section class="card"><h2>World now</h2><div id="wo-map"></div><p class="mut">Red dots are earthquakes, orange dots other natural events, the ring is your place.</p></section>
+      <section class="card"><h2>Earthquakes, past day</h2><div id="wo-quakes" aria-live="polite"></div></section>
+      <section class="card"><h2>Fires, storms, volcanoes</h2><div id="wo-events" aria-live="polite"></div></section>
+      <section class="card"><h2>Space weather</h2><div id="wo-sky" aria-live="polite"></div></section>
+      <section class="card"><h2>Next rocket launches</h2><div id="wo-launch" aria-live="polite"></div></section>
+      <section class="card"><h2>In the news</h2><div id="wo-news" aria-live="polite"></div></section>
+      <p class="credit"><a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener noreferrer">USGS</a>, <a href="https://eonet.gsfc.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA EONET</a>, <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener noreferrer">NOAA SWPC</a>, <a href="https://thespacedevs.com/" target="_blank" rel="noopener noreferrer">The Space Devs</a>, and <a href="https://en.wikipedia.org/wiki/Portal:Current_events" target="_blank" rel="noopener noreferrer">Wikipedia</a> (CC BY-SA).</p>
+    </div>
+    <div id="view-skies" hidden>
+      <p class="need msg" hidden></p>
+      <section class="card"><h2>Flights</h2><div id="sk-air" aria-live="polite"></div><div id="sk-map"></div></section>
+      <section class="card"><h2>Space station</h2><div id="sk-iss" aria-live="polite"></div></section>
+      <p class="credit">PlanePeeper is a separate program under AGPL-3.0: <a href="https://github.com/shfqrkhn/planepeeper/tree/single-file" target="_blank" rel="noopener noreferrer">source</a>. Station position: <a href="https://wheretheiss.at/" target="_blank" rel="noopener noreferrer">Where the ISS at?</a>.</p>
+    </div>
   </main>
   <footer class="foot">
     <button type="button" id="omnDemoEntry" class="btn">Demo</button>
@@ -275,6 +328,10 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   <p>Air quality in Canada is Environment Canada's measured AQHI from a station within 50 km. Elsewhere, and where there is no station, it is a model estimate. A past date is an estimate from a weather archive.</p>
   <p>The wind chill, humidex and UV notes use Canada's official scales for every country. &ldquo;Feels like&rdquo; is a different calculation, so the numbers can differ.</p>
   <p>This is not a safety service. Follow your official weather service in dangerous weather.</p>
+  <h3>The other views</h3>
+  <p>Nearby, Country, World and Skies ask their services only when you open them, and nothing from them is saved. The place&rsquo;s coordinates, rounded to about 1 km, go to OpenStreetMap (Nominatim and Overpass), Wikipedia and Wikidata. The country code goes to Wikidata, Nager.Date and Frankfurter. World asks USGS, NASA, NOAA, The Space Devs and Wikipedia without sending your place; Skies also asks Where the ISS at. Each of them sees your IP address, and OpenStreetMap&rsquo;s search is also told this site&rsquo;s address. The News search link sends the place name to Google News only if you follow it.</p>
+  <p>Lists from OpenStreetMap and Wikipedia can be missing or out of date: check before you rely on a hospital, pharmacy or number. In an emergency, call. There are no ships, satellites other than the space station, cameras, transit, tides or road reports here.</p>
+  <p>Show live flights opens PlanePeeper, a separate app, inside this page. It contacts its own flight and map services.</p>
   <h3>Connection and privacy</h3>
   <p>The page needs the internet. It keeps the last result for short dropouts and stops giving advice once that is 3 hours old. Your places, settings and a log of each day's forecast (up to a year, saved as a file only if you ask) stay in this browser. There is no account and no tracking.</p>
   <p>Search sends the city, town or postal code. A US ZIP often works. Canadian postal codes are not in this search; try the town. If several places share a name, add a province, state or country after the name, such as Hope BC. A three-letter airport code such as YYZ can find that airport. To get the weather, your browser sends the place's coordinates, rounded to about 1 km, and that search text to Open-Meteo. Places in Canada, the United States, Germany and Norway (with US territories, Micronesia, the Marshall Islands and Palau, the Pacific Pager) also go to that country's warning service (for Germany, the Bright Sky service that republishes Deutscher Wetterdienst data). MET Norway logs your IP address with the coordinates. Open-Meteo keeps server logs, which may include coordinates, for up to 90 days.</p>
@@ -1169,6 +1226,276 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
 <script>
+/* Around-me feeds: addresses and answer readers for the Nearby, Country, World and Skies views. No page access here. */
+(function (root) {
+  'use strict';
+  const HOSTS = ['nominatim.openstreetmap.org', 'overpass-api.de', 'en.wikipedia.org', 'query.wikidata.org', 'date.nager.at', 'api.frankfurter.dev', 'earthquake.usgs.gov', 'eonet.gsfc.nasa.gov',
+    'services.swpc.noaa.gov', 'll.thespacedevs.com', 'api.wikimedia.org', 'api.wheretheiss.at'];
+  const c = v => String(Math.round(v * 100) / 100);                          // about 1 km
+  const enc = encodeURIComponent, two = s => (/^[A-Z]{2}$/.test(String(s)) ? String(s) : null);
+  const sparql = q => 'https://query.wikidata.org/sparql?format=json&query=' + enc(q);
+  const AMENITIES = [['hospital', 'Hospitals', 'Hospital'], ['police', 'Police', 'Police'], ['fire_station', 'Fire stations', 'Fire station'], ['pharmacy', 'Pharmacies', 'Pharmacy'],
+    ['library', 'Libraries', 'Library'], ['drinking_water', 'Drinking water', 'Drinking water'], ['toilets', 'Toilets', 'Toilet']];
+
+  const urls = {
+    reverse: p => 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=en&lat=' + c(p.lat) + '&lon=' + c(p.lon),
+    essentials: p => 'https://overpass-api.de/api/interpreter?data=' + enc('[out:json][timeout:20];nwr(around:3000,' + c(p.lat) + ',' + c(p.lon) + ')[amenity~"^(' + AMENITIES.map(a => a[0]).join('|') + ')$"];out center 300;'),
+    wiki: p => 'https://en.wikipedia.org/w/api.php?action=query&list=geosearch&gsradius=5000&gslimit=12&format=json&origin=*&gscoord=' + c(p.lat) + '%7C' + c(p.lon),
+    airport: p => sparql('SELECT ?iata ?l ?d WHERE{SERVICE wikibase:around{?a wdt:P625 ?w.bd:serviceParam wikibase:center "Point(' + c(p.lon) + ' ' + c(p.lat) + ')"^^geo:wktLiteral;wikibase:radius "150";wikibase:distance ?d.}' +
+      '?a wdt:P238 ?iata;wdt:P31/wdt:P279* wd:Q1248784;rdfs:label ?l;wikibase:sitelinks ?s.FILTER(lang(?l)="en")FILTER NOT EXISTS{?a wdt:P576|wdt:P3999 ?gone}}ORDER BY (?d/(?s*?s+1)) LIMIT 1'),
+    country: cc => two(cc) && sparql('SELECT ?cap ?code ?pop WHERE{?c wdt:P297 "' + cc + '".OPTIONAL{?c wdt:P36 ?k.?k rdfs:label ?cap.FILTER(lang(?cap)="en")}OPTIONAL{?c wdt:P38 ?u.?u wdt:P498 ?code}OPTIONAL{?c wdt:P1082 ?pop}}LIMIT 1'),
+    holidays: cc => two(cc) && 'https://date.nager.at/api/v3/NextPublicHolidays/' + cc,
+    rate: code => (/^[A-Z]{3}$/.test(code) ? 'https://api.frankfurter.dev/v1/latest?base=USD&symbols=' + code : null),
+    quakes: () => 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson',
+    events: () => 'https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=14&limit=100',
+    kp: () => 'https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json',
+    launches: () => 'https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=5&mode=list',
+    news: date => 'https://api.wikimedia.org/feed/v1/wikipedia/en/featured/' + String(date).replace(/-/g, '/'),
+    station: () => 'https://api.wheretheiss.at/v1/satellites/25544'
+  };
+
+  const list = v => (Array.isArray(v) ? v : []);
+  const num = v => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  const safeUrl = u => (/^https:\/\/[^\s"'<>]+$/.test(String(u)) ? String(u) : null);
+  const text = v => (typeof v === 'string' ? v.replace(/[\p{Cc}\p{Cf}]/gu, ' ').trim().slice(0, 300) : '');
+  function km(a, b) {
+    const r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2;
+    return 12742 * Math.asin(Math.min(1, Math.sqrt(x)));
+  }
+  const project = (lat, lon, w, h) => [(lon + 180) / 360 * w, (90 - lat) / 180 * h];
+
+  function readReverse(j) {
+    const a = (j && j.address) || {}, first = (...keys) => text(keys.map(k => a[k]).find(Boolean));
+    const ladder = [['Neighbourhood', first('neighbourhood', 'quarter', 'suburb', 'hamlet')], ['Town', first('city', 'town', 'village', 'municipality')],
+      ['County or region', first('county')], ['Province or state', first('state', 'province', 'region')], ['Country', first('country')]].filter(x => x[1]);
+    return { ladder, cc: two(String(a.country_code || '').toUpperCase()) };
+  }
+  function readEssentials(j, p) {
+    const found = list(j && j.elements).map(e => {
+      const at = e.center || e, tags = e.tags || {};
+      if (num(at.lat) === null || num(at.lon) === null || !/^(node|way|relation)$/.test(e.type) || !Number.isInteger(e.id)) return null;
+      return { amenity: tags.amenity, name: text(tags.name), km: km(p, at), url: 'https://www.openstreetmap.org/' + e.type + '/' + e.id };
+    }).filter(Boolean).sort((a, b) => a.km - b.km);
+    return AMENITIES.map(([key, label, one]) => ({ label, list: found.filter(x => x.amenity === key).slice(0, 3).map(x => ({ name: x.name || one, km: x.km, url: x.url })) })).filter(g => g.list.length);
+  }
+  const readWiki = j => list(j && j.query && j.query.geosearch).filter(x => Number.isInteger(x.pageid) && num(x.dist) !== null).map(x => ({ name: text(x.title), km: x.dist / 1000, url: 'https://en.wikipedia.org/?curid=' + x.pageid }));
+
+  // Only countries whose numbers were checked against an official or government-funded page (2026-12).
+  const ALL = 'Police, ambulance, fire', EU = ['European Commission: 112', 'https://digital-strategy.ec.europa.eu/en/policies/112'];
+  const EMERGENCY = {
+    AU: [[['000', ALL], ['112', 'Also from a mobile phone']], [['Healthdirect Australia (government funded)', 'https://www.healthdirect.gov.au/calling-triple-zero']]],
+    CA: [[['911', ALL]], [['Parks Canada (mountain safety)', 'https://parks.canada.ca/pn-np/mtn/securiteenmontagne-mountainsafety/contact']]],
+    FR: [[['112', ALL]], [EU]],
+    DE: [[['110', 'Police'], ['112', 'Ambulance, fire']], [['Berlin police', 'https://www.berlin.de/en/tourism/travel-information/1749512-2862820-police.en.html'], ['Federal health portal', 'https://gesund.bund.de/en/emergency-numbers']]],
+    IT: [[['112', ALL]], [EU]],
+    JP: [[['110', 'Police'], ['119', 'Ambulance, fire']], [['National Police Agency', 'https://www.npa.go.jp/english/bureau/traffic/document/r8_followtherules_en01.pdf'], ['Fire and Disaster Management Agency', 'https://www.fdma.go.jp/publication/portal/items/portal001_pamphiet_english.pdf']]],
+    MX: [[['911', ALL]], [['Government of Mexico', 'https://www.gob.mx/911/articulos/numero-unico-de-emergencias-9-1-1']]],
+    NZ: [[['111', ALL]], [['New Zealand Police', 'https://www.police.govt.nz/call-111']]],
+    PT: [[['112', ALL]], [EU]],
+    ES: [[['112', ALL]], [EU]],
+    GB: [[['999', ALL + ', coastguard'], ['112', 'Works the same way']], [['GOV.UK', 'https://www.gov.uk/guidance/999-and-112-the-uks-national-emergency-numbers']]],
+    US: [[['911', ALL]], [['Federal Communications Commission', 'https://www.fcc.gov/general/9-1-1-and-e9-1-1-services']]]
+  };
+  function emergency(cc) {
+    const k = String(cc || '').toUpperCase();
+    return Object.prototype.hasOwnProperty.call(EMERGENCY, k) ? { numbers: EMERGENCY[k][0], sources: EMERGENCY[k][1] } : null;
+  }
+
+  function readCountry(j) {
+    const b = list(j && j.results && j.results.bindings)[0] || {}, v = k => (b[k] ? b[k].value : '');
+    return { capital: text(v('cap')), currency: /^[A-Z]{3}$/.test(v('code')) ? v('code') : '', people: Number(v('pop')) || null };
+  }
+  const readHolidays = (j, today, region) => list(j).filter(h => h && /^\d{4}-\d\d-\d\d$/.test(h.date) && h.date >= today && (h.global !== false || list(h.counties).includes(region))).slice(0, 5).map(h => ({ date: h.date, name: text(h.name) }));
+  function readRate(j, code) { const r = num(j && j.rates && j.rates[code]); return r === null ? null : { rate: r, date: text(j.date) }; }
+  const readQuakes = (j, p) => list(j && j.features).map(f => {
+    const q = f.properties || {}, at = (f.geometry && f.geometry.coordinates) || [];
+    return num(q.mag) === null || num(at[0]) === null || num(at[1]) === null ? null : { mag: q.mag, where: text(q.place), time: num(q.time), url: safeUrl(q.url), lat: at[1], lon: at[0], km: km(p, { lat: at[1], lon: at[0] }) };
+  }).filter(Boolean).sort((a, b) => b.mag - a.mag);
+  const readEvents = (j, p) => list(j && j.events).map(e => {
+    const g = list(e.geometry).filter(x => Array.isArray(x.coordinates) && num(x.coordinates[0]) !== null && num(x.coordinates[1]) !== null).pop();
+    if (!g) return null;
+    const at = { lon: g.coordinates[0], lat: g.coordinates[1] };
+    return { name: text(e.title), kind: text(e.categories && e.categories[0] && e.categories[0].title), url: safeUrl(e.link), lat: at.lat, lon: at.lon, km: km(p, at) };
+  }).filter(Boolean).sort((a, b) => a.km - b.km);
+  function readKp(j) { const last = list(j).filter(x => x && num(x.Kp) !== null).pop(); return last ? { kp: last.Kp, time: last.time_tag } : null; }
+  const readLaunches = j => list(j && j.results).map(x => ({ name: text(x.name), when: Date.parse(x.net), status: text(x.status && x.status.abbrev) })).filter(x => x.name && x.when);
+  const readStation = (j, p) => (j && num(j.latitude) !== null && num(j.longitude) !== null ? { lat: j.latitude, lon: j.longitude, km: km(p, { lat: j.latitude, lon: j.longitude }) } : null);
+  const plain = s => String(s).replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]*>/g, '').replace(/&(amp|lt|gt|quot|#039|nbsp);/g, (m, k) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#039': "'", nbsp: ' ' })[k]);
+  const readNews = j => list(j && j.news).map(x => text(plain(x.story || ''))).filter(Boolean).slice(0, 6);
+  function readAirport(j) {
+    const b = list(j && j.results && j.results.bindings)[0];
+    return b && b.iata && /^[A-Z]{3}$/.test(b.iata.value) ? { iata: b.iata.value, name: text(b.l && b.l.value), km: Number(b.d && b.d.value) || 0 } : null;
+  }
+
+  const api = { HOSTS, urls, km, project, safeUrl, readReverse, readEssentials, readWiki, emergency, readCountry, readHolidays, readRate, readQuakes, readEvents, readKp, readLaunches, readStation, readNews, readAirport };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DDFeeds = api;
+})(this);
+</script>
+<script>
+/* The Nearby, Country, World and Skies views. A view asks its services only when it is open. Service text goes in as text nodes. */
+(function () {
+  'use strict';
+  const F = window.DDFeeds, A = window.DDApi, $ = id => document.getElementById(id), HOUR = 3600e3;
+  const VIEWS = ['weather', 'nearby', 'country', 'world', 'skies'], PEEPER = 'https://shfqrkhn.github.io/planepeeper/';
+  const mk = (referrer, limit) => A.client({ timeout: limit, fetch: (u, o) => fetch(u, Object.assign({}, o, { referrerPolicy: referrer })) });
+  const quiet = mk('no-referrer', 25000), named = mk('origin', 15000);      // OpenStreetMap's search asks callers to say which site they are
+  const WHY = { offline: 'No connection.', slow: 'No answer in time.', busy: 'The service is busy. Try again in a minute.', server: 'The service had a problem.', bad: 'The answer could not be read.' };
+  let view = 'weather', place = null, miles = false, demo = false;
+  const kept = {};                                                          // this visit only: address -> answer
+
+  function h(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    for (const k in attrs || {}) if (attrs[k] !== null && attrs[k] !== undefined && attrs[k] !== false) e.setAttribute(k, attrs[k]);
+    e.append(...kids.filter(k => k !== null && k !== undefined && k !== false)); return e;
+  }
+  const link = (href, text) => (F.safeUrl(href) ? h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text) : text);
+  const far = v => { const x = miles ? v * 0.621371 : v; return (x < 10 ? x.toFixed(1) : Math.round(x).toLocaleString('en')) + (miles ? ' mi' : ' km'); };
+  const day = t => new Intl.DateTimeFormat('en', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(t);
+  const rows = items => h('ul', { class: 'feed' }, ...items.map(i => h('li', null, ...i)));
+  const none = text => h('p', { class: 'mut' }, text);
+
+  async function get(client, url, ttl) {
+    const c = kept[url];
+    if (c && Date.now() - c.at < ttl) return c.body;
+    const body = await client.get(url);
+    kept[url] = { at: Date.now(), body };
+    return body;
+  }
+  // One card: says it is loading, then shows the answer or why not. A late answer for a place no longer shown is dropped.
+  async function card(id, job) {
+    const box = $(id), mine = box.dataset.turn = String(Number(box.dataset.turn || 0) + 1);
+    box.replaceChildren(none('Loading…'));
+    let out;
+    try { out = [].concat(await job()).filter(Boolean); } catch (e) {
+      const b = h('button', { type: 'button', class: 'btn' }, 'Retry'); b.addEventListener('click', () => card(id, job));
+      out = [h('p', { class: 'msg' }, h('span', null, WHY[e.kind] || WHY.bad), b)];
+    }
+    if (box.dataset.turn === mine) box.replaceChildren(...out);
+  }
+
+  const load = {
+    nearby() {
+      const p = place;
+      card('nb-where', async () => {
+        const r = F.readReverse(await get(named, F.urls.reverse(p), 24 * HOUR));
+        return r.ladder.length ? rows(r.ladder.map(x => [h('small', null, x[0] + ' '), x[1]])) : none('No address name found for this spot.');
+      });
+      card('nb-need', async () => {
+        const groups = F.readEssentials(await get(quiet, F.urls.essentials(p), 24 * HOUR), p);
+        return groups.length ? groups.map(g => h('div', null, h('h3', null, g.label), rows(g.list.map(x => [link(x.url, x.name), ' ' + far(x.km)])))) : none('OpenStreetMap lists none of these within 3 km.');
+      });
+      card('nb-wiki', async () => {
+        const got = F.readWiki(await get(quiet, F.urls.wiki(p), 24 * HOUR));
+        return got.length ? rows(got.map(x => [link(x.url, x.name), ' ' + far(x.km)])) : none('No encyclopedia places within 5 km.');
+      });
+    },
+    async country() {
+      const p = place; let cc = p.cc, region = null;
+      $('co-sos').replaceChildren(none('Finding the country…'));
+      if (!cc) { try { cc = F.readReverse(await get(named, F.urls.reverse(p), 24 * HOUR)).cc; } catch (e) { cc = null; } }
+      if (p !== place) return;
+      const sos = F.emergency(cc), name = cc ? new Intl.DisplayNames(['en'], { type: 'region' }).of(cc) : '';
+      $('co-h').textContent = name || 'Country';
+      $('co-sos').replaceChildren(...(sos ? [rows(sos.numbers.map(n => [h('a', { href: 'tel:' + n[0], class: 'sos' }, n[0]), ' ' + n[1]])), h('p', { class: 'mut' }, 'Checked 2026-12 against: ', ...sos.sources.flatMap((s, i) => [i ? ', ' : '', link(s[1], s[0])]))] : [none('No checked emergency numbers for this country. 112 works from many mobile phones; confirm locally.')]));
+      $('co-links').replaceChildren(rows([[link('https://travel.gc.ca/travelling/advisories', 'Travel advice (Government of Canada)')], [link('https://news.google.com/search?q=' + encodeURIComponent(p.name + (name ? ' ' + name : '')), 'News search for ' + p.name)]]));
+      if (!cc) { for (const id of ['co-facts', 'co-days']) card(id, async () => none('The country of this place is not known.')); return; }
+      card('co-facts', async () => {
+        const c = F.readCountry(await get(quiet, F.urls.country(cc), 24 * HOUR));
+        const out = [[h('small', null, 'Capital '), c.capital || 'not listed'], c.people ? [h('small', null, 'People '), c.people.toLocaleString('en')] : null, c.currency ? [h('small', null, 'Money '), c.currency] : null].filter(Boolean);
+        if (c.currency && c.currency !== 'USD') {
+          try { const r = F.readRate(await get(quiet, F.urls.rate(c.currency), 6 * HOUR), c.currency); if (r) out.push([h('small', null, '1 US dollar '), r.rate.toLocaleString('en', { maximumFractionDigits: 4 }) + ' ' + c.currency + ' (European Central Bank, ' + r.date + ')']); } catch (e) { /* not every currency has a rate */ }
+        }
+        return rows(out);
+      });
+      card('co-days', async () => {
+        try { const r = F.readReverse(await get(named, F.urls.reverse(p), 24 * HOUR)); const x = kept[F.urls.reverse(p)].body.address || {}; region = r.cc === cc ? x['ISO3166-2-lvl4'] || null : null; } catch (e) { /* national holidays still show */ }
+        const got = F.readHolidays(await get(quiet, F.urls.holidays(cc), 24 * HOUR), new Date().toLocaleDateString('en-CA'), region);
+        return got.length ? rows(got.map(x => [x.date + ' ', x.name])) : none('No holiday list for this country.');
+      });
+    },
+    world() {
+      const p = place || { lat: 0, lon: 0 }, dist = x => (place ? ', ' + far(x.km) + ' away' : ''), dots = { quake: [], event: [] };
+      const map = () => drawMap(dots);
+      map();
+      card('wo-quakes', async () => {
+        const got = F.readQuakes(await get(quiet, F.urls.quakes(), HOUR / 4), p); dots.quake = got; map();
+        return got.length ? rows(got.slice(0, 6).map(x => [h('b', null, 'M' + x.mag.toFixed(1) + ' '), link(x.url, x.where), dist(x)])) : none('None of magnitude 4.5 or more in the past day.');
+      });
+      card('wo-events', async () => {
+        const got = F.readEvents(await get(quiet, F.urls.events(), HOUR), p); dots.event = got; map();
+        return got.length ? rows(got.slice(0, 8).map(x => [h('small', null, x.kind + ' '), link(x.url, x.name), dist(x)])) : none('No open events reported.');
+      });
+      card('wo-sky', async () => {
+        const k = F.readKp(await get(quiet, F.urls.kp(), HOUR));
+        return k ? h('p', null, 'Planetary K index ' + k.kp.toFixed(1) + ' of 9. ' + (k.kp >= 5 ? 'Geomagnetic storm: northern or southern lights may reach further than usual.' : 'No geomagnetic storm.')) : none('No space weather reading.');
+      });
+      card('wo-launch', async () => {
+        const got = F.readLaunches(await get(quiet, F.urls.launches(), HOUR));
+        return got.length ? rows(got.map(x => [day(x.when) + ' ', x.name, ' (' + x.status + ')'])) : none('No upcoming launches listed.');
+      });
+      card('wo-news', async () => {
+        const got = F.readNews(await get(quiet, F.urls.news(new Date().toISOString().slice(0, 10)), HOUR));
+        return got.length ? rows(got.map(x => [x])) : none('Today’s news list is not out yet.');
+      });
+    },
+    skies() {
+      const p = place;
+      card('sk-air', async () => {
+        const a = F.readAirport(await get(quiet, F.urls.airport(p), 24 * HOUR));
+        if (!a) return none('No airport with a code within 150 km.');
+        const open = h('button', { type: 'button', class: 'btn main' }, 'Show live flights');
+        open.addEventListener('click', () => { open.remove(); $('sk-map').replaceChildren(h('iframe', { src: PEEPER + '?city=' + a.iata, title: 'PlanePeeper live flight map near ' + a.name, class: 'peeper', loading: 'lazy' })); });
+        return [h('p', null, 'Main airport for this area: ' + a.name + ' (' + a.iata + '), ' + far(a.km) + '.'), h('p', { class: 'row' }, open, link(PEEPER + '?city=' + a.iata, 'Open PlanePeeper full screen'))];
+      });
+      card('sk-iss', async () => {
+        const s = F.readStation(await get(quiet, F.urls.station(), 30e3), p);
+        return s ? h('p', null, 'The International Space Station is over ' + Math.abs(s.lat).toFixed(0) + '° ' + (s.lat >= 0 ? 'N' : 'S') + ', ' + Math.abs(s.lon).toFixed(0) + '° ' + (s.lon >= 0 ? 'E' : 'W') + ', ' + far(s.km) + ' from here along the ground.') : none('No station position.');
+      });
+    }
+  };
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  function drawMap(dots) {
+    const W = 360, H = 180, g = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'World map with a dot for each earthquake and natural event listed below, and a ring for your place.' });
+    const at = (lat, lon) => F.project(lat, lon, W, H).map(v => Math.round(v * 10) / 10);
+    for (const ring of window.DDLand) {
+      let d = '';
+      for (let i = 0; i < ring.length; i += 2) d += (i ? 'L' : 'M') + at(ring[i + 1], ring[i]).join(' ');
+      g.append(svg('path', { class: 'land', d: d + 'Z' }));
+    }
+    for (const q of dots.event) { const [cx, cy] = at(q.lat, q.lon); g.append(svg('circle', { class: 'dot event', cx, cy, r: 2 })); }
+    for (const q of dots.quake) { const [cx, cy] = at(q.lat, q.lon); g.append(svg('circle', { class: 'dot quake', cx, cy, r: Math.max(1.5, q.mag - 3) })); }
+    if (place) { const [cx, cy] = at(place.lat, place.lon); g.append(svg('circle', { class: 'me', cx, cy, r: 4 })); }
+    $('wo-map').replaceChildren(g);
+  }
+
+  let shown = '';
+  function open(force) {
+    for (const v of VIEWS) { $('view-' + v).hidden = v !== view; const tab = $('tab-' + v); if (v === view) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current'); }
+    if (view === 'weather') return;
+    const need = view !== 'world' && (!place || demo), body = $('view-' + view);
+    const note = body.querySelector('.need'); if (note) { note.hidden = !need; note.textContent = demo ? 'This view is off in the demo.' : 'Pick a place on the Weather view first.'; }
+    for (const c of body.querySelectorAll('.card')) c.hidden = need;
+    if (demo || need) return;
+    const key = view + (place ? place.lat + ',' + place.lon : '');
+    if (key === shown && !force) return;
+    shown = key; load[view]();
+  }
+  function hashView() { const v = location.hash.slice(1); view = VIEWS.includes(v) ? v : 'weather'; open(false); }
+  for (const v of VIEWS) $('tab-' + v).addEventListener('click', () => { view = v; history.replaceState(history.state, '', v === 'weather' ? location.pathname + location.search : '#' + v); open(false); });
+  window.addEventListener('hashchange', hashView);
+  window.DDAround = {                                                       // the weather screen says which place is shown, each time it draws
+    set(p, units, isDemo) {
+      const moved = !p !== !place || (p && place && (p.lat !== place.lat || p.lon !== place.lon)) || isDemo !== demo || (units === 'f') !== miles;
+      place = p; miles = units === 'f'; demo = isDemo;
+      if (moved) { shown = ''; open(false); }
+    }
+  };
+  hashView();
+})();
+</script>
+<script>
 /* DrizzleDiva screen. All service text goes in as text nodes, never as markup. */
 (function () {
   'use strict';
@@ -1306,6 +1633,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   }
   function draw() {
     const p = place(), d = p && data(p.id), t = now();
+    window.DDAround.set(p, state.units, demo);
     show($('first'), !p); for (const id of ['today', 'hours', 'week', 'glimmer', 'gusty', 'years', 'play']) show($(id), !!p);
     drawPlay(p);
     say($('store-msg'), blocked ? 'This browser is not saving data, so your places last only for this visit.' : '');
@@ -1627,7 +1955,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
       const places = b.places.map(L.place);
       set(Object.assign({}, b, { places, log: b.log && L.cleanLog(places, b.log) }));   // a copy without a log leaves the log as it is
       say($('bk-msg'), 'Restored ' + b.places.length + (b.places.length === 1 ? ' place' : ' places') + ' and your settings.', 'Undo', () => { set(before); say($('bk-msg'), 'Put back what you had before.'); });
-    } catch (e) { say($('bk-msg'), 'That file is not a DrizzleDiva copy. Nothing was changed.'); }
+    } catch (e) { say($('bk-msg'), 'That file is not a NosyNarwhal copy. Nothing was changed.'); }
   }
 
   function safariTab() {

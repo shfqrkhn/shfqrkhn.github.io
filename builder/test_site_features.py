@@ -62,6 +62,7 @@ class SiteFeatures(OfflineFiles):
 
     def test_an_outside_app_can_be_pinned_and_still_opens_outside(self):
         page = self.page("#apps")
+        page.locator('#panel-apps details[data-s="archive"] > summary').click()
         page.locator('#panel-apps button.pin[data-id="planepeeper-flight-map"]').click()
         link = page.locator('#yoursRows a.tile[data-id="planepeeper-flight-map"]')
         self.assertEqual(link.get_attribute("target"), "_blank")

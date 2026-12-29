@@ -135,6 +135,7 @@
   }
   function draw() {
     const p = place(), d = p && data(p.id), t = now();
+    window.DDAround.set(p, state.units, demo);
     show($('first'), !p); for (const id of ['today', 'hours', 'week', 'glimmer', 'gusty', 'years', 'play']) show($(id), !!p);
     drawPlay(p);
     say($('store-msg'), blocked ? 'This browser is not saving data, so your places last only for this visit.' : '');
@@ -456,7 +457,7 @@
       const places = b.places.map(L.place);
       set(Object.assign({}, b, { places, log: b.log && L.cleanLog(places, b.log) }));   // a copy without a log leaves the log as it is
       say($('bk-msg'), 'Restored ' + b.places.length + (b.places.length === 1 ? ' place' : ' places') + ' and your settings.', 'Undo', () => { set(before); say($('bk-msg'), 'Put back what you had before.'); });
-    } catch (e) { say($('bk-msg'), 'That file is not a DrizzleDiva copy. Nothing was changed.'); }
+    } catch (e) { say($('bk-msg'), 'That file is not a NosyNarwhal copy. Nothing was changed.'); }
   }
 
   function safariTab() {
