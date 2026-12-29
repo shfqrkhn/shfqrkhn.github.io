@@ -50,6 +50,7 @@ class SifterDiscovery(OfflineFiles):
         p.fill("#search", archived[0])
         self.wait(p, "[...document.querySelectorAll('.repo-row')].some(e => e.textContent.includes(%r))" % archived[0])
         p.fill("#search", "")
+        self.wait(p, "document.querySelector('#matchCount').textContent.startsWith(%r)" % format(len(rows) - len(archived), ","))
         p.click("details summary >> text=filters") if not p.is_visible("#stance") else None
         p.select_option("#stance", "historical_archive")
         self.wait(p, "document.querySelector('#matchCount').textContent.startsWith(%r)" % format(len(archived), ","))
