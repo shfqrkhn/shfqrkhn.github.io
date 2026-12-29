@@ -1,10 +1,12 @@
-"""PuzzlePlatypus source page, served as is over a local port, so its own CSP applies. Synthetic data."""
+"""PuzzlePlatypus source page, served as is over a local port, so its own CSP applies. Synthetic data.
+
+YarnYeti is served next to it: the games that moved here keep their saved data in YarnYeti's key."""
 import base64
 import functools
 import hashlib
 import json
 import re
-import shutil
+import sys
 import tempfile
 import threading
 import unittest
@@ -13,9 +15,30 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vendor_inline import expand_source  # noqa: E402
+
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-GAME-PuzzlePlatypus-v0.1.0.html"
+YARN = SOURCE.with_name("APPS-GAME-YarnYeti-v0.1.0.html")
 STORE = "omn.games.puzzleplatypus.v1"
-TABS = ("Sudoku", "Reversi", "Nonogram", "Memory", "Words", "Crossword", "Mines", "Action", "Cube", "Spot")
+GAMES = "omn.games.yarnyeti.v1"
+# a short Bagh Chal game in which the goats block all four tigers (goat moves: point; tiger moves: from*25+to)
+GOATS_WIN = [10, 618, 22, 516, 17, 463, 14, 333, 18, 412, 24, 202, 8, 306, 12, 53, 13, 161, 9, 1, 2, 25, 1, 281, 5, 157, 6]
+# what an earlier YarnYeti saved: a story and a tale that stay there, and games that are played here now
+OLD_YARN = {"app": "yarnyeti", "schema": 1, "story": {"lines": ["Old line"], "done": False}, "ttt": [4, 0], "four": [3],
+            "sketch": ["AAzz"], "pebbles": {"go": [24], "ur": [4], "bagh": [1]},
+            "tale": {"title": "Cave", "scenes": [{"text": "Dark.", "choices": []}]}}
+
+
+def pack(value):
+    raw = value if isinstance(value, str) else json.dumps(value)
+    return "#y1." + base64.urlsafe_b64encode(raw.encode()).decode().rstrip("=")
+
+
+def unpack(link):
+    text = link.split("#y1.")[1]
+    return json.loads(base64.urlsafe_b64decode(text + "=" * (-len(text) % 4)))
+TABS = ("Sudoku", "Reversi", "Nonogram", "Memory", "Words", "Crossword", "Mines", "Action", "Cube", "Spot", "Games", "Boards")
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -113,12 +136,15 @@ class PuzzlePlatypus(unittest.TestCase):
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
-        shutil.copy(SOURCE, Path(temp.name) / "index.html")
+        for name, source in (("puzzleplatypus", SOURCE), ("yarnyeti", YARN)):
+            (Path(temp.name) / name).mkdir()
+            (Path(temp.name) / name / "index.html").write_text(expand_source(source), "utf8", newline="\n")
         server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=temp.name))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.server_close)
         cls.addClassCleanup(server.shutdown)
-        cls.url = "http://127.0.0.1:%d/" % server.server_address[1]
+        cls.root = "http://127.0.0.1:%d/" % server.server_address[1]
+        cls.url = cls.root + "puzzleplatypus/"
         pw = sync_playwright().start()
         cls.addClassCleanup(pw.stop)
         cls.browser = pw.chromium.launch()
@@ -132,9 +158,10 @@ class PuzzlePlatypus(unittest.TestCase):
         page.set_default_timeout(4000)
         page.on("console", lambda m: m.type == "error" and self.errors.append(m.text))
         page.on("pageerror", lambda e: self.errors.append(str(e)))
-        page.on("request", lambda r: r.url.startswith((self.url, "data:", "blob:"))
+        page.on("request", lambda r: r.url.startswith((self.root, "data:", "blob:"))
                 or self.errors.append("request " + r.url))
-        page.on("dialog", lambda d: d.accept())
+        self.answer = True
+        page.on("dialog", lambda d: d.accept() if self.answer else d.dismiss())
         page.goto(self.url)
 
     def tearDown(self):
@@ -173,7 +200,7 @@ class PuzzlePlatypus(unittest.TestCase):
             {"name": "synthetic.json", "mimeType": "application/json", "buffer": raw.encode()})
 
     def test_page_rules(self):
-        text = SOURCE.read_text("utf8").replace("\r\n", "\n")
+        text = expand_source(SOURCE).replace("\r\n", "\n")
         self.assertEqual(text.count('href="../"'), 1)
         self.assertIn("default-src 'none'", text)
         for tag, name in (("style", "style-src"), ("script", "script-src")):
@@ -631,11 +658,12 @@ class PuzzlePlatypus(unittest.TestCase):
 
     def test_fits_narrow_screen_in_light_and_dark(self):
         for name, button in zip(TABS, ("New sudoku", "New game", "New nonogram", "Deal cards", "New word search",
-                                      "New crossword", "New minefield", "Start pouncing", "Scramble", "New pictures")):
+                                      "New crossword", "New minefield", "Start pouncing", "Scramble", "New pictures", None, None)):
             self.click(name)
             if name == "Nonogram":
                 self.page.select_option("#ng-size", "10")
-            self.click(button)
+            if button:
+                self.click(button)
         for dark in (False, True):
             if dark:
                 self.page.locator("#look").click()
@@ -651,6 +679,292 @@ class PuzzlePlatypus(unittest.TestCase):
                 unnamed = self.page.evaluate("""() => [...document.querySelectorAll('input,select,textarea')]
                     .filter(e => !e.labels.length && !e.getAttribute('aria-label')).map(e => e.outerHTML)""")
                 self.assertEqual(unnamed, [], name)
+
+    def test_old_board_games_keep_full_size_points_on_a_phone(self):
+        self.page.set_viewport_size({"width": 390, "height": 844})
+        self.click("Boards")
+        for dark in (False, True):
+            if dark:
+                self.page.locator("#look").click()
+            for kind in ("ur", "bagh", "go"):
+                self.page.select_option("#boardKind", kind)
+                self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390, kind)
+                self.assertEqual(self.page.eval_on_selector_all("#board button", "es => es.filter(e => e.getBoundingClientRect().width < 43.5 || e.getBoundingClientRect().height < 43.5).length"), 0, kind)
+
+    # ----- the games that came from YarnYeti: same saved key, same links, same rules -----
+    def raw(self):
+        return self.page.evaluate("k => localStorage.getItem(k)", GAMES)
+
+    def yarn(self):
+        return json.loads(self.raw())
+
+    def seed(self, value):
+        raw = value if isinstance(value, str) else json.dumps(value)
+        self.page.evaluate("([k, v]) => localStorage.setItem(k, v)", [GAMES, raw])
+        self.page.reload()
+
+    def text(self, selector):
+        return self.page.locator(selector).inner_text()
+
+    def follow(self, fragment):
+        self.page.evaluate("() => { document.getElementById('msg').textContent = ''; }")
+        self.page.goto(self.url + fragment)
+        self.page.wait_for_function("() => document.getElementById('msg').textContent && !location.hash")
+
+    def marks(self):
+        return self.page.eval_on_selector_all("#ttt button", "els => els.map(e => e.textContent || '.').join('')")
+
+    def square(self, n):
+        self.page.locator("#ttt button").nth(n).click(force=True)  # a taken cell is aria-disabled
+
+    def board(self, kind):
+        self.click("Boards")
+        self.page.select_option("#boardKind", kind)
+
+    def point(self, row, col):
+        self.page.locator("#board button").nth((row - 1) * self.side + col - 1).click(force=True)
+
+    def moves(self, kind):
+        return self.yarn()["pebbles"][kind]
+
+    def test_saved_yarnyeti_games_show_and_the_rest_is_untouched(self):
+        self.seed(OLD_YARN)
+        self.click("Games")
+        self.assertEqual(self.marks(), "O...X....")
+        self.assertEqual(self.page.eval_on_selector_all("#four td", "es => es.map(e => e.textContent).join('')"), "X")
+        self.board("go")
+        self.assertIn("White to play", self.text("#boardState"))
+        self.board("bagh")
+        self.assertIn("Tigers to play", self.text("#boardState"))
+        self.assertEqual(json.loads(self.raw()), OLD_YARN)     # looking writes nothing
+        self.click("Games")
+        self.square(8)
+        self.assertEqual(self.yarn(), {**OLD_YARN, "ttt": [4, 0, 8]})
+
+    def test_older_saved_data_without_board_games_still_loads(self):
+        old = {"app": "yarnyeti", "schema": 1, "story": {"lines": ["Old line"], "done": False}, "ttt": [4], "four": [],
+               "tale": {"title": "", "scenes": [{"text": "", "choices": []}]}}
+        self.seed(old)
+        self.assertEqual(self.msg(), "")
+        self.board("ur")
+        self.page.evaluate("() => { Math.random = () => 0.1; }")
+        self.click("Roll dice")
+        self.assertEqual(self.yarn(), {**old, "pebbles": {"go": [], "ur": [4], "bagh": []}})
+
+    def test_first_move_makes_data_yarnyeti_accepts(self):
+        self.click("Games")
+        self.square(4)
+        self.assertEqual(self.yarn()["ttt"], [4])
+        self.page.goto(self.root + "yarnyeti/")
+        self.assertEqual(self.page.locator("#kept").inner_text(), "")
+
+    def test_games_back_up_and_restore_with_the_puzzles(self):
+        self.seed(OLD_YARN)
+        copy = self.backup()
+        self.assertEqual(copy["games"], {k: OLD_YARN[k] for k in ("ttt", "four", "pebbles")})
+        self.click("Games")
+        self.click("Clear tic-tac-toe")
+        self.restore(copy)
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('restored')")
+        self.assertEqual(self.yarn(), OLD_YARN)
+        self.page.evaluate("() => document.getElementById('msg').textContent = ''")
+        self.restore({**copy, "games": {**copy["games"], "ttt": [0, 0]}})
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('not restored')")
+        self.assertEqual(self.yarn(), OLD_YARN)
+
+    def test_a_copy_without_games_leaves_games_alone(self):
+        old = {"app": "puzzleplatypus", "schema": 1, "myWords": "kept", "sudoku": None, "reversi": None,
+               "nono": None, "memory": None, "words": None}
+        self.seed(OLD_YARN)
+        self.restore(old)
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('restored')")
+        self.assertEqual(self.yarn(), OLD_YARN)
+
+    def test_old_yarnyeti_backup_imports_its_games_only(self):
+        self.click("Words")
+        self.page.fill("#ws-words", "OTTER")
+        self.click("New word search")
+        puzzles = self.saved()
+        older = {k: v for k, v in OLD_YARN.items() if k not in ("sketch", "pebbles")}
+        self.restore(older)
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('restored')")
+        self.assertEqual(self.yarn()["ttt"], [4, 0])
+        self.assertEqual(self.yarn()["story"], {"lines": [], "done": False})   # stories are restored in YarnYeti
+        self.assertEqual(self.saved(), puzzles)
+        self.page.evaluate("() => document.getElementById('msg').textContent = ''")
+        self.restore({**OLD_YARN, "four": [0] * 7})
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('not restored')")
+        self.assertEqual(self.yarn()["four"], [3])
+
+    def test_delete_all_clears_games_and_keeps_yarnyeti_stories(self):
+        self.seed(OLD_YARN)
+        self.click("Delete all")
+        self.assertEqual(self.yarn(), {**OLD_YARN, "ttt": [], "four": [], "pebbles": {"go": [], "ur": [], "bagh": []}})
+        self.click("Games")
+        self.square(4)
+        self.seed({**self.yarn(), "story": {"lines": [], "done": False}, "sketch": [],
+                   "tale": {"title": "", "scenes": [{"text": "", "choices": []}]}})
+        self.click("Delete all")
+        self.assertIsNone(self.raw())
+
+    def test_unreadable_games_data_is_copied_aside_first(self):
+        self.seed("{not json")
+        self.assertIn("could not be read", self.msg())
+        self.click("Games")
+        self.square(4)
+        self.assertEqual(self.page.evaluate("k => localStorage.getItem(k + '.unread')", GAMES), "{not json")
+        self.assertEqual(self.yarn()["ttt"], [4])
+        self.seed("{second bad")
+        self.click("Games")
+        self.square(4)
+        self.assertEqual(self.raw(), "{second bad")
+        self.assertIn("Could not save", self.msg())
+
+    def test_another_tab_games_are_not_overwritten_but_a_story_edit_merges(self):
+        self.seed(OLD_YARN)
+        self.click("Games")
+        story = {**OLD_YARN, "story": {"lines": ["New line"], "done": False}}
+        self.page.evaluate("([k, v]) => localStorage.setItem(k, v)", [GAMES, json.dumps(story)])
+        self.square(8)
+        self.assertEqual(self.yarn(), {**story, "ttt": [4, 0, 8]})
+        theirs = {**story, "ttt": [1]}
+        self.page.evaluate("([k, v]) => localStorage.setItem(k, v)", [GAMES, json.dumps(theirs)])
+        self.square(2)
+        self.assertEqual(self.yarn(), theirs)
+        self.assertIn("another tab", self.msg())
+        self.assertEqual(self.marks(), ".X.......")
+
+    def test_old_yarnyeti_game_links_arrive_here(self):
+        self.page.goto(self.root + "yarnyeti/" + pack({"k": "four", "moves": [3]}))
+        self.page.wait_for_url(self.url)
+        self.page.wait_for_function("() => document.getElementById('msg').textContent !== ''")
+        self.assertEqual(self.yarn()["four"], [3])
+        self.page.goto(self.root + "yarnyeti/")
+        self.page.fill("#paste", "https://example.invalid/x/" + pack({"k": "go", "moves": [24]}))
+        self.click("Open link")
+        self.page.wait_for_url(self.url)
+        self.page.wait_for_function("() => document.getElementById('msg').textContent !== ''")
+        self.assertEqual(self.moves("go"), [24])
+
+    def test_tictactoe_by_link(self):
+        self.click("Games")
+        self.square(4)
+        self.assertEqual(self.page.evaluate("document.activeElement.textContent"), "X")
+        self.square(4)
+        self.assertEqual(self.yarn()["ttt"], [4])
+        self.page.locator("#tttShare").click()
+        link = self.page.input_value("#tttLink")
+        self.assertTrue(link.startswith(self.url + "#y1."))
+        self.assertEqual(unpack(link), {"k": "ttt", "moves": [4]})
+        self.follow(pack({"k": "ttt", "moves": [4, 0, 3, 1, 5]}))
+        self.assertEqual(self.marks(), "OO.XXX...")
+        self.assertIn("X wins", self.text("#tttState"))
+        self.square(8)
+        self.assertEqual(len(self.yarn()["ttt"]), 5)
+        self.answer = False
+        self.follow(pack({"k": "ttt", "moves": [8]}))
+        self.assertEqual(len(self.yarn()["ttt"]), 5)
+        self.answer = True
+        self.follow(pack({"k": "ttt", "moves": [8]}))
+        self.assertEqual(self.yarn()["ttt"], [8])
+        self.click("Clear tic-tac-toe")
+        self.click("Games")
+        self.page.fill("#paste", link)
+        self.click("Open link")
+        self.assertEqual(self.yarn()["ttt"], [4])
+
+    def test_four_in_a_row(self):
+        self.click("Games")
+        for column in (1, 2, 1, 2, 1, 2, 1):
+            self.click("Drop in column %d" % column)
+        self.assertIn("X wins", self.text("#fourState"))
+        self.page.locator("#drop2").click(force=True)
+        self.assertEqual(self.yarn()["four"], [0, 1, 0, 1, 0, 1, 0])
+        self.click("Clear four-in-a-row")
+        for _ in range(7):
+            self.page.locator("#drop0").click(force=True)
+        self.assertEqual(len(self.yarn()["four"]), 6)
+        self.click("Make four-in-a-row link")
+        self.assertEqual(unpack(self.page.input_value("#fourLink"))["moves"], [0] * 6)
+
+    def test_broken_game_links_change_nothing(self):
+        self.seed(OLD_YARN)
+        before = self.raw()
+        ok = {"k": "ttt", "moves": [4]}
+        for fragment in (
+                "#y1.", "#y1.!!!!", "#y1.abc", pack("not json"), pack("[]"), pack({"k": "other"}),
+                pack({**ok, "moves": [9]}), pack({**ok, "moves": [1, 1]}), pack({**ok, "extra": 1}),
+                pack({**ok, "moves": [0, 3, 1, 4, 2, 5]}), pack({"k": "four", "moves": [0] * 7}),
+                pack({"k": "story", "lines": [], "done": False}),
+                pack({"k": "go", "moves": [1] * 70000})):
+            self.follow(fragment)
+            self.assertIn("broken", self.msg(), fragment[:60])
+            self.assertEqual(self.raw(), before, fragment[:60])
+
+    def test_go_capture_ko_suicide_and_score(self):
+        self.board("go")
+        self.side = 7
+        for n in (1, 2, 7, 10, 15, 16, 48, 8, 9):
+            self.point(n // 7 + 1, n % 7 + 1)
+        self.assertIn("empty", self.page.locator("#board button").nth(8).get_attribute("aria-label"))
+        self.assertIn("White to play", self.text("#boardState"))
+        self.point(2, 2)  # ko: may not take straight back
+        self.assertEqual(len(self.moves("go")), 9)
+        self.click("Clear board")
+        for n in (1, 40, 7):
+            self.point(n // 7 + 1, n % 7 + 1)
+        self.point(1, 1)  # suicide
+        self.assertEqual(self.moves("go"), [1, 40, 7])
+        self.click("Clear board")
+        self.point(4, 4)
+        self.click("Pass")
+        self.click("Pass")
+        self.assertIn("Black wins", self.text("#boardState"))
+        self.assertIn("49 to 7.5", self.text("#boardState"))
+        self.click("Make board link")
+        self.assertEqual(unpack(self.page.input_value("#boardLink")), {"k": "go", "moves": [24, 49, 49]})
+
+    def test_ur_dice_rosette_capture_and_exit(self):
+        self.board("ur")
+        self.page.evaluate("() => { Math.random = () => 0.1; }")   # every die comes up: a roll of 4
+        self.click("Roll dice")
+        self.assertEqual(self.moves("ur"), [4])
+        self.click("Bring a new piece to square 4")
+        self.assertIn("Sun to roll", self.text("#boardState"))     # rosette: again
+        self.follow(pack({"k": "ur", "moves": [4, 0, 1, 4, 4, 0, 1, 4]}))
+        self.assertIn("Sun to roll", self.text("#boardState"))
+        self.assertIn("Sun: 7 waiting", self.text("#boardScore"))
+        self.page.evaluate("() => { Math.random = () => 0.9; }")   # a roll of 0: the turn passes
+        self.click("Roll dice")
+        self.assertIn("Moon to roll", self.text("#boardState"))
+        # Sun runs one piece to square 12 while Moon keeps rolling 0; home needs exactly 3
+        self.follow(pack({"k": "ur", "moves": [4, 0, 4, 4, 4, 8, 0, 4]}))
+        self.assertIn("Sun to move", self.text("#boardState"))
+        self.assertEqual(self.page.get_by_role("button", name="Move the piece on square 12 home").count(), 0)
+        self.follow(pack({"k": "ur", "moves": [4, 0, 4, 4, 4, 8, 0, 3]}))
+        self.click("Move the piece on square 12 home")
+        self.assertIn("1 home", self.text("#boardScore"))
+
+    def test_ur_broken_moves_are_refused(self):
+        self.seed(OLD_YARN)
+        before = self.raw()
+        for moves in ([5], [4, 3], [1, 0, 2, 9], [4, 4]):
+            self.follow(pack({"k": "ur", "moves": moves}))
+            self.assertIn("broken", self.text("#msg"), moves)
+            self.assertEqual(self.raw(), before)
+
+    def test_bagh_chal_capture_and_goats_win(self):
+        self.board("bagh")
+        self.side = 5
+        self.point(1, 2)                       # goat beside the tiger at 1,1
+        self.point(1, 1)
+        self.point(1, 3)                       # tiger jumps it
+        self.assertEqual(self.moves("bagh"), [1, 2])
+        self.assertIn("1 of 5 goats taken", self.text("#boardScore"))
+        self.follow(pack({"k": "bagh", "moves": GOATS_WIN}))
+        self.assertIn("Goats win", self.text("#boardState"))
+        self.follow(pack({"k": "bagh", "moves": [0]}))   # a goat cannot go on a tiger
+        self.assertIn("broken", self.text("#msg"))
 
 
 if __name__ == "__main__":

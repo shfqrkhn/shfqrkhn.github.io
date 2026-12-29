@@ -31,6 +31,7 @@ RETIRING = {
     "fixturefortune-predictions": ["wc26_data", "wc26_picks", "fifawcsim.look"],
     "yapyard-ai-chat": ["omn.apps.promptpantry-library.v1", "omn.apps.promptpantry-library.v1_backup_1", "byok-chat-state-v1", "modeltab-state-v1"],
     "sourcesifter-github-catalogue": ["sourcesifter.trials.v1", "ghOmniTheme"],
+    "ditherdodo": ["omn.apps.ditherdodo.v1"],
 }
 SERVICE_KEYS = ["modeltab-key-vault-v1", "byok-chat-key-vault-v1"]
 EXPORT = "async () => await OmnevumReset.exportVaultComplete()"

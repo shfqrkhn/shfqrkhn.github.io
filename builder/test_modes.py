@@ -47,7 +47,7 @@ CASES = (
 # modes that never had a page of their own, with a saved key of each
 NEW = tuple(("%s/%s" % (host, name), "omn.%s.%s.v1" % (kind, name)) for host, name, kind in (
     ("apps/stashsensei-budget", "budgetbuffalo", "apps"), ("apps/stashsensei-budget", "refundrhino", "apps"),
-    ("apps/tickletodo-tasks", "ditherdodo", "apps"), ("apps/tickletodo-tasks", "triptapir", "apps"),
+    ("apps/tickletodo-tasks", "triptapir", "apps"),
     ("apps/riffready-music-practice", "tuneturtle", "apps"), ("tools/trimtuck-tools", "gaugegoblin", "tools"),
     ("apps/tickletodo-tasks", "nestnewt", "apps"), ("apps/tickletodo-tasks", "folderflamingo", "apps"),
     ("apps/musingmug-journal", "breathebear", "apps"), ("tools/trimtuck-tools", "chatterchips", "tools"),

@@ -354,5 +354,12 @@
   "title": "TranscriptTidy", "id": "transcripttidy",
   "aliases": [],
   "to": "tools/trimtuck-tools"
+ },
+ "apps/tickletodo-tasks/ditherdodo": {
+  "title": "DitherDodo", "id": "ditherdodo",
+  "aliases": [],
+  "to": "apps/tickletodo-tasks/mullmatrix",
+  "fragment": "pick",
+  "hash": {}
  }
 }

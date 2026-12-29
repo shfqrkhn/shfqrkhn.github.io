@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ld1ZsRp4EHTzO6M10njekDbIFIahJmqhO944Ql1OvAQ='; style-src 'sha256-hpy3ao1aMZC6SktoS0qhl3YiA+2FQ4+BkOUqlSSZPao='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SWIaMO1kzmcqw2pz1fQUeHkrfyziXqqdR0vFx86olM8='; style-src 'sha256-4CwidhnkQmdGORuQ0/GVOwPj1QE8IN6aoB6GsTN34YI='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="A puzzle box that stays on your device.">
+<meta name="description" content="A box of puzzles and two-player games that stays on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
 <title>PuzzlePlatypus</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
@@ -73,6 +73,25 @@ input.txt{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padd
 .board.pic svg.tb{width:42%;height:42%}
 .board.pic svg.tb.big{width:76%;height:76%}
 .board.pic svg.tb.solid{fill:currentColor}
+.txt.asis{text-transform:none}
+.btn[aria-disabled=true]{cursor:default}
+.grid3{display:grid;grid-template-columns:repeat(3,64px);gap:4px;margin:var(--s2) 0}
+.grid3 .btn{height:64px;font-size:1.6rem;font-weight:700}
+.page .four{width:auto;border-collapse:separate;border-spacing:2px;margin:var(--s2) -2px}
+.page .four th,.page .four td{padding:0;border:0;text-align:center}
+.page .four td{width:44px;height:36px;border:1px solid var(--line);font-weight:700}
+.four .btn{width:44px;padding:0}
+.pebble{display:grid;grid-template-columns:repeat(var(--cols),var(--cell));justify-content:start;margin:var(--s2) 0}
+.pebble.go{--cols:7;--cell:44px}.pebble.bagh{--cols:5;--cell:56px}.pebble.ur{--cols:3;--cell:44px;gap:4px}
+.pt{width:var(--cell);height:var(--cell);padding:0;border:0;background:none;cursor:pointer}
+.pebble svg{display:block;width:100%;height:100%}
+.pebble .ln{fill:none;stroke:var(--mut);stroke-width:1}
+.black{fill:var(--fg);stroke:var(--fg)}.white{fill:var(--card);stroke:var(--fg);stroke-width:1.5}
+.tiger{fill:hsl(28 80% 48%);stroke:#1a1208;stroke-width:1.5}.stripe{fill:none;stroke:#1a1208;stroke-width:2;stroke-linecap:round}
+.goat{fill:#f4f0e6;stroke:#1a1208;stroke-width:1.5}.horn{fill:none;stroke:var(--fg);stroke-width:2.5;stroke-linecap:round}
+.pick{fill:none;stroke:var(--acc);stroke-width:3}
+.sq{width:var(--cell);height:var(--cell);border:1px solid var(--line);border-radius:8px}
+.rose{fill:none;stroke:var(--acc);stroke-width:1.5}.faded{opacity:.25}
 @media(forced-colors:active){#cw-board .cell.block,#mn-board .cell.boom{background:CanvasText}#cu-net span{forced-color-adjust:none}}
 @media(forced-colors:active){.disc.b,#ng-board .cell.fill{background:CanvasText}.cell.hit,.cell.on{outline:3px solid Highlight;outline-offset:-3px}}
 </style>
@@ -89,7 +108,7 @@ input.txt{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padd
     <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
   </div>
   <main id="main" tabindex="-1" class="page">
-    <p class="note">A puzzle box. Saved on this device only.</p>
+    <p class="note">A box of puzzles and games. Saved on this device only.</p>
     <nav class="modes" aria-label="Puzzles">
       <button class="btn" type="button" data-tab="sudoku">Sudoku</button>
       <button class="btn" type="button" data-tab="reversi">Reversi</button>
@@ -101,6 +120,8 @@ input.txt{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padd
       <button class="btn" type="button" data-tab="action">Action</button>
       <button class="btn" type="button" data-tab="cube">Cube</button>
       <button class="btn" type="button" data-tab="spot">Spot</button>
+      <button class="btn" type="button" data-tab="games">Games</button>
+      <button class="btn" type="button" data-tab="boards">Boards</button>
     </nav>
     <p id="msg" role="status"></p>
 
@@ -193,6 +214,40 @@ input.txt{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padd
       <div class="board pic" id="sd-a" role="group" aria-label="First picture. Arrow keys move."></div>
       <div class="board pic" id="sd-b" role="group" aria-label="Second picture. Arrow keys move."></div>
       <p class="note">Five tiles differ in shape, size or fill, never in colour alone. Tap a differing tile in either picture.</p>
+    </section>
+
+    <section class="card" id="tab-games" hidden>
+      <h2>Tic-tac-toe</h2>
+      <p class="note">Play on one device, or make one move, make a link and send it.</p>
+      <p id="tttState" aria-live="polite"></p>
+      <div class="grid3" id="ttt" role="group" aria-label="Tic-tac-toe board"></div>
+      <div class="row"><button class="btn" type="button" id="tttShare">Make link</button></div>
+      <label class="field" id="tttBox" hidden>Link to send <input class="txt asis" id="tttLink" type="text" readonly></label>
+      <div class="row"><button class="btn" type="button" id="tttNew">Clear tic-tac-toe</button></div>
+      <h2>Four-in-a-row</h2>
+      <p id="fourState" aria-live="polite"></p>
+      <table class="four" aria-label="Four-in-a-row board"><thead><tr id="drops"></tr></thead><tbody id="four"></tbody></table>
+      <div class="row"><button class="btn" type="button" id="fourShare">Make four-in-a-row link</button></div>
+      <label class="field" id="fourBox" hidden>Link to send <input class="txt asis" id="fourLink" type="text" readonly></label>
+      <div class="row"><button class="btn" type="button" id="fourNew">Clear four-in-a-row</button></div>
+    </section>
+
+    <section class="card" id="tab-boards" hidden>
+      <h2>Pebble Parlour: old board games</h2>
+      <p class="note">Two players on one phone, or take a turn, make a link and send it. A link holds every move and dice roll, so this works on trust.</p>
+      <label class="field">Board game <select id="boardKind"><option value="go">Go on a small board (7 by 7)</option><option value="ur">Royal Game of Ur</option><option value="bagh">Bagh Chal (tigers and goats)</option></select></label>
+      <p class="note" id="boardRules"></p>
+      <p id="boardState" aria-live="polite"></p>
+      <p class="note" id="boardScore"></p>
+      <div id="board" class="pebble"></div>
+      <div class="row" id="boardActs"></div>
+      <div class="row"><button class="btn" type="button" id="boardShare">Make board link</button><button class="btn" type="button" id="boardNew">Clear board</button></div>
+      <label class="field" id="boardBox" hidden>Link to send <input class="txt asis" id="boardLink" type="text" readonly></label>
+    </section>
+
+    <section class="card" id="linkCard" hidden>
+      <h2>Open a game link</h2>
+      <div class="row"><label>Paste a link <input class="txt asis" id="paste" type="text"></label><button class="btn" type="button" id="pasteOpen">Open link</button></div>
     </section>
 
     <section class="card">
@@ -1118,6 +1173,425 @@ input.txt{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padd
     say(""); data.spot = newSpot(); commit();
   });
 
+  // ----- tic-tac-toe, four-in-a-row and Pebble Parlour -----
+  // These came from YarnYeti and stay in its saved data: only "ttt", "four" and "pebbles" are read or written here,
+  // and whatever else that data holds is written back as it was. Links keep their old shape, so old ones still open.
+  var Parlour = (function () {
+  var SAVE = "omn.games.yarnyeti.v1", LINK_MAX = 64000, BOARD = { go: 500, ur: 2000, bagh: 600 };   // most moves kept per board game
+  var NAMES = { ttt: "tic-tac-toe game", four: "four-in-a-row game", go: "Go game", ur: "Ur game", bagh: "Bagh Chal game" };
+  function none() { return { ttt: [], four: [], pebbles: { go: [], ur: [], bagh: [] } }; }
+  function blank() {   // the shape YarnYeti expects, for a device that has none of its data yet
+    var d = none();
+    return { app: "yarnyeti", schema: 1, story: { lines: [], done: false }, ttt: d.ttt, four: d.four, sketch: [], pebbles: d.pebbles,
+      tale: { title: "", scenes: [{ text: "", choices: [] }] } };
+  }
+  function need(ok) { if (!ok) throw new Error("bad data"); }
+  function keys(v, list) { need(v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).sort().join() === list); return v; }
+  function arr(v, max) { need(Array.isArray(v) && v.length <= max); return v; }
+  function int(v, lo, hi) { need(typeof v === "number" && Math.floor(v) === v && v >= lo && v <= hi); return v; }
+  // Games are kept as the list of moves and replayed, so only boards reachable by play are accepted.
+  function replay(kind, moves) {
+    var w = kind === "ttt" ? 3 : 7, h = kind === "ttt" ? 3 : 6, run = kind === "ttt" ? 3 : 4, board = [], win = "";
+    for (var i = 0; i < w * h; i++) board.push("");
+    arr(moves, w * h).forEach(function (m, n) {
+      need(!win); int(m, 0, kind === "ttt" ? 8 : 6);
+      var at = m, mark = n % 2 ? "O" : "X";
+      if (kind === "four") { at = 35 + m; while (at >= 0 && board[at]) at -= 7; need(at >= 0); } else need(!board[at]);
+      board[at] = mark;
+      var x = at % w, y = Math.floor(at / w);
+      [[1, 0], [0, 1], [1, 1], [1, -1]].forEach(function (d) {
+        var count = 1;
+        [1, -1].forEach(function (s) {
+          for (var k = 1; ; k++) {
+            var cx = x + s * k * d[0], cy = y + s * k * d[1];
+            if (cx < 0 || cx >= w || cy < 0 || cy >= h || board[cy * w + cx] !== mark) break;
+            count++;
+          }
+        });
+        if (count >= run) win = mark;
+      });
+    });
+    return { board: board, win: win, full: moves.length === w * h, next: moves.length % 2 ? "O" : "X" };
+  }
+  function game(kind, v) { replay(kind, v); return v.slice(); }
+  // ----- board game rules: each replays the move list and throws on any move the rules do not allow -----
+  function go(moves) {   // 0..48 places a stone, 49 passes
+    var N = 7, board = [], passes = 0, taken = [0, 0], seen = {}, i;
+    for (i = 0; i < N * N; i++) board.push("");
+    seen[board.join()] = true;
+    function near(p) {
+      var r = Math.floor(p / N), c = p % N, out = [];
+      if (r) out.push(p - N); if (r < N - 1) out.push(p + N); if (c) out.push(p - 1); if (c < N - 1) out.push(p + 1);
+      return out;
+    }
+    function group(b, p) {   // the connected points like p, and what borders them
+      var list = [p], done = {}, edge = {};
+      done[p] = true;
+      for (var k = 0; k < list.length; k++) near(list[k]).forEach(function (q) {
+        if (b[q] !== b[p]) edge[b[q]] = (edge[b[q]] || []).concat(q);
+        else if (!done[q]) { done[q] = true; list.push(q); }
+      });
+      return { list: list, edge: edge };
+    }
+    moves.forEach(function (m, n) {
+      need(passes < 2); int(m, 0, N * N);
+      if (m === N * N) { passes++; return; }
+      var me = n % 2 ? "w" : "b", them = n % 2 ? "b" : "w", next = board.slice();
+      need(!next[m]); next[m] = me;
+      near(m).forEach(function (q) {
+        if (next[q] !== them) return;
+        var g = group(next, q);
+        if (!g.edge[""]) { taken[n % 2] += g.list.length; g.list.forEach(function (x) { next[x] = ""; }); }
+      });
+      need(group(next, m).edge[""]);       // no suicide
+      var key = next.join(); need(!seen[key]);   // ko: the board may never repeat
+      seen[key] = true; board = next; passes = 0;
+    });
+    var over = passes === 2, score = [0, 7.5], counted = {};
+    if (over) board.forEach(function (v, p) {   // area score: stones, plus empty areas touching one colour only
+      if (v) { score[v === "b" ? 0 : 1]++; return; }
+      if (counted[p]) return;
+      var g = group(board, p); g.list.forEach(function (x) { counted[x] = true; });
+      if (!!g.edge.b !== !!g.edge.w) score[g.edge.b ? 0 : 1] += g.list.length;
+    });
+    return { board: board, turn: moves.length % 2, over: over, taken: taken, score: score, passed: passes === 1 };
+  }
+
+  // Ur: squares 1 to 14 are a side's path, 0 is waiting, 15 is home. A list entry is a dice total (0 to 4),
+  // or, after a roll that can be used, the square the moved piece starts on.
+  function ur(moves) {
+    var at = [[0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0]], turn = 0, roll = null, over = false, passed = "";
+    function froms() {
+      var me = at[turn], them = at[1 - turn], out = [];
+      me.forEach(function (f) {
+        var to = f + roll;
+        if (f === 15 || to > 15 || out.indexOf(f) >= 0 || (to < 15 && me.indexOf(to) >= 0) || (to === 8 && them.indexOf(8) >= 0)) return;
+        out.push(f);
+      });
+      return out.sort(function (a, b) { return a - b; });
+    }
+    moves.forEach(function (m) {
+      need(!over);
+      if (roll === null) {
+        int(m, 0, 4); roll = m; passed = "";
+        if (!roll || !froms().length) { passed = (turn ? "Moon" : "Sun") + " rolled " + roll + " and could not move."; turn = 1 - turn; roll = null; }
+        return;
+      }
+      need(froms().indexOf(m) >= 0);
+      var to = m + roll;
+      at[turn][at[turn].indexOf(m)] = to;
+      if (to >= 5 && to <= 12) { var hit = at[1 - turn].indexOf(to); if (hit >= 0) at[1 - turn][hit] = 0; }
+      over = at[turn].every(function (x) { return x === 15; });
+      if (!over && to !== 4 && to !== 8 && to !== 14) turn = 1 - turn;   // a flower square gives another turn
+      roll = null;
+    });
+    return { at: at, turn: turn, roll: roll, over: over, passed: passed, froms: roll === null ? [] : froms() };
+  }
+
+  // Bagh Chal: 5 by 5 points. A goat is placed by its point; every other move is from * 25 + to.
+  function links(p) {   // neighbours along the drawn lines, with the direction
+    var r = Math.floor(p / 5), c = p % 5, out = [];
+    [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (d) {
+      var y = r + d[0], x = c + d[1];
+      if (y >= 0 && y < 5 && x >= 0 && x < 5 && (!d[0] || !d[1] || (r + c) % 2 === 0)) out.push({ to: y * 5 + x, d: d });
+    });
+    return out;
+  }
+  function baghMoves(board, side, placed) {
+    var out = [];
+    board.forEach(function (v, p) {
+      if (side === "G" && placed < 20) { if (!v) out.push({ m: p, from: -1, to: p }); return; }
+      if (v !== side) return;
+      links(p).forEach(function (l) {
+        if (!board[l.to]) out.push({ m: p * 25 + l.to, from: p, to: l.to });
+        else if (side === "T" && board[l.to] === "G") {
+          var y = Math.floor(l.to / 5) + l.d[0], x = l.to % 5 + l.d[1], far = y * 5 + x;
+          if (y >= 0 && y < 5 && x >= 0 && x < 5 && !board[far]) out.push({ m: p * 25 + far, from: p, to: far, takes: l.to });
+        }
+      });
+    });
+    return out;
+  }
+  function bagh(moves) {
+    var board = [], placed = 0, taken = 0, win = "", seen = {};
+    for (var i = 0; i < 25; i++) board.push(i === 0 || i === 4 || i === 20 || i === 24 ? "T" : "");
+    moves.forEach(function (m, n) {
+      need(!win); int(m, 0, 624);
+      var side = n % 2 ? "T" : "G", found = baghMoves(board, side, placed).filter(function (x) { return x.m === m; })[0];
+      need(found);
+      if (found.from < 0) placed++; else board[found.from] = "";
+      board[found.to] = side;
+      if (found.takes !== undefined) { board[found.takes] = ""; taken++; }
+      var next = side === "G" ? "T" : "G";
+      if (taken >= 5) win = "T";
+      else if (!baghMoves(board, next, placed).length) win = side;
+      else if (placed === 20) { var key = next + board.join(); seen[key] = (seen[key] || 0) + 1; if (seen[key] === 3) win = "draw"; }
+    });
+    var turn = moves.length % 2 ? "T" : "G";
+    return { board: board, placed: placed, taken: taken, win: win, turn: turn, moves: win ? [] : baghMoves(board, turn, placed) };
+  }
+  // named calls, not a lookup by string: the board name can come from the page
+  function rules(kind, moves) { return kind === "go" ? go(moves) : kind === "ur" ? ur(moves) : bagh(moves); }
+  function pebble(kind, v) { rules(kind, arr(v, BOARD[kind])); return v.slice(); }
+
+  function copyOf(v) {   // the three game parts of a saved value or a copy, checked; older ones have no board games
+    need(v && typeof v === "object" && !Array.isArray(v));
+    var b = v.pebbles === undefined ? none().pebbles : keys(v.pebbles, "bagh,go,ur");
+    return { ttt: game("ttt", v.ttt), four: game("four", v.four), pebbles: { go: pebble("go", b.go), ur: pebble("ur", b.ur), bagh: pebble("bagh", b.bagh) } };
+  }
+  function empty(d) { return JSON.stringify(d) === JSON.stringify(none()); }
+
+  var games = none(), seenPart = "", held = false;   // seenPart: the game parts of the text last read or written
+  function rawText() { try { return localStorage.getItem(SAVE); } catch (e) { return null; } }
+  function whole(raw) {   // the saved value if it is YarnYeti's, else a blank one
+    try { var d = JSON.parse(raw); if (d && !Array.isArray(d) && d.app === "yarnyeti" && d.schema === 1) return d; } catch (e) {}
+    return blank();
+  }
+  function partOf(raw) {
+    if (raw === null) raw = JSON.stringify(blank());
+    try { var d = JSON.parse(raw); return JSON.stringify([d.ttt, d.four, d.pebbles || none().pebbles]); } catch (e) { return raw; }
+  }
+  function load() {   // unreadable data is copied aside before anything can overwrite it; the first copy stays
+    var raw = rawText(); seenPart = partOf(raw); held = false; games = none();
+    if (raw === null) return;
+    try { var d = JSON.parse(raw); need(d && d.app === "yarnyeti" && d.schema === 1); games = copyOf(d); return; } catch (e) {}
+    try {
+      var kept = localStorage.getItem(SAVE + ".unread");
+      if (kept === null) localStorage.setItem(SAVE + ".unread", raw); else if (kept !== raw) held = true;
+    } catch (e) { held = true; }
+    say(held ? "Saved board games could not be read, and there is no room for a second copy. They will not be overwritten."
+      : "Saved board games could not be read. The original is kept on this device as " + SAVE + ".unread.");
+  }
+  function put() {
+    if (!held) {
+      var doc = whole(rawText()); doc.ttt = games.ttt; doc.four = games.four; doc.pebbles = games.pebbles;
+      var text = JSON.stringify(doc);
+      try { localStorage.setItem(SAVE, text); seenPart = partOf(text); return true; } catch (e) {}
+    }
+    say("Could not save on this device. Use Save a copy.");
+    return false;
+  }
+  function keep() {   // false: not saved, and the reason is on screen
+    if (!held && partOf(rawText()) !== seenPart) {
+      load(); say("The games changed in another tab. Showing the newer copy; do that again if you like."); return false;
+    }
+    return put();
+  }
+
+  // ----- games -----
+  function move(kind, m) {
+    var next = games[kind].concat([m]);
+    try { replay(kind, next); } catch (e) { return; }
+    games[kind] = next; say(""); keep(); paint();
+  }
+  (function build() {
+    var i, b;
+    for (i = 0; i < 9; i++) {
+      b = el("button", "", "btn"); b.type = "button"; b.id = "cell" + i;
+      b.addEventListener("click", move.bind(null, "ttt", i)); $("ttt").appendChild(b);
+    }
+    for (i = 0; i < 7; i++) {
+      var th = el("th"); b = el("button", String(i + 1), "btn"); b.type = "button"; b.id = "drop" + i; b.setAttribute("aria-label", "Drop in column " + (i + 1));
+      b.addEventListener("click", move.bind(null, "four", i)); th.appendChild(b); $("drops").appendChild(th);
+    }
+    for (i = 0; i < 6; i++) { var tr = el("tr"); for (var x = 0; x < 7; x++) tr.appendChild(el("td")); $("four").appendChild(tr); }
+  })();
+  function state(g) { return g.win ? g.win + " wins." : g.full ? "A draw." : g.next + " to move."; }
+  function paintGames() {
+    var t = replay("ttt", games.ttt), f = replay("four", games.four);
+    $("tttState").textContent = state(t); $("fourState").textContent = state(f);
+    all("#ttt button").forEach(function (b, i) {   // aria-disabled, not disabled, so focus stays put
+      b.textContent = t.board[i];
+      b.setAttribute("aria-label", "Row " + (Math.floor(i / 3) + 1) + " column " + (i % 3 + 1) + ": " + (t.board[i] || "empty"));
+      b.setAttribute("aria-disabled", t.board[i] || t.win ? "true" : "false");
+    });
+    all("#four td").forEach(function (c, i) { c.textContent = f.board[i]; });
+    all("#drops button").forEach(function (b, i) { b.setAttribute("aria-disabled", f.board[i] || f.win ? "true" : "false"); });
+  }
+
+  // ----- board games -----
+  var picked = -1;   // Bagh Chal: the piece chosen to move
+  var SVG = "http://www.w3.org/2000/svg";
+  function shape(svg, tag, cls, attrs) {
+    var e = document.createElementNS(SVG, tag); e.setAttribute("class", cls);
+    Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); }); svg.appendChild(e); return e;
+  }
+  function art(size) { var s = document.createElementNS(SVG, "svg"); s.setAttribute("viewBox", "0 0 " + size + " " + size); s.setAttribute("aria-hidden", "true"); return s; }
+  function playOn(kind, m) {
+    var next = games.pebbles[kind].concat([m]);
+    try { pebble(kind, next); } catch (e) { say(next.length > BOARD[kind] ? "This game is too long to keep. Clear the board." : "That move is not allowed."); return; }
+    games.pebbles[kind] = next; picked = -1; say(""); keep(); paint();
+  }
+  function pointButton(label, svg, act, i) {
+    var b = el("button", null, "pt"); b.type = "button"; b.id = "pt" + i; b.setAttribute("aria-label", label);
+    b.appendChild(svg); b.addEventListener("click", act); $("board").appendChild(b);
+  }
+  function paintGo(g) {
+    var moves = games.pebbles.go;
+    g.board.forEach(function (v, p) {
+      var r = Math.floor(p / 7), c = p % 7, s = art(44);
+      shape(s, "path", "ln", { d: "M" + (c ? 0 : 22) + " 22H" + (c < 6 ? 44 : 22) + "M22 " + (r ? 0 : 22) + "V" + (r < 6 ? 44 : 22) });
+      if (v) shape(s, "circle", v === "b" ? "black" : "white", { cx: 22, cy: 22, r: 18 });
+      pointButton("Row " + (r + 1) + " column " + (c + 1) + ": " + (v ? (v === "b" ? "black" : "white") + " stone" : "empty"), s, function () { playOn("go", p); }, p);
+    });
+    $("boardState").textContent = g.over ? (g.score[0] > g.score[1] ? "Black" : "White") + " wins, " + Math.max(g.score[0], g.score[1]) + " to " + Math.min(g.score[0], g.score[1]) + "."
+      : (g.passed ? "The other side passed. " : "") + (g.turn ? "White" : "Black") + " to play.";
+    $("boardScore").textContent = moves.length + " moves. Stones taken by Black: " + g.taken[0] + ", by White: " + g.taken[1] + ".";
+    if (!g.over) act("Pass", function () { playOn("go", 49); });
+  }
+  function act(text, fn) { var b = el("button", text, "btn"); b.type = "button"; b.id = "act" + $("boardActs").children.length; b.addEventListener("click", fn); $("boardActs").appendChild(b); }
+  function die() { return Math.random() < 0.5 ? 1 : 0; }
+  function paintUr(g) {
+    var names = ["Sun", "Moon"], cells = {}, spoken = [];
+    function place(side, n) { var col = n >= 5 && n <= 12 ? 1 : side * 2; return (n <= 4 ? 4 - n : n <= 12 ? n - 5 : 20 - n) * 3 + col; }
+    g.at.forEach(function (list, side) {
+      list.forEach(function (n) { if (n > 0 && n < 15) { cells[place(side, n)] = side; spoken.push(names[side] + " on square " + n); } });
+    });
+    for (var i = 0; i < 24; i++) {
+      var col = i % 3, row = Math.floor(i / 3), box = el("span");
+      if (col !== 1 && (row === 4 || row === 5)) { $("board").appendChild(box); continue; }
+      var s = art(44); box.className = "sq"; box.appendChild(s);
+      if ((col !== 1 && (row === 0 || row === 6)) || (col === 1 && row === 3))
+        shape(s, "path", i in cells ? "rose faded" : "rose", { d: "M22 4Q30 14 22 22Q14 14 22 4M40 22Q30 30 22 22Q30 14 40 22M22 40Q14 30 22 22Q30 30 22 40M4 22Q14 14 22 22Q14 30 4 22" });
+      if (cells[i] === 0) shape(s, "circle", "tiger", { cx: 22, cy: 22, r: 13 });
+      if (cells[i] === 1) shape(s, "path", "white", { d: "M26 9A14 14 0 1 0 35 29A12 12 0 0 1 26 9Z" });
+      $("board").appendChild(box);
+    }
+    $("board").setAttribute("role", "img");
+    $("board").setAttribute("aria-label", "Ur board. " + (spoken.join(", ") || "No pieces on the board") + ".");
+    var who = names[g.turn];
+    $("boardState").textContent = g.over ? who + " wins." : g.roll === null ? (g.passed ? g.passed + " " : "") + who + " to roll." : who + " to move: rolled " + g.roll + ".";
+    $("boardScore").textContent = names.map(function (n, side) {
+      var count = function (x) { return g.at[side].filter(function (v) { return v === x; }).length; };
+      return n + ": " + count(0) + " waiting, " + count(15) + " home.";
+    }).join(" ") + " Sun is the round piece on the left, Moon the crescent on the right.";
+    if (g.over) return;
+    if (g.roll === null) { act("Roll dice", function () { playOn("ur", die() + die() + die() + die()); }); return; }
+    g.froms.forEach(function (f) {
+      var to = f + g.roll;
+      act(!f ? "Bring a new piece to square " + to : to === 15 ? "Move the piece on square " + f + " home" : "Move the piece on square " + f + " to " + to, function () { playOn("ur", f); });
+    });
+  }
+  function paintBagh(g) {
+    g.board.forEach(function (v, p) {
+      var r = Math.floor(p / 5), c = p % 5, s = art(56);
+      shape(s, "path", "ln", { d: links(p).map(function (l) { return "M28 28L" + (28 + 28 * l.d[1]) + " " + (28 + 28 * l.d[0]); }).join("") });
+      if (v === "T") { shape(s, "path", "tiger", { d: "M10 8L20 14Q28 11 36 14L46 8L44 24Q48 40 28 47Q8 40 12 24Z" }); shape(s, "path", "stripe", { d: "M28 16V23M17 27L23 29M39 27L33 29M22 36Q28 41 34 36" }); }
+      if (v === "G") { shape(s, "path", "horn", { d: "M21 17Q12 14 12 5M35 17Q44 14 44 5" }); shape(s, "path", "goat", { d: "M18 16Q28 11 38 16L33 40Q28 48 23 40Z" }); shape(s, "path", "stripe", { d: "M24 24V26M32 24V26" }); }
+      if (p === picked) shape(s, "circle", "pick", { cx: 28, cy: 28, r: 25 });
+      pointButton("Row " + (r + 1) + " column " + (c + 1) + ": " + (v === "T" ? "tiger" : v === "G" ? "goat" : "empty") + (p === picked ? ", chosen" : ""), s, function () {
+        if (g.win) return;
+        if (g.turn === "G" && g.placed < 20) { playOn("bagh", p); return; }
+        if (v === g.turn) { picked = p; say(""); paint(); return; }
+        var found = g.moves.filter(function (x) { return x.from === picked && x.to === p; })[0];
+        if (found) playOn("bagh", found.m); else say("Choose a piece, then where it goes.");
+      }, p);
+    });
+    $("boardState").textContent = g.win === "draw" ? "A draw: the same position came three times." : g.win ? (g.win === "T" ? "Tigers win." : "Goats win.")
+      : g.turn === "T" ? "Tigers to play." : "Goats to play" + (g.placed < 20 ? ": place a goat." : ".");
+    $("boardScore").textContent = (20 - g.placed) + " goats still to place. " + g.taken + " of 5 goats taken.";
+  }
+  var HOW = {
+    go: "Black starts. Surround a group of stones so it has no empty neighbour and it is taken. You may not play where your own stones would have none, or repeat an earlier board. Two passes in a row end the game. Every stone left counts as alive, so take dead stones before passing. Score is stones plus empty points only you touch; White gets 7.5 for moving second.",
+    ur: "A common modern version; the ancient rules are not fully known. Each side has 7 pieces and rolls four two-sided dice (0 to 4). Pieces run squares 1 to 14; squares 5 to 12 are shared, and landing there on the other side sends it back. A flower square gives another turn, and the flower on square 8 cannot be captured. Going home needs the exact number.",
+    bagh: "4 tigers against 20 goats. Goats move first and are all placed before any goat moves. Pieces follow the lines one step. A tiger jumps a goat in a straight line to take it. Tigers win by taking 5 goats; goats win by leaving the tigers no move. Here, after all goats are placed, a position seen three times is a draw."
+  };
+  function paintBoard() {
+    var k = $("boardKind").value, g = rules(k, games.pebbles[k]), box = $("board");
+    box.textContent = ""; $("boardActs").textContent = ""; box.className = "pebble " + k;
+    box.setAttribute("role", "group"); box.setAttribute("aria-label", { go: "Go board", ur: "Ur board", bagh: "Bagh Chal board" }[k]);
+    $("boardRules").textContent = HOW[k];
+    ({ go: paintGo, ur: paintUr, bagh: paintBagh })[k](g);
+  }
+  function stale() { ["ttt", "four", "board"].forEach(function (k) { $(k + "Box").hidden = true; $(k + "Link").value = ""; }); }
+  function paint() {   // rebuilt controls get the focus back by id
+    var id = document.activeElement && document.activeElement.id;
+    stale(); paintGames(); paintBoard();
+    if (id && $(id) && document.activeElement !== $(id)) $(id).focus();
+  }
+
+  // ----- links: all the data is in the part after #, which browsers do not send to a server -----
+  function isBoard(k) { return Object.prototype.hasOwnProperty.call(BOARD, k); }
+  function part(d, k) { return isBoard(k) ? d.pebbles[k] : d[k]; }
+  function setPart(k, v) { if (isBoard(k)) games.pebbles[k] = v; else games[k] = v; }
+  function share(k) {
+    var bytes = new TextEncoder().encode(JSON.stringify({ k: k, moves: part(games, k) })), s = "";
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    var id = isBoard(k) ? "board" : k, box = $(id + "Link");
+    // A page opened from a file has no address others can use, and its path is private.
+    var link = (location.protocol === "file:" ? "" : location.origin + location.pathname) + "#y1." + btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    $(id + "Box").hidden = false; box.value = link; box.focus(); box.select();
+    var byHand = function () { say("Copy the link in the box and send it."); };
+    if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { say("Link copied."); }, byHand); else byHand();
+  }
+  function decode(fragment) {   // hostile input: size first, then exact shape
+    need(fragment.length <= LINK_MAX && /^#y1\.[A-Za-z0-9_-]+$/.test(fragment));
+    var s = atob(fragment.slice(4).replace(/-/g, "+").replace(/_/g, "/")), bytes = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);
+    var v = keys(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)), "k,moves");
+    if (v.k === "ttt" || v.k === "four") return { k: v.k, value: game(v.k, v.moves) };
+    need(v.k === "go" || v.k === "ur" || v.k === "bagh");
+    return { k: v.k, value: pebble(v.k, v.moves) };
+  }
+  function openLink(fragment) {
+    var link;
+    try { link = decode(fragment); } catch (e) { say("That link is broken or too long, so nothing was changed."); return; }
+    load();
+    var k = link.k, cur = part(games, k);
+    show(isBoard(k) ? "boards" : "games");
+    // Does the link carry on from what is here (or repeat it)? If not, ask before replacing.
+    if (!cur.every(function (x, i) { return x === link.value[i]; }) && !confirm("Replace your " + NAMES[k] + " with the one in the link?")) { paint(); say("Link not opened. Nothing was changed."); return; }
+    setPart(k, link.value);
+    if (isBoard(k)) { $("boardKind").value = k; picked = -1; }
+    var ok = put(); paint(); if (ok) say("Opened the " + NAMES[k] + " from the link.");
+  }
+  function fromAddress() {
+    var h = location.hash;
+    if (h.slice(0, 2) !== "#y") return;
+    // drop it, so a reload cannot put back an older turn
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    openLink(h);
+  }
+
+  // ----- controls -----
+  function renew(k) {
+    if (part(games, k).length && !confirm("Clear this game?")) return;
+    setPart(k, []); if (isBoard(k)) picked = -1;
+    say(""); keep(); paint();
+  }
+  $("boardKind").addEventListener("change", function () { picked = -1; say(""); paint(); });
+  $("boardNew").addEventListener("click", function () { renew($("boardKind").value); });
+  $("boardShare").addEventListener("click", function () { share($("boardKind").value); });
+  ["ttt", "four"].forEach(function (k) {
+    $(k + "New").addEventListener("click", function () { renew(k); });
+    $(k + "Share").addEventListener("click", function () { share(k); });
+  });
+  $("pasteOpen").addEventListener("click", function () {
+    var t = $("paste").value.trim(), i = t.indexOf("#y");
+    if (i < 0) { say("That link is broken or too long, so nothing was changed."); return; }
+    $("paste").value = ""; openLink(t.slice(i));
+  });
+  window.addEventListener("hashchange", fromAddress);
+  window.addEventListener("storage", function (e) { if (e.key === SAVE || e.key === null) { load(); paint(); } });
+
+  return {
+    start: function () { load(); paint(); fromAddress(); },
+    copyOf: copyOf,
+    games: function () { load(); return empty(games) ? null : games; },
+    replace: function (next) { load(); games = next; picked = -1; var ok = put(); paint(); return ok; },
+    wipe: function () {   // the games only: stories, drawings and tales in the same saved data stay
+      var fresh = blank(), doc;
+      try { doc = JSON.parse(rawText()); } catch (e) { doc = null; }
+      if (doc && doc.app === "yarnyeti") {
+        var other = ["story", "sketch", "tale"].some(function (k) { return doc[k] !== undefined && JSON.stringify(doc[k]) !== JSON.stringify(fresh[k]); });
+        doc.ttt = fresh.ttt; doc.four = fresh.four; doc.pebbles = fresh.pebbles;
+        try { if (other) localStorage.setItem(SAVE, JSON.stringify(doc)); else localStorage.removeItem(SAVE); } catch (e) { return false; }
+      }
+      load(); picked = -1; paint(); return true;
+    }
+  };
+  })();
+
   // ----- look and controls -----
   function sys() { return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "charcoal" : "paper"; }
   function readLook() { var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) return null; var l = p.look === "light" ? "paper" : p.look === "dark" ? "charcoal" : p.look === "oled" ? "black" : p.look; return (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink") ? l : null; }
@@ -1130,23 +1604,31 @@ input.txt{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padd
   function show(name) {
     if (name !== "action") stopAction();
     all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
+    $("linkCard").hidden = name !== "games" && name !== "boards";
   }
   all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { say(""); show(b.getAttribute("data-tab")); }); });
   function paint() { paintSudoku(); paintReversi(); paintNono(); paintMemory(); paintWords(); paintCross(); paintMines(); paintPounce(); paintDodge(); paintCube(); paintSpot(); }
   function reload() { data = load(); settle(data.reversi); paint(); }
 
   $("export").addEventListener("click", function () {
-    var a = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    var a = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify(Object.assign({}, data, Parlour.games() ? { games: Parlour.games() } : {}), null, 2)], { type: "application/json" }));
     a.download = "puzzleplatypus-copy.json"; a.href = url; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   });
   $("restore").addEventListener("change", function () {
     var file = $("restore").files[0]; if (!file) return;
     var fail = function () { say("That file is not a PuzzlePlatypus copy, so it was not restored."); };
     var done = function (text) {
-      var next; try { next = clean(JSON.parse(text.replace(/^\uFEFF/, ""))); } catch (e) { fail(); return; }
-      if (!confirm("Replace everything here with this copy?")) return;
-      stopAction(); po.note = dg.note = ""; wrong = {};
-      data = next; settle(data.reversi); sel = 0; if (commit()) say("Copy restored.");
+      var next = null, games = null;
+      try {
+        var copy = JSON.parse(text.replace(/^\uFEFF/, ""));
+        if (copy && copy.app === "yarnyeti" && copy.schema === 1) games = Parlour.copyOf(copy);   // an older copy from YarnYeti: its games only
+        else { next = clean(copy); if (copy.games !== undefined) games = Parlour.copyOf(copy.games); }
+      } catch (e) { fail(); return; }
+      if (!confirm(next ? "Replace everything here with this copy?" : "Replace your tic-tac-toe, four-in-a-row and board games with the ones in this YarnYeti copy?")) return;
+      var ok = true;
+      if (next) { stopAction(); po.note = dg.note = ""; wrong = {}; data = next; settle(data.reversi); sel = 0; ok = commit(); }
+      if (games) ok = Parlour.replace(games) && ok;
+      if (ok) say("Copy restored.");
     };
     if (file.size > 2000000) fail(); else file.text().then(done, fail);
     $("restore").value = "";
@@ -1155,7 +1637,8 @@ input.txt{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padd
     if (!confirm("Delete all PuzzlePlatypus data on this device?")) return;
     stopAction(); po.note = dg.note = ""; wrong = {};
     try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + ".unread"); } catch (e) { say("Could not delete on this device."); return; }
-    held = false; seen = null; data = fresh(); sel = 0; paint(); say("All deleted.");
+    held = false; seen = null; data = fresh(); sel = 0; paint();
+    say(Parlour.wipe() ? "All deleted." : "Could not delete the games on this device.");
   });
   $("look").addEventListener("click", function () {
     var cur = root.getAttribute("data-look") || look;
@@ -1166,7 +1649,7 @@ input.txt{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padd
     if (e.key === STORE || e.key === null) reload();
   });
   try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) { look = sys(); paintLook(); } }); } catch (e) {}
-  paintLook(); show("sudoku"); reload();
+  paintLook(); show("sudoku"); reload(); Parlour.start();
 })();
 </script>
 </body>
