@@ -456,18 +456,6 @@
     "blurb": "Tests your keyboard, mouse, touch screen, game controller, screen and speakers; circuits, care guides and help sheet.",
     "keywords": "keyboard mouse gamepad stick drift dead pixel speaker test hardware tech support help sheet relative printable turnitoffturnip logic gates resistor breadboard usb cable hdmi windows 10 updates stalkerware bloatware take apart"
   },
-  "library/fizzferret": {
-    "host": "library",
-    "back": "Library",
-    "source": "apps/APPS-APPS-FizzFerret-v*.html",
-    "title": "FizzFerret",
-    "keys": "fizzferret",
-    "kind": "games",
-    "topic": "learning",
-    "hue": 200,
-    "blurb": "Science toys: sand, snow, sound, marbles, elements, home experiments, airflow and walkers.",
-    "keywords": "falling sand snowflake chladni science toy simulation marble run periodic table experiments airflow ventilation evolution walking creatures"
-  },
   "library/ballotbadger": {
     "host": "library",
     "back": "Library",
