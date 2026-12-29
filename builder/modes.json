@@ -138,19 +138,6 @@
     "keywords": "prompt library ai prompts template fill blanks copy csv image text yapyard chatgpt claude",
     "former_names": ["PromptPantry Library"]
   },
-  "tools/trimtuck-tools/transcripttidy": {
-    "host": "tools/trimtuck-tools",
-    "back": "TrimTuck",
-    "source": "apps/APPS-TOOL-TranscriptTidy-v*.html",
-    "title": "TranscriptTidy",
-    "keys": "transcripttidy",
-    "kind": "tools",
-    "topic": "ai",
-    "hue": 295,
-    "blurb": "Turns exported AI Studio chats into clean Markdown, in this tab.",
-    "keywords": "transcript markdown ai studio chat export convert json gemini tidy clean",
-    "former_names": ["TranscriptTidy AI Exports", "AI Studio Cleaner", "ChatterChomp"]
-  },
  "library/free-apps": {
   "host": "library",
   "source": "method/TECH-AINT-GH-SourceSifter-v*.html",

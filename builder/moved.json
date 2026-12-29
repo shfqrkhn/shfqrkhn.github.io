@@ -309,9 +309,9 @@
   ],
   "to": "library/promptpantry",
   "hash": {
-   "transcripts": "tools/trimtuck-tools/transcripttidy",
-   "transcripts/help": "tools/trimtuck-tools/transcripttidy",
-   "transcripts/licences": "tools/trimtuck-tools/transcripttidy"
+   "transcripts": "tools/trimtuck-tools",
+   "transcripts/help": "tools/trimtuck-tools",
+   "transcripts/licences": "tools/trimtuck-tools"
   }
  },
  "references/sourcesifter-github-catalogue": {
@@ -347,5 +347,10 @@
   "title": "FizzFerret", "id": "fizzferret",
   "aliases": [],
   "to": "library"
+ },
+ "tools/trimtuck-tools/transcripttidy": {
+  "title": "TranscriptTidy", "id": "transcripttidy",
+  "aliases": [],
+  "to": "tools/trimtuck-tools"
  }
 }

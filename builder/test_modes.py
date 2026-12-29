@@ -66,7 +66,7 @@ NEW = tuple(("%s/%s" % (host, name), "omn.%s.%s.v1" % (kind, name)) for host, na
     ("apps/mellowmuffle-radio", "retroreindeer", "apps")))
 # a mode that is one part of its old page, built from a source of its own, so it has nothing to be equal to
 EXTRACTED = {"library/promptpantry"}
-STATELESS = {"transcripttidy", "filefalcon", "gizmogecko"}  # saves nothing, so the storage map has no rule for it
+STATELESS = {"filefalcon", "gizmogecko"}  # saves nothing, so the storage map has no rule for it
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -157,10 +157,10 @@ class Removal(unittest.TestCase):
                 if app in aliases:  # a retired page has left the registry; the entry keeps its aliases
                     self.assertEqual(entry.get("aliases"), aliases[app])
 
-    def test_old_yapyard_transcript_links_go_to_transcripttidy(self):
+    def test_old_yapyard_transcript_links_go_to_trimtuck(self):
         hashes = moved.load()["tools/yapyard-ai-chat"]["hash"]
         for part in ("transcripts", "transcripts/help", "transcripts/licences"):
-            self.assertEqual(hashes.get(part), "tools/trimtuck-tools/transcripttidy", part)
+            self.assertEqual(hashes.get(part), "tools/trimtuck-tools", part)
 
     def test_removing_a_page_keeps_the_source_its_mode_builds_from(self):
         from builder import archive
@@ -423,21 +423,6 @@ class Built(unittest.TestCase):
         page.evaluate("localStorage.setItem('omn.apps.promptpantry-library.v1_backup_1','old copy')")
         page.evaluate("()=>OmnevumReset.resetApp('yapyard-ai-chat')")
         self.assertIsNone(page.evaluate("localStorage.getItem('omn.apps.promptpantry-library.v1_backup_1')"))
-        self.assertEqual(self.errors, [])
-
-    def test_transcripttidy_is_reached_from_trimtuck_and_tidies_a_file(self):
-        _, url = self.serve()
-        page = self.page(service_workers="block")
-        page.goto(url + "tools/trimtuck-tools/#more")
-        page.click('a[href$="/transcripttidy/"]')
-        page.wait_for_url(url + "tools/trimtuck-tools/transcripttidy/")
-        chat = {"chunkedPrompt": {"chunks": [{"role": "user", "text": "Name a bird."}, {"role": "model", "text": "A heron."}]}}
-        page.set_input_files("#tt-pick", files=[{"name": "birds.json", "mimeType": "application/json",
-                                                  "buffer": json.dumps(chat).encode("utf-8")}])
-        page.click("#tt-addAll")
-        page.wait_for_function("()=>document.querySelector('#tt-pv').value.includes('A heron.')")
-        page.goto(url + "tools/trimtuck-tools/transcripttidy/#transcripts/help")
-        page.wait_for_selector("#tt-helpDlg", state="visible")
         self.assertEqual(self.errors, [])
 
     def test_the_radio_page_does_not_fetch_castcrumbs_until_it_is_opened(self):

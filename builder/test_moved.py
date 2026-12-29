@@ -5,6 +5,7 @@ import hashlib
 import http.server
 import io
 import json
+import re
 import sys
 import tempfile
 import threading
@@ -28,6 +29,7 @@ TARGETS = {"library/guides/a", "library/guides/b", "apps/dice"}
 http.server.ThreadingHTTPServer.request_queue_size = 128  # why: test_offline_packs.Server
 # a retired mode's address -> the page that hosted it
 RETIRED_MODES = {
+    "tools/trimtuck-tools/transcripttidy": "tools/trimtuck-tools",
     "library/fizzferret": "library",
     "library/bonjourbureaucrat": "library",
     "library/genregenie": "library",
@@ -89,6 +91,18 @@ class RetiredModes(unittest.TestCase):
                 owner = [e["id"] for k, e in table.items() if address == k or address in e.get("aliases", [])]
                 self.assertEqual(len(owner), 1)
                 self.assertIn(owner[0], rows)
+
+
+    def test_no_built_page_links_to_it(self):
+        site = OM.parent / "site"
+        pages = [p for p in site.rglob("*.html") if p.name != "404.html"]
+        self.assertTrue(pages)
+        for address in RETIRED_MODES:
+            name = address.rsplit("/", 1)[1]
+            link = re.compile(r"""href=\\?["'][^"'#?]*(?<![\w-])%s/(?=["'#?\\])""" % re.escape(name))
+            with self.subTest(address):
+                self.assertFalse((site / address / "index.html").exists())
+                self.assertEqual([str(p.relative_to(site)) for p in pages if link.search(p.read_text("utf-8"))], [])
 
 
 class Server:
