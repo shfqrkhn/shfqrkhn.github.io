@@ -480,18 +480,6 @@
     "blurb": "Compares voting systems on the same ballots, and checks how good your estimates are.",
     "keywords": "voting election ranked choice borda condorcet approval runoff estimate calibration"
   },
-  "library/bonjourbureaucrat": {
-    "host": "library",
-    "back": "Library",
-    "source": "apps/APPS-APPS-BonjourBureaucrat-v*.html",
-    "title": "BonjourBureaucrat",
-    "keys": "bonjourbureaucrat",
-    "kind": "apps",
-    "topic": "travel",
-    "hue": 225,
-    "blurb": "A printable travel pocket card with phrases and emergency numbers, plus a menu decoder.",
-    "keywords": "travel phrasebook emergency numbers menu dishes allergens french spanish italian german portuguese japanese print"
-  },
   "apps/mellowmuffle-radio/retroreindeer": {
     "host": "apps/mellowmuffle-radio",
     "back": "MellowMuffle",

@@ -337,5 +337,10 @@
   "title": "GenreGenie", "id": "genregenie",
   "aliases": [],
   "to": "library"
+ },
+ "library/bonjourbureaucrat": {
+  "title": "BonjourBureaucrat", "id": "bonjourbureaucrat",
+  "aliases": [],
+  "to": "library"
  }
 }
