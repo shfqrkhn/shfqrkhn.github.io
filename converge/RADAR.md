@@ -70,6 +70,7 @@ Edit `converge/radar-queries.json` (name, who it serves, GitHub search terms). R
 ## Catalogue update (SourceSifter)
 
 1. Collect finds in an entries file kept outside the repository. The fields are listed at the top of `converge/sourcesifter_add.py`.
+   **Standing rule: one kept repository per job.** Every entry names its `cluster`, the job and result it shares with its rivals. Run `python converge/sourcesifter_add.py --clusters` first and reuse a listed label where one fits; platform, language and hosting do not make a new job, while a different kind of thing (app, library, skill, course, list, data) does. The tool keeps the best of each cluster (most stars, then oldest; one under a year old does not beat an older one; one GitHub reports archived wins only alone) and moves the others, newcomer or old keeper, to the historical archive. Nothing is deleted.
 2. Run `python converge/sourcesifter_add.py ENTRIES.json VERSION YYYY-MM-DD --clear`. It rechecks each repository on GitHub, rewrites wording about why it was looked for, leaves out and names what fails, asks the page's Verify button, and gives the page file the new version's name.
 3. Read `ENTRIES.rejected.json`.
 4. Run the normal tests. Publish only with the owner's OK.

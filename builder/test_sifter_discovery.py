@@ -37,6 +37,24 @@ class SifterDiscovery(OfflineFiles):
         self.assertFalse(p.evaluate("document.documentElement.scrollWidth > innerWidth"))
         self.assertEqual([], errors)
 
+    def test_archived_entries_show_only_when_asked_for(self):
+        p = self.tab()
+        p.goto(ORIGIN + "/library/free-apps/")
+        p.click('.navtab[data-view="library"]')
+        self.wait(p, r"/^[\d,]+ /.test(document.querySelector('#matchCount').textContent)")
+        count = lambda: int(p.inner_text("#matchCount").split()[0].replace(",", ""))
+        rows = p.evaluate("JSON.parse(document.getElementById('omniData').textContent).repositories"
+                          ".map(r => [r.slug, r.assessment.stance])")
+        archived = [slug for slug, stance in rows if stance == "historical_archive"]
+        self.assertEqual(count(), len(rows) - len(archived))
+        p.fill("#search", archived[0])
+        self.wait(p, "[...document.querySelectorAll('.repo-row')].some(e => e.textContent.includes(%r))" % archived[0])
+        p.fill("#search", "")
+        self.wait(p, "document.querySelector('#matchCount').textContent.startsWith('%d ')" % (len(rows) - len(archived)))
+        p.click("details summary >> text=filters") if not p.is_visible("#stance") else None
+        p.select_option("#stance", "historical_archive")
+        self.wait(p, "document.querySelector('#matchCount').textContent.startsWith('%d ')" % len(archived))
+
 
 if __name__ == "__main__":
     unittest.main()
