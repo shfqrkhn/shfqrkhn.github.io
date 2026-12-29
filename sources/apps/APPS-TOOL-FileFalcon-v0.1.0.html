@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXysEUJ8GLdD5JaJoJ1lWGLk1nApPgxt7gtpXiFVC4c=' 'sha256-3b2HDD3Laj7I5koI521E9x2nnuEZs08qiCYuF0UMqB8=' 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-27+8RiGXkeEh4t6srrUo49V/1z1fxUDR3/FlgGlLt80='; style-src 'sha256-Ie4RgkoXwYIJ2eMOJ1dmxaftmsUH2bSIhpTdOtl6GhI='; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXysEUJ8GLdD5JaJoJ1lWGLk1nApPgxt7gtpXiFVC4c=' 'sha256-3b2HDD3Laj7I5koI521E9x2nnuEZs08qiCYuF0UMqB8=' 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-1qZliyaM2WrKLruS9KAixsCqO6qzCXMdFMhgM2Biv8I='; style-src 'sha256-Ie4RgkoXwYIJ2eMOJ1dmxaftmsUH2bSIhpTdOtl6GhI='; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Open and tidy files on your own device. Nothing is uploaded.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -477,7 +477,7 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
   function editHints(b) {
     var out = [], head = ascii(b, 0, 2000000) + (b.length > 2000000 ? ascii(b, Math.max(2000000, b.length - 200000), 200000) : "");
     var tags = exifTags(b);
-    if (tags.software) out.push("Software label: " + tags.software + ". Cameras and phones write this too, so look at what it names.");
+    if (tags.software) out.push("Software label: " + tags.software + ". Cameras write this too, so look at what it names.");
     if (tags.changed && tags.taken && tags.changed !== tags.taken) out.push("The file says it was changed on " + tags.changed + ", not when it was taken (" + tags.taken + ").");
     var tool = /(?:xmp:CreatorTool="([^"]{1,100})"|<xmp:CreatorTool>([^<]{1,100})<)/.exec(head);
     if (tool) out.push("Made or last handled with: " + (tool[1] || tool[2]));
