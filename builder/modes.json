@@ -357,8 +357,8 @@
     "kind": "references",
     "topic": "learning",
     "hue": 35,
-    "blurb": "Short drills: tables, alphabets, clock, sums, French, road signs, algebra, Git, laundry symbols and more.",
-    "keywords": "keyboardkoala toddler baby keys bashing times tables nato phonetic morse greek capitals quiz flashcards analog clock mental maths french accents typing sentences accentricaardvark azerty citizenship amateur radio road signs git commands gender spoken numbers algebra calendar tricks laundry symbols shoe clothing sizes mail route bakery"
+    "blurb": "Short drills: tables, alphabets, clock, sums, French, road signs, algebra, Git and more.",
+    "keywords": "times tables nato phonetic morse greek capitals quiz flashcards analog clock mental maths french accents typing sentences accentricaardvark azerty citizenship amateur radio road signs git commands gender spoken numbers algebra calendar tricks"
   },
   "games/dicedigest-board-game-guides/elementaleon": {
     "host": "games/dicedigest-board-game-guides",

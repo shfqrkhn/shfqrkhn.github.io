@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vxL0FjhUrIa2xoNiUUvWs+2k3cxZu8osqDftV0FB6ZQ='; style-src 'sha256-rfhtolO0VNqEJn7Apt9EiHEGit451DoGQsq82P/8E+A='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fFRtCmgznKkiwdhccqT6I2mj6gT7m9oAWKXs+JsSGD4='; style-src 'sha256-LAOk6LEgLxMehBLIIIb+ERZYlZ44B6l9N4YWWvZGj3Q='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Short drills for tables, alphabets, clocks and sums that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -47,18 +47,13 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .marks li small{display:block;font-size:.75rem}
 #msg{min-height:1.5em;margin:var(--s2) 0;overflow-wrap:anywhere}
 input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
-#koala{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:var(--s5) var(--s4) max(var(--s5),env(safe-area-inset-bottom));background:var(--bg);touch-action:none;user-select:none;overflow:hidden}
-#koalaKey{margin:auto;font-size:min(55vw,55vh);line-height:1;font-weight:700;color:var(--acc)}
 #land{border-top:1px solid var(--line);margin-top:var(--s4)}
 #land dl{display:grid;grid-template-columns:auto 1fr;gap:var(--s1) var(--s3)}
 #land dt{color:var(--mut)}#land dd{margin:0;min-width:0;overflow-wrap:anywhere}
 #land dl[hidden]{display:none}
 .more{border-top:1px solid var(--line);margin-top:var(--s4)}
 .choices{display:flex;flex-wrap:wrap;gap:6px;margin:var(--s2) 0}
-svg.sign,svg.wash{display:block;width:150px;height:150px;margin:var(--s2) auto}
-svg.wash{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-svg.wash text{fill:currentColor;stroke:none;font:700 20px var(--type-ui);text-anchor:middle}
-svg.wash .dot{fill:currentColor;stroke:none}
+svg.sign{display:block;width:150px;height:150px;margin:var(--s2) auto}
 svg.sign text{font:700 20px var(--type-ui);text-anchor:middle}
 #gitGraph{display:block;fill:var(--fg)}#gitGraph line{stroke:var(--mut);stroke-width:3}
 #gitGraph circle{fill:var(--acc)}#gitGraph text{font:13px var(--type-ui);text-anchor:middle}
@@ -91,16 +86,12 @@ svg.sign text{font:700 20px var(--type-ui);text-anchor:middle}
       <button class="btn" type="button" data-tab="clock">Clock</button>
       <button class="btn" type="button" data-tab="timer">Timer</button>
       <button class="btn" type="button" data-tab="sums">Sums</button>
-      <button class="btn" type="button" data-tab="keys">Keys</button>
       <button class="btn" type="button" data-tab="accents">Accents</button>
-      <button class="btn" type="button" data-tab="memory">Memory</button>
-      <button class="btn" type="button" data-tab="stand">Stand</button>
       <button class="btn" type="button" data-tab="signs">Signs</button>
       <button class="btn" type="button" data-tab="git">Git</button>
       <button class="btn" type="button" data-tab="french">French</button>
       <button class="btn" type="button" data-tab="algebra">Algebra</button>
       <button class="btn" type="button" data-tab="tricks">Tricks</button>
-      <button class="btn" type="button" data-tab="laundry">Laundry</button>
     </nav>
     <p id="msg" role="status"></p>
 
@@ -178,42 +169,6 @@ svg.sign text{font:700 20px var(--type-ui);text-anchor:middle}
       <p class="say2" id="sSay" role="status"></p>
     </section>
 
-    <section class="card" id="tab-stand" hidden>
-      <h2>Lemonade Lab: run a pretend stand</h2>
-      <p class="note">Change the numbers and watch cost, price, sales and profit. Coins are pretend, and the number of buyers follows a made-up rule, not real market data.</p>
-      <div class="fields">
-        <label>Cups you make <input id="lemMade" type="number" min="0" max="1000" step="1" value="40" inputmode="numeric"></label>
-        <label>Cost to make one cup <input id="lemUnit" type="number" min="0" max="1000" step="0.1" value="0.5" inputmode="decimal"></label>
-        <label>Stand cost for the day <input id="lemFixed" type="number" min="0" max="1000" step="1" value="10" inputmode="decimal"></label>
-        <label>Price per cup <input id="lemPrice" type="number" min="0" max="1000" step="0.5" value="2" inputmode="decimal"></label>
-        <label>Weather <select id="lemDay"><option value="100">Hot</option><option value="70" selected>Mild</option><option value="40">Cool</option></select></label>
-      </div>
-      <p class="note">The rule: buyers = 100 (hot), 70 (mild) or 40 (cool), minus 10 for each coin of price.</p>
-      <ul class="list" id="lemOut" aria-live="polite"></ul>
-      <div class="more">
-        <h3>Postie Pelican: deliver the mail</h3>
-        <p class="note">A mail carrier plans a walk. In this pretend street, go up the odd side (smallest number first), then come back down the even side (biggest first). Tap the letters in that order.</p>
-        <div class="choices" id="postBox"></div>
-        <div class="row"><button class="btn" type="button" id="postNew">New mail bag</button></div>
-        <p class="say2" id="postSay" role="status"></p>
-      </div>
-      <div class="more">
-        <h3>Bakery Bison: scale the dough</h3>
-        <p class="note">A baker multiplies a recipe to fill an order. A pretend recipe, not tested in an oven.</p>
-        <p id="bakeQ"></p>
-        <div class="row"><label>Flour in grams <input id="bakeF" type="text" inputmode="numeric" autocomplete="off" maxlength="5"></label><label>Water in grams <input id="bakeW" type="text" inputmode="numeric" autocomplete="off" maxlength="5"></label></div>
-        <div class="row"><button class="btn main" type="button" id="bakeGo">Check</button><button class="btn" type="button" id="bakeNew">New order</button></div>
-        <p class="say2" id="bakeSay" role="status"></p>
-      </div>
-    </section>
-
-    <section class="card" id="tab-keys" hidden>
-      <h2>KeyboardKoala: toddler keys</h2>
-      <p>A screen for small hands. Each key or tap shows a big letter, number or shape.</p>
-      <p class="note">To leave: type exit, or hold the grown-up button for two seconds. A web page cannot block system keys or swipes, so stay nearby. Nothing typed is saved.</p>
-      <button class="btn main" type="button" id="koalaGo">Start toddler keys</button>
-    </section>
-
     <section class="card" id="tab-accents" hidden>
       <h2>AccentricAardvark: type French with its accents</h2>
       <label class="field">Sentences <select id="xFrom"><option value="built">Built-in French</option><option value="own">My sentences</option></select></label>
@@ -233,44 +188,6 @@ svg.sign text{font:700 20px var(--type-ui);text-anchor:middle}
         <p class="say2" id="azSay" role="status"></p>
         <p class="note">Digits need Shift. For â ê î ô û press the ^ key (right of P), then the vowel; with Shift it makes the two dots (ë ï ü). This layout has no œ key.</p>
       </details>
-    </section>
-
-    <section class="card" id="tab-memory" hidden>
-      <h2>Memory games</h2>
-      <p class="note">Practice at these three tasks. Not a test of memory or health.</p>
-      <label class="field">Game <select id="memKind"><option value="nback">N-back Numbat (same letter as before?)</option><option value="names">Moniker Mongoose (names and lists)</option><option value="palace">Palace Platypus (memory palace)</option></select></label>
-
-      <div id="memN">
-        <h3>N-back Numbat</h3>
-        <p class="note">Letters show one at a time. Press Match, or the M key, when a letter is the same as the one that many steps back.</p>
-        <div class="row"><label>Steps back <select id="nBack"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label><button class="btn main" type="button" id="nStart">Start letters</button></div>
-        <p class="q" id="nQ" aria-live="assertive"></p>
-        <div class="row"><button class="btn main" type="button" id="nMatch" disabled>Match</button></div>
-        <p class="say2" id="nSay" role="status"></p>
-      </div>
-
-      <div id="memNames" hidden>
-        <h3>Moniker Mongoose</h3>
-        <p class="note">The names are random syllables, made up for practice. Study as long as you like, then hide them.</p>
-        <div class="row"><label>How many <select id="mSize"><option value="4">4</option><option value="6">6</option><option value="8">8</option></select></label><label>Ask for <select id="mMode"><option value="jobs">Who does what</option><option value="list">The whole list</option></select></label><button class="btn main" type="button" id="mStart">Show names</button></div>
-        <ul class="list" id="mStudy"></ul>
-        <div class="row"><button class="btn" type="button" id="mHide" hidden>Hide and test</button></div>
-        <div id="mAsk"></div>
-        <div class="row"><button class="btn main" type="button" id="mCheck" hidden>Check names</button></div>
-        <p class="say2" id="mSay" role="status"></p>
-      </div>
-
-      <div id="memPalace" hidden>
-        <h3>Palace Platypus</h3>
-        <p class="note">Pick places you know, in the order you would walk past them. Picture each thing at its place, then walk the route again from memory.</p>
-        <label class="field">Your places, one per line (3 to 12) <textarea id="pPlaces" maxlength="1000"></textarea></label>
-        <div class="row"><button class="btn main" type="button" id="pStart">Fill my palace</button></div>
-        <ul class="list" id="pStudy"></ul>
-        <div class="row"><button class="btn" type="button" id="pHide" hidden>Walk it from memory</button></div>
-        <div id="pAsk"></div>
-        <div class="row"><button class="btn main" type="button" id="pCheck" hidden>Check my walk</button></div>
-        <p class="say2" id="pSay" role="status"></p>
-      </div>
     </section>
 
     <section class="card" id="tab-signs" hidden>
@@ -332,32 +249,12 @@ svg.sign text{font:700 20px var(--type-ui);text-anchor:middle}
       </div>
     </section>
 
-    <section class="card" id="tab-laundry" hidden>
-      <h2>Laundry Lemur: read the care label</h2>
-      <p class="note">Common symbols, drawn for this app. Labels differ by country, so follow the words on yours.</p>
-      <div id="washShow"></div>
-      <div class="choices" id="washPick"></div>
-      <p class="say2" id="washSay" role="status"></p>
-      <div id="washBank" hidden><svg class="wash" data-name="Machine wash" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M12 32L22 78H78L88 32"/><path d="M12 40Q22 32 31 40T50 40T69 40T88 40"/></svg><svg class="wash" data-name="Wash at 30 °C" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M12 32L22 78H78L88 32"/><path d="M12 40Q22 32 31 40T50 40T69 40T88 40"/><text x="50" y="68">30</text></svg><svg class="wash" data-name="Gentle wash" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M12 32L22 78H78L88 32"/><path d="M12 40Q22 32 31 40T50 40T69 40T88 40"/><path d="M22 90H78"/></svg><svg class="wash" data-name="Hand wash" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M12 32L22 78H78L88 32"/><path d="M12 40Q22 32 31 40T50 40T69 40T88 40"/><path d="M38 52V22Q42 16 46 22V42V16Q50 10 54 16V42V20Q58 14 62 20V56Q56 66 44 62L32 48Q34 42 40 48"/></svg><svg class="wash" data-name="Do not wash" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M12 32L22 78H78L88 32"/><path d="M12 40Q22 32 31 40T50 40T69 40T88 40"/><path d="M14 14L86 86M86 14L14 86"/></svg><svg class="wash" data-name="Any bleach" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M50 14L90 84H10Z"/></svg><svg class="wash" data-name="Non-chlorine bleach only" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M50 14L90 84H10Z"/><path d="M36 80L57 28M52 84L68 46"/></svg><svg class="wash" data-name="Do not bleach" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M50 14L90 84H10Z"/><path d="M14 14L86 86M86 14L14 86"/></svg><svg class="wash" data-name="Tumble dry" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M16 16H84V84H16Z"/><circle cx="50" cy="50" r="28"/></svg><svg class="wash" data-name="Do not tumble dry" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M16 16H84V84H16Z"/><circle cx="50" cy="50" r="28"/><path d="M14 14L86 86M86 14L14 86"/></svg><svg class="wash" data-name="Line dry" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M16 16H84V84H16Z"/><path d="M50 26V74"/></svg><svg class="wash" data-name="Dry flat" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M16 16H84V84H16Z"/><path d="M26 50H74"/></svg><svg class="wash" data-name="Iron, low heat" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M10 74H90L84 46Q80 34 62 34H36M10 74Q16 52 44 52H85"/><circle class="dot" cx="50" cy="63" r="4"/></svg><svg class="wash" data-name="Iron, high heat" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M10 74H90L84 46Q80 34 62 34H36M10 74Q16 52 44 52H85"/><circle class="dot" cx="36" cy="63" r="4"/><circle class="dot" cx="50" cy="63" r="4"/><circle class="dot" cx="64" cy="63" r="4"/></svg><svg class="wash" data-name="Do not iron" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><path d="M10 74H90L84 46Q80 34 62 34H36M10 74Q16 52 44 52H85"/><path d="M14 14L86 86M86 14L14 86"/></svg><svg class="wash" data-name="Dry clean" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><circle cx="50" cy="50" r="36"/></svg><svg class="wash" data-name="Do not dry clean" viewBox="0 0 100 100" role="img" aria-label="A care label symbol"><circle cx="50" cy="50" r="36"/><path d="M14 14L86 86M86 14L14 86"/></svg></div>
-      <div class="more">
-        <h3>Size Sea Lion: sizes between countries</h3>
-        <p class="note">Approximate only: shoes follow Zappos' chart, clothing size.ly's. Brands differ, so check the maker's size chart and try things on.</p>
-        <label class="field">What <select id="sizeKind"><option value="womenShoes">Women's shoes</option><option value="menShoes">Men's shoes</option><option value="womenClothes">Women's clothing</option><option value="menJackets">Men's jackets (chest)</option></select></label>
-        <div class="row"><label>Size from <select id="sizeFrom"></select></label><label>Size <select id="sizeVal"></select></label></div>
-        <p class="say2" id="sizeOut" role="status"></p>
-      </div>
-    </section>
-
     <section class="card">
       <h2>Your data</h2>
       <label class="field">Restore from a copy <input id="restore" type="file" accept=".json,application/json"></label>
       <div class="row"><button class="btn" type="button" id="wipe">Delete all</button></div>
     </section>
   </main>
-</div>
-<div id="koala" role="dialog" aria-modal="true" aria-label="Toddler keys" tabindex="-1" hidden>
-  <p id="koalaKey" aria-live="polite"></p>
-  <button class="btn" type="button" id="koalaOut">Grown-up: hold to leave</button>
 </div>
 <script>
 (function () {
@@ -753,150 +650,7 @@ svg.sign text{font:700 20px var(--type-ui);text-anchor:middle}
   });
   enter("sA", "sGo");
 
-  // ----- toddler keys -----
-  var SHAPES = ["\u25CF", "\u25A0", "\u25B2", "\u2605", "\u2665", "\u25C6"], shown = 0, typed = "", hold = 0, taps = 0;
-  function koalaShow(text) {   // at most about three changes a second, so mashing cannot make the screen flash
-    var now = Date.now(); if (now - shown < 350) return;
-    shown = now; $("koalaKey").textContent = text;
-  }
-  function koalaEnd() { clearTimeout(hold); $("koala").hidden = true; $("koalaGo").focus(); }
-  $("koalaGo").addEventListener("click", function () {
-    typed = ""; shown = 0; $("koalaKey").textContent = SHAPES[3]; $("koala").hidden = false; $("koala").focus();
-    var full = $("koala").requestFullscreen; if (full) full.call($("koala")).catch(function () {});
-  });
-  window.addEventListener("keydown", function (e) {
-    if ($("koala").hidden) return;
-    e.preventDefault();
-    var one = e.key.length === 1 && e.key.trim() ? e.key : "";
-    typed = (typed + (one || " ")).slice(-4).toLowerCase();
-    if (typed === "exit") { if (document.fullscreenElement) document.exitFullscreen(); koalaEnd(); return; }
-    koalaShow(one ? one.toUpperCase() : SHAPES[taps++ % SHAPES.length]);
-  }, true);
-  $("koala").addEventListener("pointerdown", function (e) { if (e.target !== $("koalaOut")) koalaShow(SHAPES[taps++ % SHAPES.length]); });
-  $("koala").addEventListener("contextmenu", function (e) { e.preventDefault(); });
-  $("koalaOut").addEventListener("pointerdown", function () {
-    clearTimeout(hold); hold = setTimeout(function () { if (document.fullscreenElement) document.exitFullscreen(); koalaEnd(); }, 2000);
-  });
-  ["pointerup", "pointerleave", "pointercancel"].forEach(function (name) { $("koalaOut").addEventListener(name, function () { clearTimeout(hold); }); });
-
-  // ----- memory: n-back -----
-  var LETTERS = "BFHKLQRT".split(""), back = null;
-  function stopBack() {
-    if (back) clearTimeout(back.timer);
-    back = null; $("nQ").textContent = ""; $("nMatch").disabled = true;
-  }
-  function startBack() {
-    stopBack(); $("nSay").textContent = "";
-    var n = Number($("nBack").value), seq = [], i;
-    for (i = 0; i < 20 + n; i++) {
-      var other = i >= n ? seq[i - n] : null;
-      if (other && Math.random() < 0.3) seq.push(other);
-      else { var pool = LETTERS.filter(function (l) { return l !== other; }); seq.push(pool[rand(pool.length)]); }
-    }
-    back = { n: n, seq: seq, at: -1, hit: 0, miss: 0, pressed: false, timer: 0 };
-    $("nMatch").disabled = false; stepBack();
-  }
-  function stepBack() {
-    var r = back;
-    r.at++; r.pressed = false;
-    if (r.at >= r.seq.length) {
-      var all_ = r.seq.filter(function (l, i) { return i >= r.n && r.seq[i - r.n] === l; }).length;
-      var text = "Caught " + r.hit + " of " + all_ + " matches. False alarms: " + r.miss + ".";
-      stopBack(); $("nSay").textContent = text; return;
-    }
-    $("nQ").textContent = r.seq[r.at];
-    r.timer = setTimeout(function () { $("nQ").textContent = ""; r.timer = setTimeout(stepBack, 500); }, 2000);
-  }
-  function match() {
-    var r = back; if (!r || r.pressed) return;
-    r.pressed = true;
-    if (r.at >= r.n && r.seq[r.at - r.n] === r.seq[r.at]) r.hit++; else r.miss++;
-  }
-  $("nStart").addEventListener("click", startBack);
-  $("nMatch").addEventListener("click", match);
-  $("nBack").addEventListener("change", function () { stopBack(); $("nSay").textContent = ""; });
-  window.addEventListener("keydown", function (e) {
-    if (back && (e.key === "m" || e.key === "M") && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && $("koala").hidden) match();
-  });
-
-  // ----- memory: names, lists and the palace -----
-  var SOUNDS = "ba ko li mu ne ra to vi zu pe da fi go hu ja ce".split(" ");
-  var JOBS = ["keeps bees", "bakes bread", "fixes clocks", "paints signs", "grows melons", "plays the tuba", "mends kites", "trains parrots", "carves spoons", "maps caves", "tunes pianos", "brews tea"];
-  var THINGS = ["giant teapot", "purple umbrella", "singing cabbage", "golden boot", "frozen violin", "bouncing cheese", "knitted anchor", "glowing ladder", "tiny piano", "striped balloon", "wooden octopus", "velvet bicycle", "melting clock", "paper crown"];
-  function shuffled(list) { var a = list.slice(); for (var i = a.length - 1; i > 0; i--) { var j = rand(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function ask(box, text) {
-    var lab = el("label", text, "field"), input = el("input");
-    input.type = "text"; input.autocomplete = "off"; input.maxLength = 60; lab.appendChild(input); box.appendChild(lab);
-  }
-  function answers(box) { return Array.prototype.map.call(box.querySelectorAll("input"), function (i) { return norm(i.value); }); }
-  function hideStudy(p) { $(p + "Study").hidden = true; $(p + "Hide").hidden = true; $(p + "Check").hidden = false; }
-  function clearGame(p) {
-    $(p + "Study").textContent = ""; $(p + "Study").hidden = false; $(p + "Ask").textContent = ""; $(p + "Say").textContent = "";
-    $(p + "Hide").hidden = $(p + "Check").hidden = true;
-  }
-  var cast = [], mode = "jobs";
-  $("mStart").addEventListener("click", function () {
-    var size = Number($("mSize").value), jobs = shuffled(JOBS); cast = []; mode = $("mMode").value; clearGame("m");
-    while (cast.length < size) {
-      var name = "", parts = 2 + rand(2);
-      while (parts--) name += SOUNDS[rand(SOUNDS.length)];
-      name = name.charAt(0).toUpperCase() + name.slice(1);
-      if (!cast.some(function (c) { return c.name === name; })) cast.push({ name: name, job: jobs[cast.length] });
-    }
-    cast.forEach(function (c) { $("mStudy").appendChild(el("li", mode === "jobs" ? c.name + ": " + c.job : c.name)); });
-    $("mHide").hidden = false;
-  });
-  $("mHide").addEventListener("click", function () {
-    var box = $("mAsk"); hideStudy("m");
-    if (mode === "jobs") shuffled(cast.map(function (c, i) { return i; })).forEach(function (i) { ask(box, "Who " + cast[i].job + "?"); box.lastChild.lastChild.setAttribute("data-i", i); });
-    else {
-      var lab = el("label", "Type every name you remember, one per line", "field"), area = el("textarea");
-      area.id = "mList"; area.maxLength = 1000; lab.appendChild(area); box.appendChild(lab);
-    }
-    var first = box.querySelector("input,textarea"); if (first) first.focus();
-  });
-  $("mCheck").addEventListener("click", function () {
-    var missed, extra = 0;
-    if (mode === "jobs") {
-      missed = cast.filter(function (c, i) { return norm($("mAsk").querySelector("[data-i='" + i + "']").value) !== norm(c.name); });
-    } else {
-      var said = $("mList").value.split("\n").map(norm).filter(function (s, i, a) { return s && a.indexOf(s) === i; });
-      missed = cast.filter(function (c) { return said.indexOf(norm(c.name)) < 0; });
-      extra = said.length - (cast.length - missed.length);
-    }
-    $("mSay").textContent = (cast.length - missed.length) + " of " + cast.length + " right." + (extra ? " " + extra + " not on the list." : "") +
-      (missed.length ? " Missed: " + missed.map(function (c) { return mode === "jobs" ? c.name + " " + c.job : c.name; }).join(", ") + "." : "");
-  });
-  var DOORS = ["Front door", "Hallway", "Sofa", "Kitchen table", "Bath", "Bed"], walk = [];
-  function paintMemory() {
-    stopBack(); $("nSay").textContent = ""; clearGame("m"); clearGame("p"); walk = [];
-    $("pPlaces").value = (data.palace.length ? data.palace : DOORS).join("\n");
-  }
-  $("pStart").addEventListener("click", function () {
-    var places = $("pPlaces").value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
-    if (places.length < 3 || places.length > 12 || places.some(function (s) { return s.length > 60; })) { say("Give 3 to 12 places, each up to 60 characters."); return; }
-    say(""); data.palace = places; if (!save()) return;
-    var things = shuffled(THINGS);
-    clearGame("p"); walk = places.map(function (p, i) { return { place: p, thing: things[i] }; });
-    walk.forEach(function (w) { $("pStudy").appendChild(el("li", w.place + ": " + w.thing)); });
-    $("pHide").hidden = false;
-  });
-  $("pHide").addEventListener("click", function () {
-    hideStudy("p"); walk.forEach(function (w) { ask($("pAsk"), "At " + w.place); });
-    $("pAsk").querySelector("input").focus();
-  });
-  $("pCheck").addEventListener("click", function () {
-    var said = answers($("pAsk"));
-    var missed = walk.filter(function (w, i) { return said[i] !== w.thing && said[i] !== w.thing.split(" ")[1]; });
-    $("pSay").textContent = (walk.length - missed.length) + " of " + walk.length + " right." +
-      (missed.length ? " Missed: " + missed.map(function (w) { return w.place + " had the " + w.thing; }).join("; ") + "." : "");
-  });
-  $("memKind").addEventListener("change", function () {
-    var kind = $("memKind").value; stopBack();
-    $("memN").hidden = kind !== "nback"; $("memNames").hidden = kind !== "names"; $("memPalace").hidden = kind !== "palace";
-  });
-
-  // ----- picture quizzes: road signs and care labels -----
+  // ----- picture quizzes: road signs -----
   function shuffledAll(list) { var a = list.slice(); for (var i = a.length - 1; i > 0; i--) { var j = rand(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function choice(box, text, fn) { var b = el("button", text, "btn"); b.type = "button"; b.addEventListener("click", fn); box.appendChild(b); return b; }
   function pictureQuiz(p) {
@@ -912,7 +666,7 @@ svg.sign text{font:700 20px var(--type-ui);text-anchor:middle}
     }
     next();
   }
-  pictureQuiz("sign"); pictureQuiz("wash");
+  pictureQuiz("sign");
 
   // ----- AZERTY Axolotl (France layout) -----
   var AZ = ["\u00b2&\u00e9\"'(-\u00e8_\u00e7\u00e0)=", "azertyuiop^$", "qsdfghjklm\u00f9*", "<wxcvbn,;:!"];
@@ -1124,69 +878,12 @@ svg.sign text{font:700 20px var(--type-ui);text-anchor:middle}
   enter("trickA", "trickGo");
   trickNext();
 
-  // ----- Size Sea Lion: approximate, not a standard. Shoes: zappos.com/c/shoe-size-conversion; clothing: size.ly conversion charts -----
-  var SYSTEMS = ["US / Canada", "UK", "EU"];
-  var SIZES = {
-    womenShoes: "5 3 35-36 21.6|6 4 36-37 22.5|7 5 37-38 23.5|8 6 38-39 24.1|9 7 39-40 25.1|10 8 40-41 25.9",
-    menShoes: "7 6.5 40 24.4|8 7.5 41 25.4|9 8.5 42 26|10 9.5 43 27|11 10.5 44 27.9|12 11.5 45 28.6",
-    womenClothes: "2 6 34|4 8 36|6 10 38|8 12 40|10 14 42|12 16 44",
-    menJackets: "36 36 46|38 38 48|40 40 50|42 42 52|44 44 54|46 46 56"
-  };
-  function sizeRows() { return SIZES[$("sizeKind").value].split("|").map(function (r) { return r.split(" "); }); }
-  function sizeShow() {
-    var from = Number($("sizeFrom").value), r = sizeRows().filter(function (row) { return row[from] === $("sizeVal").value; })[0];
-    $("sizeOut").textContent = "Roughly, about: " + SYSTEMS.map(function (s, i) { return s + " " + r[i]; }).join(", ") + (r[3] ? ", foot about " + r[3] + " cm" : "") + ".";
-  }
-  function sizeList() {
-    var box = $("sizeVal"), from = Number($("sizeFrom").value); box.textContent = "";
-    sizeRows().forEach(function (r) { var o = el("option", r[from]); o.value = r[from]; box.appendChild(o); });
-    sizeShow();
-  }
-  SYSTEMS.forEach(function (s, i) { var o = el("option", s); o.value = String(i); $("sizeFrom").appendChild(o); });
-  $("sizeKind").addEventListener("change", sizeList); $("sizeFrom").addEventListener("change", sizeList); $("sizeVal").addEventListener("change", sizeShow);
-  sizeList();
-
-  // ----- Postie Pelican and Bakery Bison -----
-  var route = [], delivered = 0;
-  function postNew() {
-    function some(start) { var all_ = []; for (var n = start; n <= 30; n += 2) all_.push(n); return shuffledAll(all_).slice(0, 3); }
-    var odd = some(1), even = some(2), box = $("postBox");
-    route = odd.slice().sort(function (a, b) { return a - b; }).concat(even.slice().sort(function (a, b) { return b - a; }));
-    delivered = 0; box.textContent = ""; $("postSay").textContent = "";
-    shuffledAll(odd.concat(even)).forEach(function (n) {
-      var b = choice(box, String(n), function () {
-        if (n !== route[delivered]) { $("postSay").textContent = "Not yet: number " + n + " comes later on this walk."; return; }
-        b.disabled = true; delivered++;
-        $("postSay").textContent = delivered === route.length ? "Round done: every letter delivered." : "Delivered to " + n + ".";
-      });
-    });
-  }
-  $("postNew").addEventListener("click", postNew);
-  postNew();
-  var bake = null;
-  function bakeNew() {
-    bake = { flour: 300 + 50 * rand(5), water: 200 + 20 * rand(6), loaves: 2 + rand(8) };
-    var q = $("bakeQ");
-    q.textContent = "One loaf takes " + bake.flour + " g flour and " + bake.water + " g water. The order is " + bake.loaves + " loaves. How much of each?";
-    ["flour", "water", "loaves"].forEach(function (k) { q.setAttribute("data-" + k, bake[k]); });
-    $("bakeF").value = $("bakeW").value = ""; $("bakeSay").textContent = "";
-  }
-  $("bakeGo").addEventListener("click", function () {
-    var f = $("bakeF").value.trim(), w = $("bakeW").value.trim(); if (!f || !w) return;
-    var flour = bake.flour * bake.loaves, water = bake.water * bake.loaves;
-    $("bakeSay").textContent = Number(f) === flour && Number(w) === water ? "Right: the order is ready to mix." : "Not quite: " + flour + " g flour and " + water + " g water.";
-  });
-  $("bakeNew").addEventListener("click", bakeNew);
-  enter("bakeF", "bakeGo"); enter("bakeW", "bakeGo");
-  bakeNew();
-
   // ----- controls -----
   function show(name) {
-    if (name !== "memory") stopBack();
     all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
   }
   all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { say(""); show(b.getAttribute("data-tab")); }); });
-  function paint() { paintTables(); paintFacts(); paintPairs(); paintAccent(); paintMemory(); }
+  function paint() { paintTables(); paintFacts(); paintPairs(); paintAccent(); }
 
   $("export").addEventListener("click", function () {   // always give the user their data back
     var a = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
@@ -1220,25 +917,6 @@ svg.sign text{font:700 20px var(--type-ui);text-anchor:middle}
   try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) { look = sys(); paintLook(); } }); } catch (e) {}
   paintLook(); show("tables"); data = load(); paint(); nextClock();
 
-  // ----- Lemonade Lab: nothing here is saved -----
-  function lemon() {
-    var box = $("lemOut"), v = ["lemMade", "lemUnit", "lemFixed", "lemPrice"].map(function (id) { return $(id).value.trim() === "" ? NaN : Number($(id).value); });
-    box.textContent = "";
-    function line(t) { box.appendChild(el("li", t)); }
-    if (!v.every(function (n) { return n >= 0 && n <= 1000; }) || v[0] !== Math.floor(v[0])) { line("Use numbers from 0 to 1000, and whole cups."); return; }
-    function coins(n) { return String(Math.round(n * 100) / 100); }
-    var made = v[0], unit = v[1], fixed = v[2], price = v[3];
-    var buyers = Math.max(0, Math.round(Number($("lemDay").value) - 10 * price)), sold = Math.min(made, buyers);
-    var sales = sold * price, costs = made * unit + fixed, profit = Math.round((sales - costs) * 100) / 100;
-    line("Buyers: " + buyers);
-    line("Cups sold: " + sold);
-    line(buyers > made ? "Turned away: " + (buyers - made) : "Left over: " + (made - sold));
-    line("Sales: " + coins(sales) + " (cups sold \u00d7 price)");
-    line("Costs: " + coins(costs) + " (cups made \u00d7 cost, plus the stand)");
-    line(profit < 0 ? "Loss: " + coins(-profit) : "Profit: " + coins(profit));
-    line(price ? "Cups you must sell to cover the costs: " + Math.ceil(Math.round(costs / price * 1e6) / 1e6) : "A price of 0 cannot cover the costs.");
-  }
-
   // ----- CapitalCapybara -----
   // Data: GeoNames countryInfo.txt, file dated 2026-12-26 02:56:44 GMT (GeoNames publishes no version number),
   // sha256 79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04. Licence CC BY 4.0.
@@ -1263,8 +941,7 @@ svg.sign text{font:700 20px var(--type-ui);text-anchor:middle}
     $("landPick").value = String(next >= now ? next + 1 : next); landPaint(true);
   });
   $("landShow").addEventListener("click", function () { landPaint(false); $("landQuiz").focus(); });
-  ["lemMade", "lemUnit", "lemFixed", "lemPrice", "lemDay"].forEach(function (id) { $(id).addEventListener("input", lemon); });
-  lemon(); landPaint(false);
+  landPaint(false);
 })();
 </script>
 </body>

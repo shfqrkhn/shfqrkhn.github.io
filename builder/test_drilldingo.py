@@ -5,7 +5,7 @@ import functools
 import hashlib
 import json
 import re
-import shutil
+import sys
 import tempfile
 import threading
 import unittest
@@ -13,6 +13,9 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vendor_inline import expand_source  # noqa: E402  the shared kit style is inlined by the build
 
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-APPS-DrillDingo-v0.1.0.html"
 STORE = "omn.references.drilldingo.v1"
@@ -30,7 +33,7 @@ class DrillDingo(unittest.TestCase):
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
-        shutil.copy(SOURCE, Path(temp.name) / "index.html")
+        (Path(temp.name) / "index.html").write_text(expand_source(str(SOURCE)), "utf-8", newline="")
         server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=temp.name))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.server_close)
@@ -99,7 +102,7 @@ class DrillDingo(unittest.TestCase):
         return int(a), int(b)
 
     def test_page_rules(self):
-        text = SOURCE.read_text("utf8").replace("\r\n", "\n")
+        text = expand_source(str(SOURCE)).replace("\r\n", "\n")
         self.assertIn('id="back-to-hub" href="../"', text)
         self.assertIn("default-src 'none'", text)
         for tag in ("style", "script"):
@@ -113,29 +116,6 @@ class DrillDingo(unittest.TestCase):
         at_rules = {"media", "keyframes"}
         self.assertLessEqual(set(re.findall("@([A-Za-z]+)", text)), at_rules)
         self.assertEqual(self.page.title(), "DrillDingo")
-
-    def test_toddler_keys_shows_what_was_pressed_and_is_hard_to_leave_by_accident(self):
-        self.tab("Keys")
-        self.click("Start toddler keys")
-        pad = self.page.locator("#koala")
-        self.assertTrue(pad.is_visible())
-        self.page.keyboard.press("a")
-        self.assertEqual(self.text("#koalaKey"), "A")
-        self.page.wait_for_timeout(400)
-        self.page.keyboard.press("7")
-        self.assertEqual(self.text("#koalaKey"), "7")
-        self.page.keyboard.press("Escape")
-        self.page.keyboard.press("Enter")
-        self.page.locator("#koalaOut").click()
-        self.assertTrue(pad.is_visible())
-        self.page.keyboard.type("exit")
-        self.assertFalse(pad.is_visible())
-        self.click("Start toddler keys")
-        self.page.locator("#koalaOut").hover()
-        self.page.mouse.down()
-        self.page.wait_for_timeout(2300)
-        self.page.mouse.up()
-        self.assertFalse(pad.is_visible())
 
     def test_times_tables(self):
         a, b = self.fact()
@@ -375,7 +355,7 @@ class DrillDingo(unittest.TestCase):
         for dark in (False, True):
             if dark:
                 self.page.locator("#look").click()
-            for name in ("Tables", "Facts", "Yours", "Clock", "Timer", "Sums", "Accents", "Memory"):
+            for name in ("Tables", "Facts", "Yours", "Clock", "Timer", "Sums", "Accents"):
                 self.tab(name)
                 self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390, name)
                 small = self.page.evaluate("""() => [...document.querySelectorAll('button,select,input,textarea,.tick,summary')]
@@ -409,90 +389,26 @@ class DrillDingo(unittest.TestCase):
         self.assertIn("Right", self.text("#fSay"))
 
 
-    def memory(self, kind):
-        self.tab("Memory")
-        self.page.select_option("#memKind", kind)
+    def test_only_the_drills_are_offered(self):
+        tabs = self.page.eval_on_selector_all("[data-tab]", "b => b.map(x => x.dataset.tab)")
+        self.assertEqual(tabs, ["tables", "facts", "yours", "clock", "timer", "sums", "accents", "signs", "git",
+                                "french", "algebra", "tricks"])
+        for gone in ("#koala", "#tab-keys", "#tab-memory", "#tab-stand", "#tab-laundry"):
+            self.assertEqual(self.page.locator(gone).count(), 0, gone)
 
-    def test_n_back_numbat_scores_matches_and_false_alarms(self):
-        self.page.clock.install(time=0)
-        self.page.clock.pause_at(1000)
-        self.page.reload()
-        self.memory("nback")
-        self.assertIn("N-back Numbat", self.text("#memN h3"))
-        self.page.select_option("#nBack", "2")
-        self.assertTrue(self.page.locator("#nMatch").is_disabled())
-        self.click("Start letters")
-        seen, matches = [], 0
-        for i in range(22):
-            seen.append(self.text("#nQ").strip())
-            self.assertRegex(seen[-1], "^[A-Z]$")
-            if i >= 2 and seen[i] == seen[i - 2]:
-                matches += 1
-                self.click("Match")
-            self.page.clock.run_for(2500)
-        self.assertIn("Caught %d of %d matches. False alarms: 0." % (matches, matches), self.text("#nSay"))
-        self.assertTrue(self.page.locator("#nMatch").is_disabled())
-        self.click("Start letters")
-        self.page.locator("body").press("m")  # first letter can never be a match
-        self.page.clock.run_for(2500 * 22)
-        self.assertIn("Caught 0 of", self.text("#nSay"))
-        self.assertIn("False alarms: 1.", self.text("#nSay"))
-        self.click("Start letters")
-        self.tab("Tables")
-        self.page.clock.run_for(2500 * 22)
-        self.memory("nback")
-        self.assertEqual(self.text("#nSay"), "")
-
-    def study(self, selector):
-        return [row.split(": ", 1) for row in self.page.locator(selector + " li").all_inner_texts()]
-
-    def test_moniker_mongoose_names_and_lists(self):
-        self.memory("names")
-        self.page.select_option("#mSize", "4")
-        self.page.select_option("#mMode", "jobs")
-        self.click("Show names")
-        pairs = self.study("#mStudy")
-        self.assertEqual(len({name for name, _ in pairs}), 4)
-        self.assertEqual(len({job for _, job in pairs}), 4)
-        self.click("Hide and test")
-        self.assertFalse(self.page.locator("#mStudy").is_visible())
-        for n, (name, job) in enumerate(pairs):
-            self.page.get_by_label("Who " + job + "?").fill("nobody" if n == 0 else " " + name.upper())
-        self.click("Check names")
-        self.assertIn("3 of 4 right.", self.text("#mSay"))
-        self.assertIn(pairs[0][0], self.text("#mSay"))
-        self.page.select_option("#mMode", "list")
-        self.click("Show names")
-        names = self.page.locator("#mStudy li").all_inner_texts()
-        self.click("Hide and test")
-        self.page.fill("#mList", "\n".join(n.lower() for n in reversed(names[1:])) + "\nnobody\n" + names[1])
-        self.click("Check names")
-        self.assertIn("3 of 4 right. 1 not on the list.", self.text("#mSay"))
-        self.assertIn(names[0], self.text("#mSay"))
-
-    def test_palace_platypus_keeps_your_places(self):
-        self.memory("palace")
-        self.page.fill("#pPlaces", "one\ntwo")
-        self.click("Fill my palace")
-        self.assertIn("3 to 12", self.text("#msg"))
-        self.page.fill("#pPlaces", "Blue gate\n<b>Stairs</b>\n  Sink  \n")
-        self.click("Fill my palace")
-        self.assertEqual(self.saved()["palace"], ["Blue gate", "<b>Stairs</b>", "Sink"])
-        things = self.study("#pStudy")
-        self.assertEqual([place for place, _ in things], ["Blue gate", "<b>Stairs</b>", "Sink"])
-        self.click("Walk it from memory")
-        self.assertFalse(self.page.locator("#pStudy").is_visible())
-        for place, thing in things:
-            self.page.get_by_label("At " + place, exact=True).fill(thing)
-        self.click("Check my walk")
-        self.assertIn("3 of 3 right.", self.text("#pSay"))
+    def test_saved_palace_places_survive_load_save_backup_and_restore(self):
+        places = ["Blue gate", "<b>Stairs</b>", "Sink"]
+        self.add_pairs("one | 1")
+        self.put(json.dumps({**self.saved(), "palace": places}))
+        self.assertNotIn("could not be read", self.text("#msg"))
+        self.add_pairs("two | 2")
+        self.assertEqual(self.saved()["palace"], places)
         copy = self.backup()
         self.assertEqual(copy, self.saved())
         self.click("Delete all")
-        self.assertNotIn("Blue gate", self.page.input_value("#pPlaces"))
         self.restore(copy)
         self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('restored')")
-        self.assertEqual(self.page.input_value("#pPlaces"), "Blue gate\n<b>Stairs</b>\nSink")
+        self.assertEqual(self.saved(), copy)
         self.restore({**copy, "palace": [5]})
         self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('not restored')")
         self.assertEqual(self.saved(), copy)
@@ -500,33 +416,6 @@ class DrillDingo(unittest.TestCase):
         del old["palace"]
         self.put(json.dumps(old))
         self.assertNotIn("could not be read", self.text("#msg"))
-
-
-    def test_lemonade_lab_works_out_sales_and_profit(self):
-        self.tab("Stand")
-        self.assertIn("Lemonade Lab", self.text("#tab-stand h2"))
-        out = lambda: self.text("#lemOut")
-        # mild day: 70 - 10 x 2 = 50 buyers, 40 cups made; 80 in, 40 x 0.5 + 10 = 30 out
-        for part in ("Buyers: 50", "Cups sold: 40", "Turned away: 10", "Sales: 80", "Costs: 30",
-                     "Profit: 50", "cover the costs: 15"):
-            self.assertIn(part, out())
-        self.page.fill("#lemPrice", "7")
-        for part in ("Buyers: 0", "Cups sold: 0", "Left over: 40", "Loss: 30"):
-            self.assertIn(part, out())
-        self.page.select_option("#lemDay", "100")
-        self.assertIn("Buyers: 30", out())
-        self.page.fill("#lemPrice", "0")
-        self.assertIn("cannot cover the costs", out())
-        for bad in ("", "-1", "5000"):
-            self.page.fill("#lemMade", bad)
-            self.assertIn("from 0 to 1000", out())
-            self.assertNotIn("NaN", out())
-        self.assertIsNone(self.page.evaluate("k => localStorage.getItem(k)", STORE))
-        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
-        self.assertEqual(self.page.evaluate("""() => [...document.querySelectorAll('button,a,input,select,summary')]
-            .filter(e => e.offsetParent && !e.classList.contains('skip') && !e.closest('p'))
-            .filter(e => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5)
-            .map(e => e.outerHTML.slice(0, 80))"""), [])
 
     def test_capital_capybara_looks_up_and_quizzes_country_facts(self):
         self.tab("Facts")
@@ -559,7 +448,7 @@ class DrillDingo(unittest.TestCase):
 
     def test_new_drills_fit_a_360_px_phone(self):
         self.page.set_viewport_size({"width": 360, "height": 740})
-        for name in ("Accents", "Facts", "Stand", "Signs", "Git", "French", "Algebra", "Tricks", "Laundry"):
+        for name in ("Accents", "Facts", "Signs", "Git", "French", "Algebra", "Tricks"):
             self.tab(name)
             if name == "Accents":
                 self.page.locator("#azBox summary").click()
@@ -709,40 +598,6 @@ class DrillDingo(unittest.TestCase):
             want = {"eleven": n * 11, "five": n * 5, "nine": n * 9, "square5": n * n}[kind]
             self.answer("#trickA", want)
             self.assertIn("Right", self.text("#trickSay"), kind)
-
-    def test_laundry_lemur_and_size_sea_lion(self):
-        self.tab("Laundry")
-        self.assertIn("approximate", self.text("#tab-laundry").lower())
-        self.assertGreaterEqual(self.page.locator("#washBank svg").count(), 12)
-        for _ in range(4):
-            name = self.page.locator("#washShow svg").get_attribute("data-name")
-            self.click(name)
-            self.assertIn("Right", self.text("#washSay"))
-        self.page.select_option("#sizeKind", "womenShoes")
-        self.page.select_option("#sizeFrom", label="US / Canada")
-        self.page.select_option("#sizeVal", "8")
-        for part in ("UK 6", "EU 38-39", "foot about 24.1 cm"):
-            self.assertIn(part, self.text("#sizeOut"))
-        self.page.select_option("#sizeKind", "menJackets")
-        self.page.select_option("#sizeFrom", label="EU")
-        self.page.select_option("#sizeVal", "50")
-        self.assertIn("US / Canada 40", self.text("#sizeOut"))
-
-    def test_postie_pelican_and_bakery_bison(self):
-        self.tab("Stand")
-        self.assertIn("Postie Pelican", self.text("#tab-stand"))
-        numbers = [int(t) for t in self.page.locator("#postBox button").all_inner_texts()]
-        walk = sorted(n for n in numbers if n % 2) + sorted((n for n in numbers if not n % 2), reverse=True)
-        self.page.locator("#postBox button", has_text=re.compile("^%d$" % walk[-1])).click()
-        self.assertIn("Not yet", self.text("#postSay"))
-        for n in walk:
-            self.page.locator("#postBox button", has_text=re.compile("^%d$" % n)).click()
-        self.assertIn("Round done", self.text("#postSay"))
-        flour, water, loaves = [int(self.page.locator("#bakeQ").get_attribute("data-" + k)) for k in ("flour", "water", "loaves")]
-        self.page.fill("#bakeF", str(flour * loaves))
-        self.answer("#bakeW", water * loaves)
-        self.assertIn("Right", self.text("#bakeSay"))
-
 
 if __name__ == "__main__":
     unittest.main()
