@@ -23,7 +23,7 @@ OLD_PAGE = "recipes/spoonspool-recipes"
 APP = "spoonspool-recipes"
 # mode address, old page, app id, front selector, deep hash, deep selector, a saved key of its own
 CASES = (
-    (ADDRESS, OLD_PAGE, APP, "recipes/spoonspool-recipes", "spoonspool-recipes", "#index-view", "#recipe/quick-toast/method",
+    (ADDRESS, OLD_PAGE, APP, "#index-view", "#recipe/quick-toast/method",
      "#method", "spoon.favs"),
     ("library/watch-and-learn", "references/playlistprof-youtube-channels", "playlistprof-youtube-channels",
      'li[data-slug="pbs-eons"]', "#channel/pbs-eons", 'li[data-slug="pbs-eons"].route-hit', "playlistprof.notes.v1"),

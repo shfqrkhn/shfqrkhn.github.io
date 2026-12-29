@@ -218,15 +218,15 @@ class TestPlatformExtensibility(unittest.TestCase):
 
             # Add synthetic item with dangerous HTML chars; verify safe JSON encoding (\u003c / escaped)
             unsafe = '<script>alert("xss")</script>'
-            data["probe_v08"] = "Probe value " + html.escape(unsafe, quote=True)
-            data["probe_v08"] = "Revised " + html.escape(unsafe, quote=True)
+            data[0]["probe_v08"] = "Probe value " + html.escape(unsafe, quote=True)
+            data[0]["probe_v08"] = "Revised " + html.escape(unsafe, quote=True)
             serialized = json.dumps(data, indent=1, ensure_ascii=True).replace("<", "\\u003c")
             updated = text[: m.start(2)] + "\n" + serialized + "\n" + text[m.end(2) :]
             copy_path.write_text(updated, encoding="utf-8")
 
             re_read = copy_path.read_text(encoding="utf-8")
             m2, parsed2 = _extract_json_script(re_read, "recipe-content")
-            self.assertEqual(parsed2["probe_v08"], "Revised &lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;")
+            self.assertEqual(parsed2[0]["probe_v08"], "Revised &lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;")
             self.assertNotIn("<script>alert", m2.group(2))
 
             # Rollback verification restores byte-identical original hash
