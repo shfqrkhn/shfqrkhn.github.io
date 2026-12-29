@@ -6,22 +6,30 @@
 {{CSP}}
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#faf8f4">
-<meta name="description" content="See what to wear today, how sure the forecast is, and how today compares with past years.">
+<meta name="description" content="Your weather, what is nearby, your country, the world and the sky above, from free public sources.">
 <meta name="application-version" content="{{VERSION}}">
-<title>DrizzleDiva Weather</title>
+<title>NosyNarwhal</title>
 <style>{{CSS}}</style>
 </head>
 <body>
-<a class="skip" href="#main">Skip to the weather</a>
+<a class="skip" href="#main">Skip to the content</a>
 <div class="wrap narrow">
   <header class="ph">
     <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum">@@ICON:home@@</a>
-    <h1>DrizzleDiva</h1>
+    <h1>NosyNarwhal</h1>
     <button class="ib" id="help" type="button" aria-label="Help" title="Help">@@ICON:help-circle@@</button>
     <button class="ib" id="look" type="button" aria-label="Look" title="Look">@@ICON:sun@@</button>
   </header>
+  <nav class="views" aria-label="Views">
+    <button type="button" class="btn" id="tab-weather">Weather</button>
+    <button type="button" class="btn" id="tab-nearby">Nearby</button>
+    <button type="button" class="btn" id="tab-country">Country</button>
+    <button type="button" class="btn" id="tab-world">World</button>
+    <button type="button" class="btn" id="tab-skies">Skies</button>
+  </nav>
   <main id="main" tabindex="-1">
     <p id="store-msg" class="msg" role="status" hidden></p>
+    <div id="view-weather">
     <section id="first" class="card" aria-labelledby="first-h" hidden>
       <h2 id="first-h">What should I wear today?</h2>
       <p>Pick a place to see what to wear, and how far to trust the forecast.</p>
@@ -130,6 +138,38 @@
       <p id="bk-msg" class="msg" role="status" hidden></p>
       <p id="keep" class="msg" hidden>Safari can delete saved places after 7 days without a visit. Add this page to your Home Screen, or save a copy. <a href="https://shfqrkhn.github.io/#pointers">Pocket Pointers</a></p>
     </section>
+    </div>
+    <div id="view-nearby" hidden>
+      <p class="need msg" hidden></p>
+      <section class="card"><h2>Where this is</h2><div id="nb-where" aria-live="polite"></div></section>
+      <section class="card"><h2>Essentials within 3 km</h2><div id="nb-need" aria-live="polite"></div></section>
+      <section class="card"><h2>Places with an article</h2><div id="nb-wiki" aria-live="polite"></div></section>
+      <p class="credit">Map data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">&copy; OpenStreetMap contributors</a>. Places: <a href="https://en.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipedia</a>, CC BY-SA.</p>
+    </div>
+    <div id="view-country" hidden>
+      <p class="need msg" hidden></p>
+      <section class="card"><h2>Emergency numbers</h2><div id="co-sos" aria-live="polite"></div></section>
+      <section class="card"><h2 id="co-h">Country</h2><div id="co-facts" aria-live="polite"></div></section>
+      <section class="card"><h2>Next public holidays</h2><div id="co-days" aria-live="polite"></div></section>
+      <section class="card"><h2>Official and news links</h2><div id="co-links" aria-live="polite"></div></section>
+      <p class="credit">Facts: <a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata</a>, CC0. Holidays: <a href="https://date.nager.at/" target="_blank" rel="noopener noreferrer">Nager.Date</a>. Rates: <a href="https://frankfurter.dev/" target="_blank" rel="noopener noreferrer">Frankfurter</a>.</p>
+    </div>
+    <div id="view-world" hidden>
+      <p class="need msg" hidden></p>
+      <section class="card"><h2>World now</h2><div id="wo-map"></div><p class="mut">Red dots are earthquakes, orange dots other natural events, the ring is your place.</p></section>
+      <section class="card"><h2>Earthquakes, past day</h2><div id="wo-quakes" aria-live="polite"></div></section>
+      <section class="card"><h2>Fires, storms, volcanoes</h2><div id="wo-events" aria-live="polite"></div></section>
+      <section class="card"><h2>Space weather</h2><div id="wo-sky" aria-live="polite"></div></section>
+      <section class="card"><h2>Next rocket launches</h2><div id="wo-launch" aria-live="polite"></div></section>
+      <section class="card"><h2>In the news</h2><div id="wo-news" aria-live="polite"></div></section>
+      <p class="credit"><a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener noreferrer">USGS</a>, <a href="https://eonet.gsfc.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA EONET</a>, <a href="https://www.swpc.noaa.gov/" target="_blank" rel="noopener noreferrer">NOAA SWPC</a>, <a href="https://thespacedevs.com/" target="_blank" rel="noopener noreferrer">The Space Devs</a>, and <a href="https://en.wikipedia.org/wiki/Portal:Current_events" target="_blank" rel="noopener noreferrer">Wikipedia</a> (CC BY-SA).</p>
+    </div>
+    <div id="view-skies" hidden>
+      <p class="need msg" hidden></p>
+      <section class="card"><h2>Flights</h2><div id="sk-air" aria-live="polite"></div><div id="sk-map"></div></section>
+      <section class="card"><h2>Space station</h2><div id="sk-iss" aria-live="polite"></div></section>
+      <p class="credit">PlanePeeper is a separate program under AGPL-3.0: <a href="https://github.com/shfqrkhn/planepeeper/tree/single-file" target="_blank" rel="noopener noreferrer">source</a>. Station position: <a href="https://wheretheiss.at/" target="_blank" rel="noopener noreferrer">Where the ISS at?</a>.</p>
+    </div>
   </main>
   <footer class="foot">
     <button type="button" id="omnDemoEntry" class="btn">Demo</button>
@@ -167,6 +207,10 @@
   <p>Air quality in Canada is Environment Canada's measured AQHI from a station within 50 km. Elsewhere, and where there is no station, it is a model estimate. A past date is an estimate from a weather archive.</p>
   <p>The wind chill, humidex and UV notes use Canada's official scales for every country. &ldquo;Feels like&rdquo; is a different calculation, so the numbers can differ.</p>
   <p>This is not a safety service. Follow your official weather service in dangerous weather.</p>
+  <h3>The other views</h3>
+  <p>Nearby, Country, World and Skies ask their services only when you open them, and nothing from them is saved. The place&rsquo;s coordinates, rounded to about 1 km, go to OpenStreetMap (Nominatim and Overpass), Wikipedia and Wikidata. The country code goes to Wikidata, Nager.Date and Frankfurter. World asks USGS, NASA, NOAA, The Space Devs and Wikipedia without sending your place; Skies also asks Where the ISS at. Each of them sees your IP address, and OpenStreetMap&rsquo;s search is also told this site&rsquo;s address. The News search link sends the place name to Google News only if you follow it.</p>
+  <p>Lists from OpenStreetMap and Wikipedia can be missing or out of date: check before you rely on a hospital, pharmacy or number. In an emergency, call. There are no ships, satellites other than the space station, cameras, transit, tides or road reports here.</p>
+  <p>Show live flights opens PlanePeeper, a separate app, inside this page. It contacts its own flight and map services.</p>
   <h3>Connection and privacy</h3>
   <p>The page needs the internet. It keeps the last result for short dropouts and stops giving advice once that is 3 hours old. Your places, settings and a log of each day's forecast (up to a year, saved as a file only if you ask) stay in this browser. There is no account and no tracking.</p>
   <p>Search sends the city, town or postal code. A US ZIP often works. Canadian postal codes are not in this search; try the town. If several places share a name, add a province, state or country after the name, such as Hope BC. A three-letter airport code such as YYZ can find that airport. To get the weather, your browser sends the place's coordinates, rounded to about 1 km, and that search text to Open-Meteo. Places in Canada, the United States, Germany and Norway (with US territories, Micronesia, the Marshall Islands and Palau, the Pacific Pager) also go to that country's warning service (for Germany, the Bright Sky service that republishes Deutscher Wetterdienst data). MET Norway logs your IP address with the coordinates. Open-Meteo keeps server logs, which may include coordinates, for up to 90 days.</p>

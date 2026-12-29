@@ -751,8 +751,9 @@ def layout_and_access(s):
         t.close()
     t = Tab(s, Mock()); csp = t.p.evaluate("()=>document.querySelector('meta[http-equiv]').content"); hosts = re.search(r"connect-src ([^;]*)", csp).group(1).split()
     want = {"https://" + h for h in ("api.open-meteo.com", "ensemble-api.open-meteo.com", "archive-api.open-meteo.com", "geocoding-api.open-meteo.com", "api.weather.gc.ca", "api.weather.gov",
-                                  "air-quality-api.open-meteo.com", "previous-runs-api.open-meteo.com", "api.brightsky.dev", "api.met.no", "data.weather.gov.hk")}
-    check("policy allows the eleven services and this site, nothing else", set(hosts) - {"'self'"} == want and "unsafe" not in csp.replace("'unsafe-hashes'", ""), csp[:900])
+                                  "air-quality-api.open-meteo.com", "previous-runs-api.open-meteo.com", "api.brightsky.dev", "api.met.no", "data.weather.gov.hk",
+                                  "nominatim.openstreetmap.org", "overpass-api.de", "en.wikipedia.org", "query.wikidata.org", "date.nager.at", "api.frankfurter.dev", "earthquake.usgs.gov", "eonet.gsfc.nasa.gov", "services.swpc.noaa.gov", "ll.thespacedevs.com", "api.wikimedia.org", "api.wheretheiss.at")}
+    check("policy allows the named services and this site, nothing else", set(hosts) - {"'self'"} == want and "unsafe" not in csp.replace("'unsafe-hashes'", ""), csp[:900])
     t.p.click("#help"); h = t.text("#help-box"); need = ("90 days", "CC BY 4.0", "GeoNames", "ECMWF", "Data Source: Environment and Climate Change Canada", "National Weather Service", "MIT", "values are combined", "Canada's official", "Deutscher Wetterdienst", "MET Norway", "CAMS")
     check("Help covers logs, credits and scales", all(x in h for x in need), [x for x in need if x not in h]); t.close()
 
@@ -792,6 +793,83 @@ def combination(s, c, warn=False):
     bad += ["warning lost"] if warn and not re.search("snowfall warning|winter storm warning", alerts, re.I) else []
     bad += ["false all clear"] if c["data"] in ("aged", "old") and c["place"] != "Tokyo" and "No official warnings" in alerts else []
     bad += t.errors; t.close(); return bad
+
+
+BAD = "<img src=x onerror=window.pwned=3>"
+
+
+def around_answer(url):
+    h, q = url.hostname, up.unquote_plus(url.query)
+    if h == "nominatim.openstreetmap.org":
+        return {"address": {"suburb": "Centretown", "city": "Ottawa", "state": "Ontario", "ISO3166-2-lvl4": "CA-ON", "country": "Canada", "country_code": "ca"}}
+    if h == "overpass-api.de":
+        return {"elements": [{"type": "node", "id": 1, "lat": 45.412, "lon": -75.699, "tags": {"amenity": "hospital", "name": BAD}}]}
+    if h == "en.wikipedia.org":
+        return {"query": {"geosearch": [{"pageid": 7, "title": "Parliament Hill", "dist": 450.0}]}}
+    if h == "query.wikidata.org":
+        if "P238" in q:
+            return {"results": {"bindings": [{"l": {"value": "Ottawa Airport"}, "iata": {"value": "YOW"}, "d": {"value": "10.4"}}]}}
+        return {"results": {"bindings": [{"cap": {"value": "Ottawa"}, "code": {"value": "CAD"}, "pop": {"value": "41000000"}}]}}
+    if h == "date.nager.at":
+        return [{"date": "2026-02-16", "name": "Family Day", "global": False, "counties": ["CA-ON"]}]
+    if h == "api.frankfurter.dev":
+        return {"base": "USD", "date": "2026-01-14", "rates": {"CAD": 1.39}}
+    if h == "earthquake.usgs.gov":
+        return {"features": [{"properties": {"mag": 5.2, "place": BAD, "time": 1768400000000, "url": "javascript:window.pwned=4"}, "geometry": {"coordinates": [142, 38, 10]}}]}
+    if h == "eonet.gsfc.nasa.gov":
+        return {"events": [{"title": "Test Fire", "categories": [{"title": "Wildfires"}], "sources": [{"url": "https://example.org/fire"}], "geometry": [{"coordinates": [-120, 40]}]}]}
+    if h == "services.swpc.noaa.gov":
+        return [{"time_tag": "2026-01-15T12:00:00", "Kp": 6.0}]
+    if h == "ll.thespacedevs.com":
+        return {"results": [{"name": "Test Rocket", "net": "2026-02-01T10:00:00Z", "status": {"abbrev": "Go"}}]}
+    if h == "api.wikimedia.org":
+        return {"news": [{"story": "A <b>headline</b> happened."}]}
+    if h == "api.wheretheiss.at":
+        return {"latitude": 10.0, "longitude": 20.0}
+
+
+class AroundMock(Mock):
+    def __init__(self):
+        super().__init__(); self.around, self.down = [], set()
+
+    def handle(self, route):
+        url = up.urlsplit(route.request.url)
+        if url.hostname == "127.0.0.1":
+            return route.continue_()
+        body = around_answer(url)
+        if body is None:
+            return super().handle(route)
+        self.around.append(url.hostname)
+        if url.hostname in self.down:
+            return route.fulfill(status=500, body="{}", headers={"access-control-allow-origin": "*"})
+        self.json(route, body)
+
+
+@journey
+def other_views(s):
+    m = AroundMock(); t = Tab(s, m); t.p.click("#tab-nearby")
+    check("Nearby without a place asks for one and calls nothing", "Pick a place" in t.text("#view-nearby") and not m.around, (t.text("#view-nearby"), m.around))
+    t.p.click("#tab-weather"); t.add("Ottawa"); t.has("#place", "Ottawa"); t.idle()
+    check("the weather view calls none of the new services", not m.around, m.around)
+    t.p.click("#tab-nearby")
+    check("Nearby names the neighbourhood", t.has("#nb-where", "Centretown"), t.text("#nb-where"))
+    check("Nearby lists essentials and articles", t.has("#nb-need", "onerror") and t.has("#nb-wiki", "Parliament Hill"), t.text("#view-nearby"))
+    t.p.click("#tab-country")
+    check("Country shows emergency numbers", t.has("#co-sos", "911"), t.text("#co-sos"))
+    check("Country shows facts, rate and holiday", t.has("#co-facts", "1.39") and t.has("#co-days", "Family Day"), t.text("#view-country"))
+    t.p.click("#tab-world")
+    check("World fills every card", all(t.has(i, w) for i, w in (("#wo-quakes", "M5.2"), ("#wo-events", "Test Fire"), ("#wo-sky", "storm"), ("#wo-launch", "Test Rocket"), ("#wo-news", "headline"))), t.text("#view-world"))
+    check("the world map draws land and dots", t.p.evaluate("()=>document.querySelectorAll('#wo-map .land').length===window.DDLand.length && document.querySelectorAll('#wo-map circle').length===3"), t.p.evaluate("()=>document.querySelectorAll('#wo-map circle').length"))
+    t.p.click("#tab-skies")
+    check("Skies names the airport and the station", t.has("#sk-air", "YOW") and t.has("#sk-iss", "Station"), t.text("#view-skies"))
+    check("the flight map waits for a tap", t.p.locator("iframe").count() == 0)
+    check("service text never becomes markup or a script link", t.p.evaluate("()=>!window.pwned && !document.querySelector('.feed img') && !document.querySelector('a[href^=\\'javascript:\\']')"))
+    check("no sideways scroll on the views", t.p.evaluate("()=>document.documentElement.scrollWidth<=360"))
+    before = len(m.around); t.p.click("#tab-nearby"); t.p.wait_for_timeout(300)
+    check("going back to a view asks nothing again", len(m.around) == before, m.around[before:])
+    check("no errors on the views", not t.errors and not m.stray, (t.errors, m.stray)); t.close()
+    m = AroundMock(); m.down = {"overpass-api.de"}; t = Tab(s, m); t.add("Ottawa"); t.has("#place", "Ottawa"); t.idle(); t.p.click("#tab-nearby")
+    check("a failed service says so and offers Retry", t.has("#nb-need", "Retry", 20) and t.has("#nb-wiki", "Parliament Hill"), t.text("#view-nearby")); t.close()
 
 
 @journey
