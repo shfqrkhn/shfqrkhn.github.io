@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NNcWrvsmaCi8o2c8ERso3uWHE2JXqAAakMFTjjh6avE='; style-src 'sha256-mU7+mXJ35vn1lIZSVgSl17zym3/CGw7E4FDs3w+yfUw='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ozg8HbNZhODq72AEZoiXIxf1KDhjAA2rJJdLRn1T5YU='; style-src 'sha256-mU7+mXJ35vn1lIZSVgSl17zym3/CGw7E4FDs3w+yfUw='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Travel pocket card with phrases and emergency numbers, plus a menu decoder.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -180,7 +180,7 @@ textarea{min-height:5em;resize:vertical}
       <ul class="list" id="phrases"></ul>
       <details id="allergyPick">
         <summary class="screen">Allergy Alpaca: an allergy card in the chosen language</summary>
-        <p class="screen"><strong>Confirm the translation with a fluent speaker before you rely on it.</strong> It was written without a native-speaker check. Carry your medicine and your doctor's advice. Ticks are not saved.</p>
+        <p class="screen"><strong>Confirm the translation with a fluent speaker before you rely on it.</strong> The sentences are shortened from FARE’s chef cards (foodallergy.org); the allergen words were added by this app, and no native speaker has checked the card. Carry your medicine and your doctor's advice. Ticks are not saved.</p>
         <div id="allergyBoxes" class="screen"></div>
       </details>
       <div id="allergyCard" aria-live="polite"></div>
@@ -294,7 +294,7 @@ textarea{min-height:5em;resize:vertical}
       ["Churros", "Fried dough sticks, often with thick chocolate.", "flour, water, oil, sugar", "gluten, milk in the chocolate"]]]
   };
 
-  // ----- allergy card: same order as the languages below. Written from general knowledge, not checked by a native speaker -----
+  // ----- allergy card: same order as the languages below. Sentences: FARE chef cards (foodallergy.org/media/493, 495, 496, 498, 499, 500), the "to avoid a reaction" clause left out -----
   var ALLERGENS = [
     ["gluten", "gluten (wheat, barley, rye, oats)", "gluten (blé, orge, seigle, avoine)", "Gluten (Weizen, Gerste, Roggen, Hafer)", "glutine (grano, orzo, segale, avena)", "グルテン（小麦・大麦・ライ麦・オート麦）", "glúten (trigo, cevada, centeio, aveia)", "gluten (trigo, cebada, centeno, avena)"],
     ["milk", "milk", "lait", "Milch", "latte", "乳", "leite", "leche"],
@@ -312,12 +312,12 @@ textarea{min-height:5em;resize:vertical}
     ["lupin", "lupin", "lupin", "Lupinen", "lupini", "ルピナス", "tremoço", "altramuces"]];
   var ALORDER = ["fr", "de", "it", "ja", "pt", "es"];
   var ALSAY = {
-    fr: ["Je suis allergique à : ", "Cela peut me rendre très malade. Ce plat en contient-il, même en petite quantité ?"],
-    de: ["Ich bin allergisch gegen: ", "Das kann mich sehr krank machen. Enthält dieses Gericht etwas davon, auch in kleinen Mengen?"],
-    it: ["Sono allergico/a a: ", "Può farmi stare molto male. Questo piatto ne contiene, anche in piccole quantità?"],
-    ja: ["私は次のものにアレルギーがあります：", "食べると重い症状が出ることがあります。この料理に少しでも入っていますか。"],
-    pt: ["Tenho alergia a: ", "Pode deixar-me muito doente. Este prato contém algum destes, mesmo em pequena quantidade?"],
-    es: ["Tengo alergia a: ", "Puede sentarme muy mal. ¿Este plato contiene alguno, aunque sea en poca cantidad?"] };
+    fr: ["Je souffre d’allergies alimentaires graves. ", "Je dois éviter toute nourriture contenant les ingrédients suivants : "],
+    de: ["Ich leide unter schweren Lebensmittelallergien. ", "Ich muss alle Lebensmittel vermeiden, die Folgendes enthalten: "],
+    it: ["Ho una forma molto severa di allergie alimentari. ", "Devo evitare tutti i cibi che contengono: "],
+    ja: ["私には重度の食物アレルギーがあります。", "以下が含まれているすべての食品を避ける必要があります："],
+    pt: ["Eu tenho alergia alimentar grave. ", "Não consumo alimentos que contêm: "],
+    es: ["Tengo alergias alimentarias graves. ", "Debo evitar todos los alimentos que contengan: "] };
 
   function $(id) { return document.getElementById(id); }
   function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
@@ -329,9 +329,10 @@ textarea{min-height:5em;resize:vertical}
     box.textContent = "";
     var chosen = ALLERGENS.filter(function (a) { return $("al-" + a[0]).checked; });
     if (!chosen.length || at < 0) return;
-    var there = el("p", ALSAY[lang][0] + chosen.map(function (a) { return a[2 + at]; }).join(lang === "ja" ? "、" : ", ") + (lang === "ja" ? "。" : ". ") + ALSAY[lang][1]);
+    var there = el("p", ALSAY[lang][0] + ALSAY[lang][1] + chosen.map(function (a) { return a[2 + at]; }).join(lang === "ja" ? "、" : ", ") + (lang === "ja" ? "。" : "."));
     there.lang = lang; there.className = "alsay"; box.appendChild(there);
-    box.appendChild(el("p", "I am allergic to: " + chosen.map(function (a) { return a[1]; }).join(", ") + ". It can make me very ill. Does this dish contain any, even a little?"));
+    box.appendChild(el("p", "I have severe food allergies. I must avoid all food containing: " + chosen.map(function (a) { return a[1]; }).join(", ") + "."));
+    box.appendChild(el("p", "Sentences shortened from FARE’s chef cards, foodallergy.org.", "screen"));
   }
   ALLERGENS.forEach(function (a) {
     var l = el("label", null, "tick"), c = document.createElement("input"); c.type = "checkbox"; c.id = "al-" + a[0];

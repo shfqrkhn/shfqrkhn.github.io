@@ -420,5 +420,12 @@ class TripTapir(unittest.TestCase):
             self.assertEqual(unnamed, [], name)
 
 
+class Claims(unittest.TestCase):
+    def test_only_sourced_position_and_seat_claims(self):
+        text = SOURCE.read_text("utf8")
+        self.assertIn("several metres out, and more near buildings, bridges and trees", text)
+        self.assertNotIn("roof may shade", text)
+
+
 if __name__ == "__main__":
     unittest.main()

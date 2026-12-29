@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-CZOCc0PNRqIXX19iY1+RMwaZVXWNf13RtK3TeQq77y4=' 'sha256-uf7MpCuvAIK+lsIRSz0POcMZEbAcK4hudA+Kmka8XeQ=' 'sha256-i8iWm+EOtLzOfaH30k4F1ECnLBFZrItmqlncUGpV+5I=' 'sha256-qop6Dmj7modIR4Hh51Ur8YFi3Qky6YFUEVuEsMVOVsk=' 'sha256-deWsO/HiNccqSEbfwLFO6UkQTJqrbEJ+8HNInbFPJiQ='; style-src 'sha256-dIqMrFASkSJi0gencEqw0p1MwyGjqTOMia1hUolRyOU='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no https://data.weather.gov.hk; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-3nfWblB7NaMIM/EtNTJnLNKWTURssAX5DgHq2l+o5G0=' 'sha256-uf7MpCuvAIK+lsIRSz0POcMZEbAcK4hudA+Kmka8XeQ=' 'sha256-i8iWm+EOtLzOfaH30k4F1ECnLBFZrItmqlncUGpV+5I=' 'sha256-qop6Dmj7modIR4Hh51Ur8YFi3Qky6YFUEVuEsMVOVsk=' 'sha256-iVVveuo8p8EpU8AQC+a+eyHbCiF3CuVvCSh7icovySs='; style-src 'sha256-dIqMrFASkSJi0gencEqw0p1MwyGjqTOMia1hUolRyOU='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no https://data.weather.gov.hk; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#faf8f4">
 <meta name="description" content="See what to wear today, how sure the forecast is, and how today compares with past years.">
@@ -912,7 +912,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     const kwh = round(sun * kw * ratio), money = round(kwh * price);
     return { kwh, money, years: money > 0 && cost > 0 ? Math.round(cost / money * 10) / 10 : null };
   }
-  // The day of birth (from 1940, where the archive starts) and up to ten recent birthdays, all at least a week old.
+  // The day of birth (from 1940, where the archive starts) and up to ten recent birthdays, all at least 6 days old.
   function birthdays(born, today) {
     const last = addDays(today, -6), out = [];
     if (born > last) return out;
@@ -1432,7 +1432,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   async function lookUp() {
     const p = place(), day = $('past').value; past = null; say($('past-out'), ''); if (!p || !day) return;
     if (demo) return say($('past-out'), 'Past dates are off in the demo.');
-    if (day < $('past').min || day > $('past').max) return say($('past-out'), 'Choose a date from 1940 up to a week ago.');
+    if (day < $('past').min || day > $('past').max) return say($('past-out'), 'Choose a date from 1940 up to 6 days ago.');
     const mine = past = { id: p.id, date: day, j: null }; say($('past-out'), 'Looking it up\u2026');
     try { const j = await client.get(A.urls.past(p, day)); if (past === mine) { mine.j = j; render(); } }
     catch (e) { if (past === mine) say($('past-out'), 'That day could not be loaded. ' + (WHY[e.kind] || WHY.bad), 'Retry', lookUp); }
@@ -1501,7 +1501,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   function birthdayWeather() {
     const p = place(), born = $('bb-born').value, todayDate = L.zoned(now(), p.tz || Intl.DateTimeFormat().resolvedOptions().timeZone).date;
     const dates = born ? L.birthdays(born, todayDate) : [];
-    if (!dates.length) { $('bb-out').hidden = false; return say($('bb-out'), 'Choose a date of birth at least a week ago.'); }
+    if (!dates.length) { $('bb-out').hidden = false; return say($('bb-out'), 'Choose a date of birth at least 6 days ago.'); }
     const nice = d => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(d + 'T12:00Z'));
     return play('bb-out', async () => {
       const rows = await Promise.all(dates.map(async d => {

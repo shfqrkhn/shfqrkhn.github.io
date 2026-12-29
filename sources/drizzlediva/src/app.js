@@ -261,7 +261,7 @@
   async function lookUp() {
     const p = place(), day = $('past').value; past = null; say($('past-out'), ''); if (!p || !day) return;
     if (demo) return say($('past-out'), 'Past dates are off in the demo.');
-    if (day < $('past').min || day > $('past').max) return say($('past-out'), 'Choose a date from 1940 up to a week ago.');
+    if (day < $('past').min || day > $('past').max) return say($('past-out'), 'Choose a date from 1940 up to 6 days ago.');
     const mine = past = { id: p.id, date: day, j: null }; say($('past-out'), 'Looking it up\u2026');
     try { const j = await client.get(A.urls.past(p, day)); if (past === mine) { mine.j = j; render(); } }
     catch (e) { if (past === mine) say($('past-out'), 'That day could not be loaded. ' + (WHY[e.kind] || WHY.bad), 'Retry', lookUp); }
@@ -330,7 +330,7 @@
   function birthdayWeather() {
     const p = place(), born = $('bb-born').value, todayDate = L.zoned(now(), p.tz || Intl.DateTimeFormat().resolvedOptions().timeZone).date;
     const dates = born ? L.birthdays(born, todayDate) : [];
-    if (!dates.length) { $('bb-out').hidden = false; return say($('bb-out'), 'Choose a date of birth at least a week ago.'); }
+    if (!dates.length) { $('bb-out').hidden = false; return say($('bb-out'), 'Choose a date of birth at least 6 days ago.'); }
     const nice = d => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(d + 'T12:00Z'));
     return play('bb-out', async () => {
       const rows = await Promise.all(dates.map(async d => {

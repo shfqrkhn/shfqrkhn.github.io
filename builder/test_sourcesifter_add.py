@@ -77,6 +77,27 @@ class Facts(unittest.TestCase):
         got = s.facts(['a/b") { x } #', "plain"], run=lambda q: self.fail("sent " + q))
         self.assertEqual(list(got.values()), [None, None])
 
+    def test_only_a_listed_repository_github_calls_archived_is_marked(self):
+        rows = [{"slug": "A/Old", "assessment": {"github_archived_snapshot": False}},
+                {"slug": "a/live", "assessment": {"github_archived_snapshot": False}}]
+        data = {"repositories": rows, "artifact_version": "1.0.0",
+                "release_manifest": {"change_log": []}, "curation": {}}
+        page = ('<meta name="catalogue-version" content="1.0.0">'
+                '<meta name="catalogue-parent-version" content="0.9.0">'
+                '<title>SourceSifter GitHub Catalogue v1.0.0</title><div class="topmeta"><span>v1.0.0 x</span>'
+                "</div>RESOURCE CATALOGUE v1.0.0<script>if(d.artifact_version!=='1.0.0')x()</script>"
+                '<script id="omniData" type="application/json">%s</script>' % s.dump(data))
+        facts = {"a/old": repo("a/old", archived=True), "a/live": repo("a/live"), "a/absent": None}
+        out, marked = s.mark_archived(page, ["a/old", "a/live", "a/absent"], "1.0.1", "2026-12-28", facts.get)
+        self.assertEqual(marked, ["A/Old"])
+        got = s.json.loads(s.DATA.search(out).group(2))
+        self.assertEqual([r["assessment"]["github_archived_snapshot"] for r in got["repositories"]], [True, False])
+        self.assertEqual((got["artifact_version"], got["parent_artifact_version"]), ("1.0.1", "1.0.0"))
+        self.assertEqual(got["release_manifest"]["change_log"][0]["change"],
+                         "Mark 1 repository archived on GitHub: A/Old.")
+        self.assertIn("artifact_version!=='1.0.1'", out)
+        self.assertIn("RESOURCE CATALOGUE v1.0.1", out)
+
 
 if __name__ == "__main__":
     unittest.main()

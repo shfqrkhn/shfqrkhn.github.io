@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-V1QBEfXcPumkZjwkjNgoL/QIrub3Qah1XkReXidjq6Y='; style-src 'sha256-fZLM9KOu2D9OQN9Egu7NePAv4U3h53tp6LgTH5zhi7o='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mU6+2azdYn820ugsxbPWlso2EkT4Ayb9GRxQdG5P+wk='; style-src 'sha256-fZLM9KOu2D9OQN9Egu7NePAv4U3h53tp6LgTH5zhi7o='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Sums and lists that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -267,7 +267,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 
     <section class="card" id="tab-trail" hidden>
       <h2>Breadcrumb Buddy: follow a recorded trail</h2>
-      <p class="note">Open a GPX file and see where you are against it. There is no background map, and a phone position can be tens of metres out. Do not rely on this alone in the wild. Nothing here is saved.</p>
+      <p class="note">Open a GPX file and see where you are against it. There is no background map, and a phone position can be several metres out, and more near buildings, bridges and trees. Do not rely on this alone in the wild. Nothing here is saved.</p>
       <label class="field">Trail file (GPX) <input id="gpx" type="file" accept=".gpx,application/gpx+xml"></label>
       <p id="tSay" role="status"></p>
       <svg id="tMap" viewBox="0 0 100 100" role="img" aria-label="Shape of the trail, north at the top. Ring: start. Square: end. Dot: you."></svg>
@@ -855,7 +855,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     var rel = mod(sun.az - Number($("heading").value), 360), where = "Sun " + Math.round(sun.alt) + "° up, at compass bearing " + Math.round(sun.az) + "°. ";
     var answer = rel < 15 || rel > 345 ? "It is nearly straight ahead, so neither side is much shadier." : Math.abs(rel - 180) < 15 ? "It is behind you, ahead of neither side, so neither is much shadier."
       : "It is on the " + (rel < 180 ? "right: Sit on the left" : "left: Sit on the right") + " for shade.";
-    out.textContent = where + answer + (sun.alt > 65 ? " It is high, so the roof may shade both sides." : "");
+    out.textContent = where + answer;
   });
 
   // ----- Halfway Huddle: smallest circle over the globe, by stepping toward the farthest point -----

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXysEUJ8GLdD5JaJoJ1lWGLk1nApPgxt7gtpXiFVC4c=' 'sha256-3b2HDD3Laj7I5koI521E9x2nnuEZs08qiCYuF0UMqB8=' 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-5l0AIeITiE4QTXW1Rnp/4trtvehbRt84NeERsOFeRHc='; style-src 'sha256-Ie4RgkoXwYIJ2eMOJ1dmxaftmsUH2bSIhpTdOtl6GhI='; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXysEUJ8GLdD5JaJoJ1lWGLk1nApPgxt7gtpXiFVC4c=' 'sha256-3b2HDD3Laj7I5koI521E9x2nnuEZs08qiCYuF0UMqB8=' 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-27+8RiGXkeEh4t6srrUo49V/1z1fxUDR3/FlgGlLt80='; style-src 'sha256-Ie4RgkoXwYIJ2eMOJ1dmxaftmsUH2bSIhpTdOtl6GhI='; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Open and tidy files on your own device. Nothing is uploaded.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -284,7 +284,7 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
         <label>Exported chat text file (.txt) <input id="chatFile" type="file" accept=".txt,text/plain"></label>
         <label>Or paste the chat <textarea id="chatText" rows="6"></textarea></label>
         <label>Cover title (optional) <input id="chatTitle" type="text" maxlength="100"></label>
-        <p class="note">For lines such as "1/3/24, 09:00 - Name: words" or "[2024-01-02, 10:15 PM] Name: words", as WhatsApp exports them. Other layouts may not be recognised. Unzip a .zip export first; photos and voice notes are not included. Other people wrote part of this: ask them before you share it.</p>
+        <p class="note">For lines such as "1/3/24, 09:00 - Name: words" or "[2024-01-02, 10:15 PM] Name: words", as WhatsApp exports them. Other layouts may not be recognised. Unzip a .zip export first; this page does not read photos or voice notes. Other people wrote part of this: ask them before you share it.</p>
       </div>
       <div class="row" id="paperGo" hidden><button class="btn main" type="button" id="paperPrint">Print</button></div>
       <p class="note" id="paperNote" role="status"></p>
@@ -481,10 +481,10 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
     if (tags.changed && tags.taken && tags.changed !== tags.taken) out.push("The file says it was changed on " + tags.changed + ", not when it was taken (" + tags.taken + ").");
     var tool = /(?:xmp:CreatorTool="([^"]{1,100})"|<xmp:CreatorTool>([^<]{1,100})<)/.exec(head);
     if (tool) out.push("Made or last handled with: " + (tool[1] || tool[2]));
-    if (/photoshop:[A-Za-z]+[=>]|8BIM/.test(head)) out.push("Carries Photoshop-style labels. Many programs add these, not only Photoshop.");
+    if (/photoshop:[A-Za-z]+[=>]|8BIM/.test(head)) out.push("Carries Photoshop-style labels. On their own they do not show what was changed.");
     if (/xmpMM:History/.test(head)) out.push("Carries an editing history block.");
     if (/c2pa/.test(head)) out.push("Appears to carry Content Credentials (C2PA), which may list edits or AI use. This page does not read or check them.");
-    return out.length ? out : ["No editing traces found in the labels. That does not mean it is untouched: many apps leave none, and they are easy to remove."];
+    return out.length ? out : ["No editing traces found in the labels. That does not mean it is untouched: labels can be missing or removed."];
   }
 
   // ----- showing contents -----

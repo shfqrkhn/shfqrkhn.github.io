@@ -273,7 +273,7 @@ jobs:
     if: github.event_name == 'pull_request'
     needs: [site, scope]
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     strategy:
       fail-fast: true
       matrix:

@@ -609,6 +609,51 @@ class DoodleDandy(unittest.TestCase):
         self.assertAlmostEqual(tx, 2 * (ax + t * dx) - 10, delta=1.5)
         self.assertAlmostEqual(ty, 2 * (ay + t * dy) - 30, delta=1.5)
 
+    def test_stroke_order_follows_the_cited_teaching_charts(self):
+        # Scholastic "Verbal Directions for Teaching Letter Formation"; Teaching Mama "Number Rhymes".
+        src = SOURCE.read_text(encoding="utf-8")
+        for key, strokes in (("I", "20 26|10 30|16 36"), ("M", "00 06|00 23 40 46"), ("N", "00 06|00 46 40"),
+                             ("T", "20 26|00 40"), ("a", "43 32 12 03 05 16 36 45|42 46")):
+            self.assertIn('%s: "%s"' % (key, strokes), src)
+        for key, strokes in (("1", "20 26"), ("4", "10 03 43|30 36"), ("5", "00 02 32 43 45 36 16 05|00 40")):
+            self.assertIn('"%s": "%s"' % (key, strokes), src)
+
+    def test_notes_say_only_what_holds(self):
+        src = SOURCE.read_text(encoding="utf-8")
+        self.assertIn("load the threads in the order you added them, leaving out any the chart does not use.", src)
+        self.assertIn("The highest-numbered nail is at the right; count clockwise from it, starting at 1.", src)
+        self.assertIn("The maps are not of real places, though a made-up name may match a real one.", src)
+        self.assertNotIn("Blunt-nosed", src)
+
+    def test_reef_knot_crosses_as_the_cited_drawing_does(self):
+        """Reference: Wikimedia Commons File:Square_knot.svg (public domain), six crossings."""
+        self.click("Knots")
+        self.page.select_option("#knot", label="Reef knot")
+        step = SOURCE.read_text(encoding="utf-8").split('["Reef knot"')[1].split('["Bring it back')[1]
+        red, blue = [[tuple(map(float, p.split(","))) for p in line.split()]
+                     for line in re.findall(r'"([0-9., -]{40,})"', step)[:2]]
+
+        def meet(a, b, c, d):   # where segment a-b meets c-d: (share of a-b, height there, other height)
+            den = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0])
+            if not den:
+                return None
+            t = ((c[0] - a[0]) * (d[1] - c[1]) - (c[1] - a[1]) * (d[0] - c[0])) / den
+            u = ((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / den
+            if 0 <= t < 1 and 0 <= u < 1:
+                return t, a[2] + t * (b[2] - a[2]), c[2] + u * (d[2] - c[2])
+
+        def order(one, other):
+            found = []
+            for i in range(len(one) - 1):
+                for j in range(len(other) - 1):
+                    hit = meet(one[i], one[i + 1], other[j], other[j + 1])
+                    if hit:
+                        found.append((i + hit[0], "over" if hit[1] > hit[2] else "under"))
+            return [kind for _, kind in sorted(found)]
+
+        self.assertEqual(order(red, blue), ["over", "under", "over", "over", "under", "over"])
+        self.assertEqual(order(blue, red), ["under", "over", "under", "under", "over", "under"])
+
     def test_posable_pretzel_pal_moves_turns_and_is_kept(self):
         self.click("Poser")
         shot = lambda: self.page.eval_on_selector("#figure", "c => c.toDataURL()")

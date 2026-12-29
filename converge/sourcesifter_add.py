@@ -7,6 +7,8 @@ entries.json: [{"slug", "name", "domain", "topic", "stream": "build"|"explore", 
 Every entry is rechecked first: one that is gone, private, archived, already listed, listed twice, in an
 unknown topic or worded about why it was looked for is left out and named in entries.rejected.json.
 Nothing is written unless the page's Verify button then says PASS. The page file takes the new version's name.
+    python converge/sourcesifter_add.py --archived VERSION YYYY-MM-DD owner/name ...
+marks listed repositories that GitHub now reports archived, as a new version.
 --clear removes what was added or already listed from the entries file; rejected entries stay in it.
 """
 import base64
@@ -134,6 +136,31 @@ def restamp(page, old, version, day):
     return one(page, r"(RESOURCE CATALOGUE v)[\d.]+", r"\g<1>%s" % version)
 
 
+def mark_archived(page, slugs, version, day, lookup):
+    """(page, slugs newly marked): a listed repository GitHub now calls archived gets its snapshot set."""
+    data = json.loads(DATA.search(page).group(2))
+    rows = {r["slug"].lower(): r for r in data["repositories"]}
+    marked = []
+    for slug in slugs:
+        row, g = rows.get(slug.lower()), lookup(slug)
+        if row and g and g["archived"] and not row["assessment"].get("github_archived_snapshot"):
+            row["assessment"]["github_archived_snapshot"] = True
+            marked.append(row["slug"])
+    if not marked:
+        return page, []
+    old = data["artifact_version"]
+    data["curation"].update(version=version, review_date=day)
+    data["artifact_version"], data["parent_artifact_version"], data["generated_on"] = version, old, day
+    release = data["release_manifest"]
+    release.update(version=version, parent_version=old, date=day)
+    release["change_log"].insert(0, {"date": day, "version": version, "change": "Mark %d %s archived on GitHub: %s."
+                                     % (len(marked), "repository" if len(marked) == 1 else "repositories",
+                                        ", ".join(marked))})
+    page = DATA.sub(lambda m: m.group(1) + dump(data) + m.group(3), page)
+    page = restamp(page, old, version, day)
+    return page.replace("artifact_version!=='%s'" % old, "artifact_version!=='%s'" % version), marked
+
+
 def add(page, entries, version, day, lookup=None):
     data = json.loads(DATA.search(page).group(2))
     have = {r["slug"].lower() for r in data["repositories"]}
@@ -238,6 +265,26 @@ def seal(text):
     return text, verdict
 
 
+def publish(path, text, version):
+    """Seal the page, and only if its Verify button passes write it under the new version's name."""
+    text, verdict = seal(repin(text))
+    print(verdict)
+    if not verdict.startswith("PASS"):
+        raise SystemExit("not written")
+    target = path.with_name(re.sub(r"-v[\d.]+\.html$", "-v%s.html" % version, path.name))
+    path.write_bytes(text.encode("utf-8"))
+    path.replace(target)
+    return target
+
+
+def archived(version, day, *slugs):
+    path = source()
+    text, marked = mark_archived(path.read_bytes().decode("utf-8"), list(slugs), version, day, facts(list(slugs)).get)
+    print("marked:", marked or "none")
+    if marked:
+        print(publish(path, text, version).name)
+
+
 def main(entries_file, version, day, clear=None):
     path = source()
     entries_file = Path(entries_file)
@@ -250,13 +297,7 @@ def main(entries_file, version, day, clear=None):
     if not ok:
         return
     text, added, _ = add(page, ok, version, day, lookup=found.get)
-    text, verdict = seal(repin(text))
-    print(verdict)
-    if not verdict.startswith("PASS"):
-        raise SystemExit("not written")
-    target = path.with_name(re.sub(r"-v[\d.]+\.html$", "-v%s.html" % version, path.name))
-    path.write_bytes(text.encode("utf-8"))
-    path.replace(target)
+    target = publish(path, text, version)
     print("added %d to %s" % (len(added), target.name))
     if clear == "--clear":
         done = {x.lower() for x in added} | {k.lower() for k, v in rejected.items() if v == "listed"}
@@ -266,4 +307,7 @@ def main(entries_file, version, day, clear=None):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:5])
+    if sys.argv[1] == "--archived":
+        archived(*sys.argv[2:])
+    else:
+        main(*sys.argv[1:5])
