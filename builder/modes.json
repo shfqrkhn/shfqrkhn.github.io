@@ -480,18 +480,6 @@
     "blurb": "Compares voting systems on the same ballots, and checks how good your estimates are.",
     "keywords": "voting election ranked choice borda condorcet approval runoff estimate calibration"
   },
-  "library/mindmoose": {
-    "host": "library",
-    "back": "Library",
-    "source": "apps/APPS-APPS-MindMoose-v*.html",
-    "title": "MindMoose",
-    "keys": "mindmoose",
-    "kind": "apps",
-    "topic": "work",
-    "hue": 320,
-    "blurb": "Turns an indented outline into a mind map you can save as a picture.",
-    "keywords": "mind map outline diagram tree brainstorm svg png"
-  },
   "library/genregenie": {
     "host": "library",
     "back": "Library",

@@ -327,5 +327,10 @@
   "title": "Anatomy Armadillo", "id": "anatomyarmadillo-body-atlas",
   "aliases": [],
   "to": "library"
+ },
+ "library/mindmoose": {
+  "title": "MindMoose", "id": "mindmoose",
+  "aliases": [],
+  "to": "library"
  }
 }
