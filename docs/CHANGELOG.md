@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-29: SourceSifter catalogue 4.13.0 groups projects that do the same job and keeps one per group: 1,125 entries are current and 2,066 are in the historical archive (318 before). Nothing is removed; search and the Decision filter still show archived entries. 22 of 90 priority pilots are among those archived. The groups were labelled by AI agents and only sample-checked. Tests: `builder/test_sourcesifter_add.py`, `builder/test_sifter_discovery.py`.
 - 2026-12-29: Removed or reworded claims in six apps that no source backed: the PIPEDA erasure sentence, BloatBouncer's unattributed "usually safe" wording (now attributed to Asurion, with their condition), a charging-cable remark, a liquid-layers remark, and wording about camera labels, a saved photo drawing and saved video clips.
 - 2026-12-29: The element finder no longer calls every element in the lower rows f-block (lutetium and lawrencium are disputed), and an HDMI cable remark with no checked source was removed.
 - 2026-12-28: BuzzerBeaver can split one board across two phones (not tried on two real phones). Facts added on 2026-12-28 were checked against sources: DoodleDandy knot and lettering fixes, one paper-plane fold removed, shoe sizes, allergy-card sentences (from FARE chef cards), and smaller wording fixes. SourceSifter 4.12.1 marks one repository archived. The pull-request browser check has a longer limit. Tests: `builder/test_<page name>.py`.
