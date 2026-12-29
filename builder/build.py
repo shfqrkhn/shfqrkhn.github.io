@@ -1657,7 +1657,7 @@ for _chk in _POST_BUILD:
     print(_hide("%s -> %s" % (_chk, (_out.splitlines() or ["no output"])[-1])))
     if _r.returncode: fail([_chk + " failed: " + _out[-1500:].replace("\n", " | ")])
 _gate_env = {**os.environ, "OMNEVUM_BUILDER": OM}
-for _t in ("test_reporadar_hidden.py", "test_reporadar_frame_csp.py", "test_hub_muted_contrast.py", "test_csp_connect_favicon.py", "test_single_file.py"):
+for _t in ("test_reporadar_hidden.py", "test_reporadar_frame_csp.py", "test_hub_muted_contrast.py", "test_csp_connect_favicon.py", "test_single_file.py", "test_kit_shared.py"):
     _r = subprocess.run([sys.executable, "-B", os.path.join(OM, _t)], capture_output=True, text=True, cwd=HOME, env=_gate_env)
     _tout = (_r.stdout + _r.stderr).strip()
     print(_hide("%s -> %s" % (_t, (_tout.splitlines() or ["no output"])[-1])))
