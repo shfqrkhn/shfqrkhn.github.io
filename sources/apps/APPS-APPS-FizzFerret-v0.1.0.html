@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y35TdvsV6eggSkpZ4zvWpfcXnsE3PXc1JxzsfshJjyA='; style-src 'sha256-MenNWIJWyD7vitUequk7nuaw95F1kf83h0phSDpaws0='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xmpQwYAQZqvsEkGgX3rCX+muq7ihm6QUkBMlD+zFWko='; style-src 'sha256-MenNWIJWyD7vitUequk7nuaw95F1kf83h0phSDpaws0='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Science toys: sand, snow, sound, marbles, elements, home experiments, airflow and walkers.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -566,7 +566,7 @@ canvas{display:block;width:100%;max-width:480px;height:auto;margin:var(--s2) aut
     b.style.gridColumn = String(where.col); b.style.gridRow = String(where.row); b.style.setProperty("--c", String(KINDS[where.kind]));
     b.addEventListener("click", function () {
       all("#ptable button").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
-      $("element").textContent = name + " (" + sym + "), atomic number " + z + ". Period " + where.period + ", " + (where.group ? "Group " + where.group : "f-block") + ". Usually classed as: " + where.kind + "."
+      $("element").textContent = name + " (" + sym + "), atomic number " + z + ". Period " + where.period + ", " + (where.group ? "Group " + where.group : "shown in a row below the table") + ". Usually classed as: " + where.kind + "."
         + (z >= 104 ? " Made in laboratories; much of its chemistry is unknown or only predicted." : "");
     });
     $("ptable").appendChild(b);
