@@ -1,5 +1,5 @@
 name: castcrumbs-refresh
-# Monthly: re-collect CastCrumbs titles from Wikidata (CC0, via QLever) and open a pull request.
+# Monthly: re-collect CastCrumbs titles from Wikidata (CC0, via QLever) and propose them for review.
 # Nothing merges or deploys by itself. A pull request opened with GITHUB_TOKEN does not start
 # other workflows: close and reopen it to run the checks before merging.
 on:
@@ -40,5 +40,9 @@ jobs:
           git add sources/castcrumbs/data sources/apps/APPS-REFE-CastCrumbs-v*.html
           git commit -q -m "data(castcrumbs): monthly Wikidata refresh"
           git push -q origin "$branch"
-          gh pr create --base main --head "$branch" --title "CastCrumbs: monthly Wikidata refresh" \
-            --body "Titles and casts re-collected from Wikidata. Close and reopen this pull request to start the checks."
+          if ! gh pr create --base main --head "$branch" --title "CastCrumbs: monthly Wikidata refresh" \
+            --body "Titles and casts re-collected from Wikidata. Close and reopen this pull request to start the checks."; then
+            # The repository does not let Actions open pull requests: fail so the owner is told.
+            echo "Data changed. Open the pull request: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi

@@ -68,6 +68,5 @@ __pycache__/
 # screenshots the browser checks write
 converge/tests/**/*.png
 
-
 # CastCrumbs collector downloads
 /sources/castcrumbs/.cache/

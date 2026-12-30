@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-30: CastCrumbs Atlas 0.2.0 takes its titles and casts from Wikidata (CC0) instead of TMDB and IMDb, with photos from Wikimedia Commons; a monthly workflow re-collects the data for review. Wikidata keeps no billing order and lists few casts for many titles.
 - 2026-12-30: SourceSifter 5.0.0 is one screen (search, groups, group and licence filters, show archived, details on tap), with the rest under "More". New agent file at library/free-apps/agents.txt, one line per current project, listed in llms.txt. Removed: the setup-manual buttons, intro cards, Build and Explore tabs, try queue, compare, agent plan builder and the CSV, Markdown and bookmark exports. Notes saved in the old try queue stay in the browser but are no longer shown. Catalogue records, including archived ones, stay.
 - 2026-12-29: SourceSifter catalogue 4.14.0 adds 10 repositories from public GitHub metadata, licence files and READMEs; none installed or run. Tooscut (Elastic License 2.0, not open source) and StemStudio go straight to the historical archive behind Shotcut and Godot; OpenScreen takes over screen recording from Rust Studio. Tests: `builder/test_sourcesifter_add.py`, `builder/test_sifter_discovery.py`.
 - 2026-12-29: SourceSifter 4.16.0 raises the minimum for listing a project from 10 to 100 stars.
