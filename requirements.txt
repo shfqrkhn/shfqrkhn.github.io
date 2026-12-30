@@ -1,2 +1,4 @@
-# The browser tests need Playwright; the build itself needs only the Python standard library
-playwright>=1.66.0
+# The browser tests need Playwright; the build itself needs only the Python standard library.
+# Pinned exactly: the CI browser cache is keyed on this file, so an unpinned range could
+# install a newer driver against a cached older Chromium revision.
+playwright==1.66.1

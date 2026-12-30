@@ -94,7 +94,8 @@ class LegacyCaches(unittest.TestCase):
     def update_with_failed_page(self):
         new = self.site.release("2.0.0")
         self.site.broken.add("/%s/" % PAGE)
-        self.page.evaluate("""()=>new Promise(done=>{navigator.serviceWorker.addEventListener('controllerchange',()=>done(),{once:true});
+        self.page.evaluate("""()=>new Promise((done,fail)=>{const late=setTimeout(()=>fail(new Error('controllerchange never fired')),60000);
+            navigator.serviceWorker.addEventListener('controllerchange',()=>{clearTimeout(late);done();},{once:true});
             navigator.serviceWorker.getRegistration().then(async r=>{await r.update();
               const go=w=>{if(w.state==='installed')w.postMessage({type:'activate-now'});else w.addEventListener('statechange',()=>go(w),{once:true});};
               go(r.waiting||r.installing);});})""")
