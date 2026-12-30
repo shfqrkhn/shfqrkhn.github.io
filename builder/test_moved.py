@@ -200,7 +200,8 @@ class Browser(unittest.TestCase):
         self.page.goto(base + "/")
         live = ["app-old-two-words-viewer-v1-cccc", "app-tickletodo-tasks-v1-bbbb"]
         self.page.evaluate("names=>Promise.all(names.map(n=>caches.open(n)))", live + ["app-old-two-words-v1-aaaa"])
-        self.page.evaluate("()=>navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready)")
+        self.page.evaluate("()=>Promise.race([navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready),"
+                           "new Promise((_,fail)=>setTimeout(()=>fail(new Error('service worker not ready')),60000))])")
         deadline = time.monotonic() + 15  # wait_for_function does not await a promise
         while not self.page.evaluate("()=>caches.keys().then(k=>!k.includes('app-old-two-words-v1-aaaa'))"):
             assert time.monotonic() < deadline, 'the retired cache was never deleted'
