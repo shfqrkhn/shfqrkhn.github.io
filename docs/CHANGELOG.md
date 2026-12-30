@@ -2,7 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
-- 2026-12-30: CastCrumbs data refreshed from Wikidata (packed core data grows by about 1.4 KB). The privacy gate no longer flags key-shaped substrings inside long base64 pack data (a standalone key still fails, and the secrets gate still scans raw files), and the monthly refresh attaches its data artifact before the full build, so a gate failure cannot lose the new data.
+- 2026-12-30: CastCrumbs data refreshed (packed core +1.4 KB). The privacy gate no longer flags key-shaped substrings in long base64 pack data (standalone keys still fail), and the monthly refresh attaches its artifact before the full build.
 - 2026-12-30: CI: the browser and page-tests jobs now use the Playwright cache (system dependencies only on a cache hit, each install capped at 10 minutes) and page-tests has a 22-minute limit, after a slow browser install ate its 15-minute limit on PR #71. This change log is trimmed back under its size budget.
 - 2026-12-30: CastCrumbs Atlas 0.2.0 takes titles and casts from Wikidata (CC0) instead of TMDB and IMDb, with photos from Wikimedia Commons; a monthly read-only workflow re-collects the data for review. Wikidata keeps no billing order and lists few casts for many titles.
 - 2026-12-30: SourceSifter 5.1.0 raises the minimum for listing a project from 100 to 1,000 stars: current list 497 to 321. Archived entries stay in the data.
