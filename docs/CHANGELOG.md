@@ -3,6 +3,7 @@
 Newest first. History only: a line here is never a rule.
 
 - 2026-12-29: SourceSifter catalogue 4.14.0 adds 10 repositories from public GitHub metadata, licence files and READMEs; none installed or run. Tooscut (Elastic License 2.0, not open source) and StemStudio go straight to the historical archive behind Shotcut and Godot; OpenScreen takes over screen recording from Rust Studio. Tests: `builder/test_sourcesifter_add.py`, `builder/test_sifter_discovery.py`.
+- 2026-12-29: SourceSifter 4.16.0 raises the minimum for listing a project from 10 to 100 stars.
 - 2026-12-29: SourceSifter 4.15.0 keeps one project per job over wider jobs, lists only projects with at least 10 stars, and archives empty, demo or discontinued ones (current list 640, was 1,132; all 3,201 records stay). Current projects are sorted into 91 groups under "For AI coding agents" and "For people", with a Group filter. `--recheck` is the way back from the archive. Judgements rest on the start of each README and one-line summaries; nothing installed or run.
 - 2026-12-29: Resetting a retired app no longer offers to erase data that MullMatrix or DiceDigest still use, and the YarnYeti and PuzzlePlatypus reset dialogs say which board games go with which.
 - 2026-12-29: Deleted files nothing builds or runs any more: 13 old app pages (retired or moved), the checks that only tested them, committed test screenshots, a one-off recovery script and a closed audit report. Their old addresses still forward.

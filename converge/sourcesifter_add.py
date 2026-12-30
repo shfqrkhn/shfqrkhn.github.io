@@ -141,7 +141,7 @@ def screen(entries, data, found):
     return ok, rejected
 
 
-FLOOR = 10  # stars; below this a project is not yet proven enough to list, even without a rival
+FLOOR = 100  # stars; below this a project is not yet proven enough to list, even without a rival
 
 
 def keep_best(rows, day):
