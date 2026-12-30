@@ -17,9 +17,19 @@ import modes
 REG = os.path.join(OM, "registry.json")
 
 
+def _load_json(path):
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _read_bytes(path):
+    with open(path, "rb") as fh:
+        return fh.read()
+
+
 def load_all():
     """Every page, from both sources: (label, id, slug, title, getter, setter)."""
-    reg = json.load(open(REG, encoding="utf-8"))
+    reg = _load_json(REG)
     pages = []
     for p in reg["pages"]:
         pages.append(dict(src="registry", data=p, id=p["id"], slug=p["slug"], title=p["title"], kind=p["kind"]))
@@ -30,7 +40,7 @@ def load_all():
                 continue
             for f in sorted(os.listdir(os.path.join(content, kind))):
                 if f.endswith(".json"):
-                    path = os.path.join(content, kind, f); d = json.load(open(path, encoding="utf-8"))
+                    path = os.path.join(content, kind, f); d = _load_json(path)
                     pages.append(dict(src=path, data=d, id=d["kind"] + "-" + d["slug"], slug=d["slug"], title=d["title"], kind=d["kind"]))
     return reg, pages
 
@@ -63,10 +73,10 @@ def remove(reg, pages, words, build):
 
     def keep(f):  # copy into history without overwriting an older, different copy; True when the copy is verified
         dst = os.path.join(sup, os.path.basename(f))
-        if os.path.exists(dst) and open(dst, "rb").read() != open(f, "rb").read():
+        if os.path.exists(dst) and _read_bytes(dst) != _read_bytes(f):
             b, e = os.path.splitext(dst); dst = "%s.%s%s" % (b, time.strftime("%Y%m%d-%H%M%S"), e)
         shutil.copy2(f, dst)
-        return open(f, "rb").read() == open(dst, "rb").read()
+        return _read_bytes(f) == _read_bytes(dst)
     for p in gone:
         if p["src"] == "registry":
             reg["pages"] = [x for x in reg["pages"] if x["id"] != p["id"]]
@@ -81,7 +91,8 @@ def remove(reg, pages, words, build):
             if keep(p["src"]):
                 os.remove(p["src"])
         print("Removed: %s (source kept in history)" % p["title"])
-    json.dump(reg, open(REG, "w", encoding="utf-8", newline="\n"), indent=1, ensure_ascii=False)
+    with open(REG, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(reg, fh, indent=1, ensure_ascii=False)
     if build:
         r = subprocess.run([sys.executable, "-B", os.path.join(OM, "build.py")], capture_output=True, text=True)
         print(r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr[-300:])
@@ -118,9 +129,11 @@ def main():
         print("Nothing changed.\n  " + "\n  ".join(problems)); return 1
     for p in changed:
         if p["src"] == "registry":
-            json.dump(reg, open(REG, "w", encoding="utf-8", newline="\n"), indent=1, ensure_ascii=False)
+            with open(REG, "w", encoding="utf-8", newline="\n") as fh:
+                json.dump(reg, fh, indent=1, ensure_ascii=False)
         else:
-            json.dump(p["data"], open(p["src"], "w", encoding="utf-8", newline="\n"), indent=2, ensure_ascii=False); open(p["src"], "a", encoding="utf-8", newline="\n").write("\n")
+            with open(p["src"], "w", encoding="utf-8", newline="\n") as fh:
+                json.dump(p["data"], fh, indent=2, ensure_ascii=False); fh.write("\n")
     print(("%s: " % ("Archived" if target else "Restored")) + (", ".join(p["title"] for p in changed) if changed else "nothing to do (already so)"))
     if changed and build:
         r = subprocess.run([sys.executable, "-B", os.path.join(OM, "build.py")], capture_output=True, text=True)
