@@ -41,7 +41,7 @@ CASES = (
      "#/data", "#main", "cc-recent"),
     ("library/promptpantry", "tools/yapyard-ai-chat", "yapyard-ai-chat", "#pp-list", "#prompts/new", "#pp-e-title",
      "omn.apps.promptpantry-library.v1"),
-    ("library/free-apps", "references/sourcesifter-github-catalogue", "sourcesifter-github-catalogue", "#tryQueuePanel, button[data-view=agent] >> visible=true",
+    ("library/free-apps", "references/sourcesifter-github-catalogue", "sourcesifter-github-catalogue", "#moreBox",
      "#repo/0x192/universal-android-debloater", "#detailPanel", "sourcesifter.trials.v1"),
 )
 # modes that never had a page of their own, with a saved key of each
@@ -446,40 +446,22 @@ class Built(unittest.TestCase):
         page.wait_for_selector('body[data-done="spoonspool"]')
         self.assertIn("../%s/" % ADDRESS, page.eval_on_selector_all("#results a", "a=>a.map(x=>x.getAttribute('href'))"))
 
-    def test_the_try_queue_is_still_there_after_a_reload(self):
+    def test_saves_from_the_removed_try_queue_are_left_alone(self):
+        """SourceSifter 5 has no try queue; what a person saved in it before stays on the device."""
         _, url = self.serve()
         page = self.page(service_workers="block")
         page.goto(url + "library/free-apps/#repo/0x192/universal-android-debloater")
-        page.click("#detailPanel .trial-toggle")
-        page.goto(url + "library/free-apps/#view/explore")
+        saved = '{"format":"gh-omni-trials/v1","trials":[{"slug":"someone/gone","status":"Saved","note":"keep me"}]}'
+        page.evaluate("t=>localStorage.setItem('sourcesifter.trials.v1',t)", saved)
         page.reload()
-        page.select_option("#tryQueueRows select", "Testing")
-        page.fill("#tryQueueRows textarea", "runs on the phone")
-        page.reload()
-        page.wait_for_selector("#tryQueueRows textarea")
-        self.assertEqual(page.input_value("#tryQueueRows select"), "Testing")
-        self.assertEqual(page.input_value("#tryQueueRows textarea"), "runs on the phone")
-        page.click("#tryQueueRows .try-controls button")  # it holds work, so the page asks first
-        page.reload()
-
-    def test_a_saved_project_the_catalogue_no_longer_lists_is_not_thrown_away(self):
-        _, url = self.serve()
-        page = self.page(service_workers="block")
-        page.goto(url + "library/free-apps/#repo/0x192/universal-android-debloater")
-        gone = '{"slug":"someone/gone","status":"Saved","note":"keep me"}'
-        page.evaluate("t=>localStorage.setItem('sourcesifter.trials.v1',t)",
-                      '{"format":"gh-omni-trials/v1","trials":[%s]}' % gone)
-        page.reload()
-        page.click("#detailPanel .trial-toggle")
-        stored = page.evaluate("()=>localStorage.getItem('sourcesifter.trials.v1')")
-        self.assertIn("keep me", stored)
-        self.assertIn("universal-android-debloater", stored)
+        page.wait_for_selector("#detailPanel")
+        self.assertEqual(page.evaluate("()=>localStorage.getItem('sourcesifter.trials.v1')"), saved)
 
     def test_a_category_link_lands_on_its_category(self):
         _, url = self.serve()
         page = self.page(service_workers="block")
         page.goto(url + "library/free-apps/#category/android-and-devices")
-        page.wait_for_function("()=>document.getElementById('domain').value.includes('Android')")
+        page.wait_for_function("()=>document.getElementById('categoryChip').textContent.includes('Android')")
 
     def test_new_modes_are_linked_and_reset_with_their_data(self):
         """A mode with no old page: its host leads to it, it leads back, and reset from the hub covers its key."""

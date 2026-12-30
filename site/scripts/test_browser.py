@@ -653,7 +653,7 @@ def run_suite():
                     pg.goto(B + rel + "/", wait_until="load", timeout=TEST_TIMEOUT_MS)
                     pg.evaluate("document.getElementById('verify').click()")
                     pg.wait_for_function("() => document.getElementById('verifyStatus').textContent.length > 0", timeout=TEST_TIMEOUT_MS)
-                    v = pg.inner_text("#verifyStatus")
+                    v = pg.text_content("#verifyStatus")  # it sits under a closed "More"
                     ok("SourceSifter Verify passes on the built page (%s)" % v[:60], v.startswith("PASS"))
             errs[n404:] = [e for e in errs[n404:] if not e.startswith("404 ") and "Failed to load resource" not in e]
             pg.goto(B, wait_until="load", timeout=TEST_TIMEOUT_MS)
