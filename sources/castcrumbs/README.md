@@ -15,7 +15,7 @@ Offline lookup of who is in a film or show, season by season, with a graph of th
 - Storage: `cc-recent` (last opened titles, by Wikidata id) and `cc-look` (look choice).
 - Credits: titles and cast are from Wikidata (CC0); each photo has its own licence on Wikimedia Commons.
 - Limits of the data: Wikidata keeps no billing order (credits naming a character come first, then the best-known actor), names characters for only some credits, and lists few casts for many titles.
-- Refresh: `node sources/castcrumbs/scripts/collect.js` (delete `.cache/` first), then `build_page.py` and `builder/build.py`. A workflow does this every month and opens a pull request (or, where Actions may not open one, pushes a branch and fails with a link to open it); nothing publishes by itself.
+- Refresh: `node sources/castcrumbs/scripts/collect.js` (delete `.cache/` first), then `build_page.py` and `builder/build.py`. A workflow does this every month; when the data changed it fails on purpose and attaches the new files to the run for a normal pull request. It pushes and publishes nothing.
 
 ## Deep links
 
