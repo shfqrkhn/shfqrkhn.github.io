@@ -17,9 +17,13 @@ BAD = {
     "tiktok url": "See https://www.tiktok.com/@janedoe8 now",
     "copyright with a person's name": "Copyright 2026 Jane Doe. All rights reserved.",
     "coordinates in a note": "home location 43.6532, -79.3832",
+    # built at run time, so this file holds no key-shaped literal for the secrets gate
+    "standalone key": "the key is " + "AIza" + "Q" * 35 + " today",
 }
 APP = ("sources/apps/x/index.html", "<p>Built for @janedoe9 at home</p>")
+_BLOB = ("aB3+xY9/qR7=" * 20)[:100] + "AIza" + "Q" * 35 + ("aB3+xY9/qR7=" * 20)[100:]
 OK = {
+    "key-shaped substring in a long base64 blob": "data: " + _BLOB + " end",
     "json-ld": '{"@context": "https://schema.org", "@type": "Thing"}',
     "npm scope": "import x from '@mantine/core'",
     "css": "@media (max-width: 4px) {}",
