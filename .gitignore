@@ -67,3 +67,6 @@ __pycache__/
 /docs/superpowers/
 # screenshots the browser checks write
 converge/tests/**/*.png
+
+# CastCrumbs collector downloads
+/sources/castcrumbs/.cache/

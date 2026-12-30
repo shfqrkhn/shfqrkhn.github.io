@@ -3,6 +3,13 @@
 const L = {};
 const KIND = ['movie','tv'];
 L.KIND = KIND;
+/* A title's position changes with every data refresh; its Wikidata id does not. */
+L.titleKey = function(t){ return KIND[t[0]] + ':' + t[1]; };
+L.recentIndexes = function(D, stored){
+  if (!Array.isArray(stored)) return [];
+  const at = new Map(D.titles.map((t, i) => [L.titleKey(t), i]));
+  return stored.map(k => at.get(k)).filter(i => i !== undefined);
+};
 
 L.norm = s => (s||'').toString().normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 L.match = (text, q) => !q || q.split(/\s+/).filter(Boolean).every(t => L.norm(text).includes(t));
@@ -315,7 +322,7 @@ L.scopeCast = function(D, idx, ti, scope){
   return {level:'season', season:s.n, episode:null, episodeName:'', rows: rows.concat(guests)};
 };
 
-/** Other atlas titles a person appears in, best IMDb rank first (rank 0 = unranked, last). */
+/** Other atlas titles a person appears in, most-linked title first (rank 0 = unranked, last). */
 L.alsoSeenIn = function(D, idx, pi, excludeTi, n){
   const out = [];
   const seen = new Set();
@@ -413,12 +420,11 @@ L.guideSeed = function(D, idx, ti, scope){
   const cast = sc.rows.map((r, k) => {
     const p = D.people[r.pi];
     const o = {
-      tmdb_person_id: p[0],
+      wikidata_id: 'Q' + p[0],
       name: p[1],
       character: r.role,
-      billing_order: scoped ? k : D.credits[idx.byTitle[ti][k]][3],
-      profile_path: p[2] && p[2] !== 0 ? p[2] : null,
-      acting_credits_tmdb: p[3] || null
+      cast_order: scoped ? k : D.credits[idx.byTitle[ti][k]][3],
+      profile_path: p[2] && p[2] !== 0 ? p[2] : null
     };
     if (scoped){
       o.tier = r.tier;
@@ -438,7 +444,7 @@ L.guideSeed = function(D, idx, ti, scope){
       name: t[2],
       year: t[3] || null,
       kind: KIND[t[0]],
-      tmdb_id: t[1],
+      wikidata_id: 'Q' + t[1],
       imdb_id: t[5] || null,
       original_language: t[4] || null,
       collection_status: t[10]===2 ? 'short_cast' : 'complete'

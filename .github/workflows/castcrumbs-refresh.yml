@@ -1,0 +1,49 @@
+name: castcrumbs-refresh
+# Monthly: re-collect CastCrumbs titles from Wikidata (CC0, via QLever) for review.
+# Read-only: nothing is pushed or published. When the data changed, the run fails on purpose
+# (so it is noticed) and attaches the new files to the run for a normal pull request.
+on:
+  schedule:
+    - cron: "17 6 3 * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Collect, test and rebuild the page
+        run: |
+          node sources/castcrumbs/scripts/collect.js
+          node --test sources/castcrumbs/tests/js/*.test.js
+          python sources/castcrumbs/scripts/build_page.py
+          python builder/build.py
+          git checkout -q builder/sw-release.json
+      - name: Check for changes
+        id: changes
+        run: |
+          if [ -z "$(git status --porcelain -- sources/castcrumbs/data sources/apps)" ]; then
+            echo "No change in the data." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Attach the new files
+        if: steps.changes.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: castcrumbs-data
+          path: |
+            sources/castcrumbs/data
+            sources/apps/APPS-REFE-CastCrumbs-v*.html
+          retention-days: 90
+          if-no-files-found: error
+      - name: Ask for review
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          echo "Data changed. Download castcrumbs-data from this run and open a pull request." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
