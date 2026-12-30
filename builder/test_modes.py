@@ -250,22 +250,31 @@ class Built(unittest.TestCase):
                 self.assertEqual(self.errors, [])
 
     def test_mode_offline(self):
+        # Every wait is bounded and each case closes its own context and server: an
+        # unbounded ready/controller wait once hung the shard with no case named.
         for address, _old, _app, shown, *_rest in CASES:
             with self.subTest(address):
                 server, url = self.serve()
                 page = self.page()
-                page.goto(url)
-                page.evaluate("()=>navigator.serviceWorker.ready.then(()=>1)")
-                page.wait_for_function("()=>!!navigator.serviceWorker.controller")
-                page.goto(url + address + "/")
-                deadline = time.monotonic() + 30  # wait_for_function does not await a promise
-                while not page.evaluate("u=>caches.match(u).then(r=>!!r)", url + address + "/"):
-                    assert time.monotonic() < deadline, 'the mode page was never cached'
-                    page.wait_for_timeout(50)
-                server.shutdown()
-                server.server_close()
-                page.reload()
-                page.wait_for_selector(shown)
+                try:
+                    page.goto(url)
+                    ready = page.evaluate("()=>Promise.race([navigator.serviceWorker.ready.then(()=>1),"
+                                          "new Promise(r=>setTimeout(()=>r(0),60000))])")
+                    self.assertEqual(ready, 1, "the service worker never became ready")
+                    page.wait_for_function("()=>!!navigator.serviceWorker.controller", timeout=60000)
+                    page.goto(url + address + "/")
+                    deadline = time.monotonic() + 30  # wait_for_function does not await a promise
+                    while not page.evaluate("u=>caches.match(u).then(r=>!!r)", url + address + "/"):
+                        assert time.monotonic() < deadline, 'the mode page was never cached'
+                        page.wait_for_timeout(50)
+                    server.shutdown()
+                    server.server_close()
+                    page.reload()
+                    page.wait_for_selector(shown, timeout=60000)
+                finally:
+                    server.shutdown()
+                    server.server_close()
+                    page.context.close()
 
     def test_playlistprof_restores_a_backup_and_deletes_everything(self):
         names = ("prefs", "library", "notes", "progress", "review", "instances", "activity")
