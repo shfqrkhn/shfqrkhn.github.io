@@ -385,7 +385,10 @@ def pattern_hits(allow, p):
         if numbers or binary and kind not in ("email", "key", "local-path"):
             continue
         if kind == "key":
-            scan_text = EMBED.sub(r"\1", raw)
+            # Scan the blob-masked text, as the other rules do: a key-shaped substring
+            # inside a long base64 run (packed app data) is not a key. Standalone keys
+            # still match, and the secrets gate scans the raw files separately.
+            scan_text = EMBED.sub(r"\1", text)
         else:
             scan_text = text
         for m in rx.finditer(scan_text):

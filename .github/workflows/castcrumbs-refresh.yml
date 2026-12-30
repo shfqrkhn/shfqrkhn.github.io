@@ -22,8 +22,6 @@ jobs:
           node sources/castcrumbs/scripts/collect.js
           node --test sources/castcrumbs/tests/js/*.test.js
           python sources/castcrumbs/scripts/build_page.py
-          python builder/build.py
-          git checkout -q builder/sw-release.json
       - name: Check for changes
         id: changes
         run: |
@@ -42,8 +40,14 @@ jobs:
             sources/apps/APPS-REFE-CastCrumbs-v*.html
           retention-days: 90
           if-no-files-found: error
+      # The full build runs after the artifact is attached, so a gate failure still
+      # leaves the new data on the run for review instead of losing it.
+      - name: Full build
+        run: |
+          python builder/build.py
+          git checkout -q builder/sw-release.json
       - name: Ask for review
-        if: steps.changes.outputs.changed == 'true'
+        if: always() && steps.changes.outputs.changed == 'true'
         run: |
           echo "Data changed. Download castcrumbs-data from this run and open a pull request." >> "$GITHUB_STEP_SUMMARY"
           exit 1
