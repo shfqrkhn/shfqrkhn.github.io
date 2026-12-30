@@ -2,16 +2,21 @@
 
     python converge/sourcesifter_add.py entries.json VERSION YYYY-MM-DD [--clear]
 
-entries.json: [{"slug", "name", "domain", "topic", "stream": "build"|"explore", "family", "cluster", "why", "tradeoff",
+entries.json: [{"slug", "name", "domain", "topic", "stream": "build"|"explore", "family", "cluster", "shelf", "why", "tradeoff",
 "stance" (optional), "stages" (optional)}]. Repository facts come from the GitHub API (needs `gh`), 50 to a query.
 "cluster" names the job and result the project shares with its rivals; reuse a listed label where one fits
-(--clusters lists them with each one's kept repository). Only the best of a cluster stays; the rest, newcomer
+(--clusters lists them with each one's kept repository and group).
+"shelf" is the browse group, "agent|Shelf|Group" or "human|Shelf|Group"; needed only for a new cluster, and a group
+holds at most 25 current projects. Only the best of a cluster stays; the rest, newcomer
 or old keeper, move to the historical archive (see keep_best).
 Every entry is rechecked first: one that is gone, private, archived, already listed, listed twice, in an
 unknown topic, without a cluster or worded about why it was looked for is left out and named in entries.rejected.json.
 Nothing is written unless the page's Verify button then says PASS. The page file takes the new version's name.
     python converge/sourcesifter_add.py --archived VERSION YYYY-MM-DD owner/name ...
 marks listed repositories that GitHub now reports archived, as a new version, and picks each cluster's best again.
+    python converge/sourcesifter_add.py --recheck VERSION YYYY-MM-DD owner/name ...
+is how an archived repository returns: after reading it again, this refreshes its and its keeper's facts,
+drops its "unfit" mark and picks the best again, so it comes back only if it now wins.
 --clear removes what was added or already listed from the entries file; rejected entries stay in it.
 """
 import base64
@@ -97,28 +102,46 @@ def facts(slugs, run=graphql, size=50):
     return found
 
 
+SHELF = re.compile(r"(agent|human)\|[^|]+\|[^|]+")
+
+
 def screen(entries, data, found):
     """(entries fit to add, {slug: why each other one was left out})."""
     listed = {r["slug"].lower() for r in data["repositories"]}
     topics = {(d["name"], t["name"]) for d in data["taxonomy"]["primary_domains"] for t in d["topics"]}
     ok, rejected, seen = [], {}, set()
+    known, sizes = {}, collections.Counter()
+    for r in data["repositories"]:
+        shelf = (r.get("organization") or {}).get("shelf")
+        if shelf:
+            known[r["assessment"].get("cluster")] = shelf
+            sizes[shelf] += r["assessment"]["stance"] != "historical_archive"
     for e in entries:
         slug, g = e["slug"], found.get(e["slug"])
         name = (g["full_name"] if g else slug).lower()
         e = dict(e, stream="build" if e["stream"] == "build" else "explore",
                  why=neutral(e["why"]), tradeoff=neutral(e["tradeoff"]))
+        job = str(e.get("cluster", "")).strip().lower()
+        e["shelf"] = e.get("shelf") or known.get(job, "")
         reason = ("listed" if slug.lower() in listed or name in listed else
                   "duplicate" if name in seen or slug.lower() in seen else
                   "unavailable" if not g else "private" if g["private"] else "archived" if g["archived"] else
                   "taxonomy" if (e["domain"], e["topic"]) not in topics else
-                  "cluster" if not str(e.get("cluster", "")).strip() else
-                  "wording" if any(PRIVATE.search(e[k]) for k in ("name", "why", "tradeoff", "family", "cluster")) else None)
+                  "cluster" if not job else
+                  "shelf" if not SHELF.fullmatch(e["shelf"]) or (job not in known and sizes[e["shelf"]] >= 25) else
+                  "wording" if any(PRIVATE.search(e[k]) for k in ("name", "why", "tradeoff", "family", "cluster", "shelf")) else None)
         if reason:
             rejected[slug] = reason
         else:
             ok.append(e)
+            if job not in known:
+                known[job] = e["shelf"]
+                sizes[e["shelf"]] += 1
             seen.update((name, slug.lower()))
     return ok, rejected
+
+
+FLOOR = 10  # stars; below this a project is not yet proven enough to list, even without a rival
 
 
 def keep_best(rows, day):
@@ -126,7 +149,8 @@ def keep_best(rows, day):
 
     A cluster is the set of projects that do the same job with the same result. Best is the most stars, then the
     oldest, but one under a year old on `day` never beats an older one, and one GitHub reports archived wins only
-    when its cluster has nothing else. Entries archived before they had a cluster stay as they are.
+    when its cluster has nothing else. A row marked "unfit" (with the reason) never wins and is archived even
+    when alone, and so is one under FLOOR stars. Entries archived before they had a cluster stay as they are.
     """
     young = "%d%s" % (int(day[:4]) - 1, day[4:])
     groups = collections.defaultdict(list)
@@ -136,10 +160,16 @@ def keep_best(rows, day):
         elif row["assessment"]["stance"] != "historical_archive":
             raise ValueError("no cluster: " + row["slug"])
     for group in groups.values():
-        best = min(group, key=lambda r: (bool(r["assessment"].get("github_archived_snapshot")),
+        fit = [r for r in group if not r["assessment"].get("unfit")
+               and (r["assessment"]["github_stars_snapshot"] or 0) >= FLOOR]
+        best = min(fit, default=None, key=lambda r: (bool(r["assessment"].get("github_archived_snapshot")),
                                          (r["assessment"].get("github_created_at") or "") > young,
                                          -(r["assessment"]["github_stars_snapshot"] or 0),
                                          r["assessment"].get("github_created_at") or "9999", r["slug"].lower()))
+        if best and not (best.get("organization") or {}).get("shelf"):
+            shelf = next(filter(None, ((r.get("organization") or {}).get("shelf") for r in group)), None)
+            if shelf:
+                best.setdefault("organization", {})["shelf"] = shelf
         for row in group:
             a = row["assessment"]
             if row is best:
@@ -150,7 +180,10 @@ def keep_best(rows, day):
             else:
                 if a["stance"] != "historical_archive":
                     a["stance_before_archive"], a["stance"] = a["stance"], "historical_archive"
-                a["cluster_best"] = best["slug"]
+                if best:
+                    a["cluster_best"] = best["slug"]
+                else:
+                    a.pop("cluster_best", None)
 
 
 def recount(data):
@@ -191,6 +224,32 @@ def mark_archived(page, slugs, version, day, lookup):
             marked.append(row["slug"])
     if not marked:
         return page, []
+    change = "Mark %d %s archived on GitHub: %s." % (len(marked), "repository" if len(marked) == 1
+                                                     else "repositories", ", ".join(marked))
+    return new_version(page, data, version, day, change), marked
+
+
+def recheck(page, slugs, version, day, lookup):
+    """Refresh the named repositories and the keepers of their clusters, drop the named ones' unfit mark, and
+    pick each cluster's best again: the way an archived repository returns once it is the better one."""
+    data = json.loads(DATA.search(page).group(2))
+    rows = {r["slug"].lower(): r for r in data["repositories"]}
+    named = [rows[x.lower()] for x in slugs]
+    for row in named:
+        row["assessment"].pop("unfit", None)
+    keepers = [rows[r["assessment"]["cluster_best"].lower()] for r in named if r["assessment"].get("cluster_best")]
+    for row in named + keepers:
+        g, a = lookup(row["slug"]), row["assessment"]
+        if g:
+            a.update(github_stars_snapshot=g["stargazers_count"], github_last_push=g["pushed_at"][:10],
+                     github_archived_snapshot=g["archived"])
+            if g.get("created_at"):
+                a["github_created_at"] = g["created_at"][:10]
+    return new_version(page, data, version, day, "Recheck %s." % ", ".join(r["slug"] for r in named))
+
+
+def new_version(page, data, version, day, change):
+    """The page with `data`, its clusters judged again, under the new version number."""
     keep_best([r for r in data["repositories"] if r["assessment"].get("cluster")], day)
     recount(data)
     old = data["artifact_version"]
@@ -198,12 +257,10 @@ def mark_archived(page, slugs, version, day, lookup):
     data["artifact_version"], data["parent_artifact_version"], data["generated_on"] = version, old, day
     release = data["release_manifest"]
     release.update(version=version, parent_version=old, date=day)
-    release["change_log"].insert(0, {"date": day, "version": version, "change": "Mark %d %s archived on GitHub: %s."
-                                     % (len(marked), "repository" if len(marked) == 1 else "repositories",
-                                        ", ".join(marked))})
+    release["change_log"].insert(0, {"date": day, "version": version, "change": change})
     page = DATA.sub(lambda m: m.group(1) + dump(data) + m.group(3), page)
     page = restamp(page, old, version, day)
-    return page.replace("artifact_version!=='%s'" % old, "artifact_version!=='%s'" % version), marked
+    return page.replace("artifact_version!=='%s'" % old, "artifact_version!=='%s'" % version)
 
 
 def add(page, entries, version, day, lookup=None):
@@ -222,6 +279,7 @@ def add(page, entries, version, day, lookup=None):
             "id": slug.lower(), "slug": slug, "status": "researched_addition", "category_code": "EXT",
             "category_name": e["topic"], "title": e["name"], "url": "https://github.com/" + slug,
             "organization": {"domain": e["domain"], "topic": e["topic"], "name": e["name"], "summary": summary,
+                             "shelf": e["shelf"],
                              "classification_basis": "new-research-foundation-" + day,
                              "summary_basis": "github-api", "summary_verified_live": True,
                              "classification_reference": "public GitHub metadata " + day},
@@ -331,10 +389,23 @@ def archived(version, day, *slugs):
         print(publish(path, text, version).name)
 
 
+def rechecked(version, day, *slugs):
+    path = source()
+    page = path.read_bytes().decode("utf-8")
+    rows = json.loads(DATA.search(page).group(2))["repositories"]
+    keeper = {r["slug"].lower(): r["assessment"].get("cluster_best") for r in rows}
+    asked = list(slugs) + [keeper[x.lower()] for x in slugs if keeper.get(x.lower())]
+    found = facts(asked)
+    print(publish(path, recheck(page, list(slugs), version, day, found.get), version).name)
+
+
 def clusters():
     """Print each cluster label and its kept repository, so a new entry can reuse a label."""
     rows = json.loads(DATA.search(source().read_bytes().decode("utf-8")).group(2))["repositories"]
-    for line in sorted({"%s\t%s" % (r["assessment"]["cluster"], r["assessment"].get("cluster_best", r["slug"]))
+    shelves = {r["assessment"].get("cluster"): r["organization"]["shelf"]
+               for r in rows if r.get("organization", {}).get("shelf")}
+    for line in sorted({"%s\t%s\t%s" % (r["assessment"]["cluster"], r["assessment"].get("cluster_best", r["slug"]),
+                                         shelves.get(r["assessment"]["cluster"], ""))
                         for r in rows if r["assessment"].get("cluster")}):
         print(line)
 
@@ -363,6 +434,8 @@ def main(entries_file, version, day, clear=None):
 if __name__ == "__main__":
     if sys.argv[1] == "--clusters":
         clusters()
+    elif sys.argv[1] == "--recheck":
+        rechecked(*sys.argv[2:])
     elif sys.argv[1] == "--archived":
         archived(*sys.argv[2:])
     else:
