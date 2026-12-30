@@ -13,7 +13,7 @@ PAGE_DATA = {"repositories": [{"slug": "Old/Listed"}],
 
 def entry(slug, **more):
     return {"slug": slug, "name": slug, "domain": "D", "topic": "T", "stream": "build",
-            "family": "f", "cluster": "a job", "why": "Does a thing.", "tradeoff": "MIT.", **more}
+            "family": "f", "cluster": "a job", "shelf": "human|S|G", "why": "Does a thing.", "tradeoff": "MIT.", **more}
 
 
 def repo(name, **more):
@@ -66,7 +66,7 @@ class ClusterRequired(unittest.TestCase):
 
 class BestOfCluster(unittest.TestCase):
     def row(self, slug, stars, created, cluster="c", stance="conditional_option", archived=False):
-        return {"slug": slug, "assessment": {"cluster": cluster, "stance": stance, "github_stars_snapshot": stars,
+        return {"slug": slug, "assessment": {"cluster": cluster, "stance": stance, "github_stars_snapshot": None if stars is None else 100 + stars,
                                              "github_created_at": created, "github_archived_snapshot": archived}}
 
     def stances(self, rows):
@@ -145,7 +145,7 @@ class AddingKeepsTheBest(unittest.TestCase):
         return json.loads(s.DATA.search(text).group(2))
 
     def test_a_weaker_newcomer_goes_straight_to_the_archive(self):
-        data = self.add(3, "2024-01-01")
+        data = self.add(30, "2024-01-01")
         new = data["repositories"][1]["assessment"]
         self.assertEqual((new["cluster"], new["github_created_at"], new["stance"], new["cluster_best"]),
                          ("a job", "2024-01-01", "historical_archive", "a/kept"))
@@ -157,13 +157,91 @@ class AddingKeepsTheBest(unittest.TestCase):
                          ["historical_archive", "conditional_option"])
 
     def test_the_next_best_takes_over_when_the_keeper_is_archived_on_github(self):
-        data = self.add(3, "2024-01-01")
+        data = self.add(30, "2024-01-01")
         page = self.PAGE % s.dump(data)
         text, _ = s.mark_archived(page, ["a/kept"], "1.2.0", "2026-12-30", {"a/kept": repo("a/kept", archived=True)}.get)
         data = json.loads(s.DATA.search(text).group(2))
         self.assertEqual([r["assessment"]["stance"] for r in data["repositories"]],
                          ["historical_archive", "conditional_option"])
         self.assertEqual(data["curation"]["counts"], {"conditional_option": 1, "historical_archive": 1})
+
+
+class Unfit(unittest.TestCase):
+    row = BestOfCluster.row
+
+    def test_an_unfit_row_is_archived_even_alone_and_never_wins(self):
+        rows = [self.row("a/stub", 900, "2015-01-01"), self.row("a/real", 1, "2024-01-01"),
+                self.row("b/shell", 5, "2015-01-01", cluster="d")]
+        rows[0]["assessment"]["unfit"] = rows[2]["assessment"]["unfit"] = "no code"
+        s.keep_best(rows, "2026-12-29")
+        self.assertEqual([r["assessment"]["stance"] for r in rows],
+                         ["historical_archive", "conditional_option", "historical_archive"])
+        self.assertEqual(rows[0]["assessment"]["cluster_best"], "a/real")
+        self.assertNotIn("cluster_best", rows[2]["assessment"])
+
+
+class Recheck(unittest.TestCase):
+    PAGE = AddingKeepsTheBest.PAGE
+    page = AddingKeepsTheBest.page
+    add = AddingKeepsTheBest.add
+
+    def test_an_archived_repo_returns_only_when_it_now_beats_the_keeper(self):
+        page = self.PAGE % s.dump(self.add(30, "2021-01-01"))
+        for stars, stances in ((10, ["conditional_option", "historical_archive"]),
+                               (900, ["historical_archive", "conditional_option"])):
+            facts = {"a/new": repo("a/new", stargazers_count=stars), "a/kept": repo("a/kept", stargazers_count=50)}
+            data = json.loads(s.DATA.search(s.recheck(page, ["a/new"], "1.2.0", "2026-12-30", facts.get)).group(2))
+            self.assertEqual([r["assessment"]["stance"] for r in data["repositories"]], stances)
+            self.assertEqual(data["artifact_version"], "1.2.0")
+
+    def test_a_recheck_clears_the_unfit_mark_of_the_named_repo_only(self):
+        data = self.add(90, "2021-01-01")
+        data["repositories"][1]["assessment"]["unfit"] = "no code"
+        facts = {"a/new": repo("a/new", stargazers_count=90), "a/kept": repo("a/kept", stargazers_count=50)}
+        out = s.recheck(self.PAGE % s.dump(data), ["a/new"], "1.2.0", "2026-12-30", facts.get)
+        new = json.loads(s.DATA.search(out).group(2))["repositories"][1]["assessment"]
+        self.assertEqual((new.get("unfit"), new["stance"]), (None, "conditional_option"))
+
+
+class Shelved(unittest.TestCase):
+    """Every current entry sits in one browse group, so the list never turns back into one long pile."""
+    data = dict(PAGE_DATA, repositories=[
+        {"slug": "k/%d" % i, "organization": {"shelf": "human|S|Full"},
+         "assessment": {"cluster": "job %d" % i, "stance": "conditional_option"}} for i in range(25)])
+
+    def screen(self, **more):
+        e = entry("a/ok", **more)
+        return s.screen([e], self.data, {"a/ok": repo("a/ok")})
+
+    def test_a_new_job_needs_a_well_formed_group_with_room(self):
+        for shelf in ("", "people|S|G", "human|S", "human|S|Full"):
+            self.assertEqual(self.screen(shelf=shelf)[1], {"a/ok": "shelf"}, shelf)
+        self.assertEqual(self.screen()[1], {})
+
+    def test_a_known_job_passes_its_group_on(self):
+        ok = self.screen(shelf="", cluster="job 3")[0]
+        self.assertEqual(ok[0]["shelf"], "human|S|Full")
+
+    def test_the_group_is_stored_and_follows_a_revived_row(self):
+        adding = AddingKeepsTheBest()
+        data = adding.add(30, "2024-01-01")
+        self.assertEqual(data["repositories"][1]["organization"]["shelf"], "human|S|G")
+        kept, new = data["repositories"]
+        kept["organization"], kept["assessment"]["unfit"] = {"shelf": "human|S|Old"}, "no code"
+        del new["organization"]["shelf"]
+        s.keep_best(data["repositories"], "2026-12-29")
+        self.assertEqual(new["organization"]["shelf"], "human|S|Old")
+
+
+class Floor(unittest.TestCase):
+    row = BestOfCluster.row
+
+    def test_under_ten_stars_is_archived_even_alone(self):
+        rows = [self.row("a/few", 0, "2015-01-01"), self.row("b/ten", 0, "2015-01-01", cluster="d")]
+        rows[0]["assessment"]["github_stars_snapshot"], rows[1]["assessment"]["github_stars_snapshot"] = 9, 10
+        s.keep_best(rows, "2026-12-29")
+        self.assertEqual([r["assessment"]["stance"] for r in rows], ["historical_archive", "conditional_option"])
+        self.assertNotIn("cluster_best", rows[0]["assessment"])
 
 
 class Facts(unittest.TestCase):
