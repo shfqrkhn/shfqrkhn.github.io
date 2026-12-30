@@ -815,11 +815,19 @@ a.tile:hover{border-color:var(--acc)}
 .wrap{max-width:none;padding-inline:clamp(12px,2vw,28px)}
 .omn-today{max-width:none;margin:0 0 var(--s1);padding:var(--s1) var(--s3)}
 .omn-today .wx{margin:0}.omn-today .wx[hidden]{display:none}.omn-today .wx a{display:flex;align-items:center;min-height:44px;color:inherit;overflow-wrap:anywhere}
-.omn-app-filter{display:block;margin:0 0 var(--s2)}
+.omn-app-filter,.omn-front-filter{display:block;margin:0 0 var(--s2)}
 .omn-pointer{margin:var(--s3) 0 0}.omn-pointer[hidden]{display:none}.omn-pointer h4{margin:0 0 var(--s1);font-size:.95rem}.omn-pointer p{margin:0 0 var(--s1)}
 #omnOfflineRows{list-style:none;margin:0;padding:0}#omnOfflineRows li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px}#omnOfflineRows span{flex:1 1 12rem}#omnOfflineRows button{min-height:44px;min-width:44px;padding:0 12px}
 .omn-more{margin:0 0 var(--s2)}.omn-more p{margin:0;color:var(--mut,inherit)}.omn-more ul{list-style:none;margin:0;padding:0}.omn-more a{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
-.omn-app-filter input{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit}
+.omn-app-filter input,.omn-front-filter input{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit}
+.omn-palette{position:fixed;inset:auto 12px auto 12px;top:12px;max-width:640px;margin:0 auto;background:var(--card);border:2px solid var(--fg);border-radius:var(--r);padding:var(--s1);z-index:60;color:var(--fg);box-shadow:6px 6px 0 rgba(0,0,0,.35)}
+.omn-palette input{width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit;font-size:1.05rem}
+#palList{display:grid;gap:4px;margin-top:var(--s1)}
+#palList button{display:flex;align-items:center;gap:var(--s1);min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit;text-align:left;width:100%}
+#palList button.sel{background:var(--fg);color:var(--card)}
+.pal-hint{font-size:.85rem;color:var(--mut,inherit);margin:var(--s1) 0 0}
+#palEmpty{margin:var(--s1) 0 0}
+.pal-group{font-weight:700;font-size:.85rem;margin-top:var(--s1)}
 .groups{display:grid;gap:var(--s2);align-items:start}
 .groups>.sec{margin:0;min-width:0}
 .groups .rows,.arch .rows,#yoursRows{gap:var(--s1)}
@@ -1107,6 +1115,78 @@ document.addEventListener("keydown",function(e){
   more().then(function(){window.scrollTo(0,+was.y||0);var a=[].filter.call(apps.querySelectorAll("a[href]"),function(x){return x.getAttribute("href")===was.href})[0];if(a)a.focus({preventScroll:true})});
  }
 })();
+/* front door: the Today-panel filter is the same filter as Apps, one tap closer; / or Ctrl-K anywhere opens quick find */
+(function(){
+ var front=document.getElementById("todayFilter"), inp=document.getElementById("appFilter");
+ var pal=document.getElementById("omnPalette"), pin=document.getElementById("palInput"), plist=document.getElementById("palList"), pempty=document.getElementById("palEmpty");
+ if(!front||!inp||!pal||!pin)return;
+ function syncToApps(focusIt){
+  if(front.value!==inp.value){inp.value=front.value;inp.dispatchEvent(new Event("input",{bubbles:true}))}
+  showPanel("apps");
+  if(focusIt){inp.focus();try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}}
+ }
+ front.addEventListener("focus",function(){syncToApps(true)});
+ front.addEventListener("input",function(){if(inp.value!==front.value)inp.value=front.value;inp.dispatchEvent(new Event("input",{bubbles:true}))});
+ inp.addEventListener("input",function(){if(front.value!==inp.value)front.value=inp.value});
+ var opener=null, rows=[], sel=0;
+ function fold(s){return (s||"").toLowerCase()}
+ function palRender(q){
+  var apps=document.getElementById("panel-apps"), want=fold((q||"").trim());
+  rows=[];
+  [].forEach.call(apps.querySelectorAll("a.tile[href]"),function(a){
+   var nm=a.querySelector(".nm"), tg=a.querySelector(".tg");
+   var hay=fold(((nm&&nm.textContent)||"")+" "+((tg&&tg.textContent)||"")+" "+(a.getAttribute("title")||"")+" "+(a.getAttribute("href")||""));
+   if(want&&hay.indexOf(want)<0)return;
+   var sec=a.closest("section,details"), lab=sec?(sec.querySelector("h2,h3,summary")||{}).textContent:"";
+   rows.push({a:a,label:((nm&&nm.textContent)||a.getAttribute("href")||"").trim(),group:(lab||"").trim()});
+  });
+  rows=rows.slice(0,8); sel=0;
+  plist.textContent="";
+  var lastGroup=null;
+  rows.forEach(function(r,i){
+   if(r.group&&r.group!==lastGroup){var g=document.createElement("div");g.className="pal-group";g.textContent=r.group;plist.appendChild(g);lastGroup=r.group}
+   var b=document.createElement("button");b.type="button";b.setAttribute("role","option");b.dataset.href=r.a.getAttribute("href");
+   if(i===sel)b.className="sel";
+   var nm=document.createElement("span");nm.textContent=r.label;b.appendChild(nm);
+   b.addEventListener("click",function(){r.a.click()});
+   b.addEventListener("mouseenter",function(){markSel(i)});
+   plist.appendChild(b);
+  });
+  pempty.hidden=rows.length>0;
+ }
+ function markSel(i){
+  if(!rows.length)return;
+  sel=((i%rows.length)+rows.length)%rows.length;
+  [].forEach.call(plist.querySelectorAll("button"),function(b,j){b.className=j===sel?"sel":"";b.setAttribute("aria-selected",j===sel?"true":"false")});
+ }
+ function openPal(){
+  opener=document.activeElement;
+  pal.hidden=false; pin.value=inp.value||""; palRender(pin.value);
+  pin.focus(); try{pin.setSelectionRange(pin.value.length,pin.value.length)}catch(e){}
+ }
+ function closePal(){
+  pal.hidden=true;
+  if(opener&&document.contains(opener))opener.focus();
+ }
+ pin.addEventListener("input",function(){palRender(pin.value)});
+ pin.addEventListener("keydown",function(e){
+  if(e.key==="ArrowDown"){e.preventDefault();markSel(sel+1)}
+  else if(e.key==="ArrowUp"){e.preventDefault();markSel(sel-1)}
+  else if(e.key==="Enter"){e.preventDefault();var b=plist.querySelectorAll("button")[sel];if(b)b.click()}
+  else if(e.key==="Escape"){e.preventDefault();closePal()}
+  else if(e.key==="Tab"){e.preventDefault();
+   var bs=[].slice.call(plist.querySelectorAll("button"));
+   if(document.activeElement===pin){if(bs[sel])bs[sel].focus()}
+   else closePal();
+  }
+ });
+ document.addEventListener("keydown",function(e){
+  var ae=document.activeElement, typing=ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA"||ae.isContentEditable);
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==="k"||e.key==="K")){e.preventDefault();if(pal.hidden)openPal();return}
+  if(e.key!=="/"||e.ctrlKey||e.metaKey||e.altKey||typing)return;
+  e.preventDefault(); syncToApps(true);
+ });
+})();
 /* iPhone and iPad have no install prompt, so they get the steps; iPadOS says it is a Mac but has touch */
 var installed=navigator.standalone===true||!!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
 if(installed)$("omnInstall").hidden=true;
@@ -1241,7 +1321,10 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<div class="omn-shell omn-desk" data-omn-design="1">\n'
  '@@NAV@@\n'
  '<main class="wrap omn-main" id="main" tabindex="-1">\n<h1 class="vh">' + BN + '</h1>\n'
- '<section class="omn-panel" id="panel-today">\n@@TODAY@@\n@@YOURS@@\n</section>\n'
+ '<section class="omn-panel" id="panel-today">\n'
+ '<label class="omn-front-filter" for="todayFilter"><span class="vh">Filter apps</span>'
+ '<input id="todayFilter" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Filter apps — or press Ctrl+K" aria-controls="omnAppGroups"></label>\n'
+ '@@TODAY@@\n@@YOURS@@\n</section>\n'
  '<section class="omn-panel" id="panel-apps" hidden>\n'
  '<label class="omn-app-filter" for="appFilter"><span class="vh">Filter apps</span>'
  '<input id="appFilter" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Filter by name" aria-controls="omnAppGroups"></label>\n'
@@ -1261,6 +1344,13 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<section class="omn-pointer"><h4>Limits</h4><p>No push alerts while closed (a calendar file from Alarm Albatross can ring), no automatic sync. Live data can be late or missing. For dangerous weather, use your official alert service.</p></section>\n'
  '<section class="omn-pointer"><h4>Saved on this device</h4><div id="omnAppData"></div></section></div>\n'
  '</section>\n'
+ '<div class="omn-palette" id="omnPalette" role="dialog" aria-modal="true" aria-label="Quick find" hidden>'
+ '<label class="vh" for="palInput">Quick find</label>'
+ '<input id="palInput" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Apps, modes and Library — try trim or radio">'
+ '<div id="palList" role="listbox" aria-label="Matching apps"></div>'
+ '<p id="palEmpty" role="status" hidden>No apps match — clear search</p>'
+ '<p class="pal-hint">↑↓ move · ↵ open · esc close · everything stays on this device</p>'
+ '</div>\n'
  '</main>\n'
  '</div>\n'
  '<footer class="wrap"><span>Version %s</span><span>Local. Private. Yours.</span></footer>\n'
