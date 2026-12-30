@@ -15,6 +15,9 @@ RETIRING = {
     "batterybingo-pc-games": ["rog.shortlist.v1", "rog.views"],
     "towertinkerer-pc-workstation-guide": ["towertinkerer.builds.v1"],
     "slysolve-puzzle-parlour": ["omn.games.slysolve-puzzle-parlour.v1"],
+    "mindmoose": ["omn.apps.mindmoose.v1", "omn.apps.mindmoose.v1.unread"],
+    "genregenie": ["omn.references.genregenie.v1", "omn.references.genregenie.v1.unread"],
+    "bonjourbureaucrat": ["omn.apps.bonjourbureaucrat.v1", "omn.apps.bonjourbureaucrat.v1.unread"],
     "levellore-game-guides": ["hades-eris-protocol.ticks", "hades-eris-protocol.spoilers"],
     "spoonspool-recipes": ["egg-salad-user-notes", "spoon.cooklog", "spoon.favs"],
     "playlistprof-youtube-channels": ["playlistprof.library.v1", "playlistprof.notes.v1", "ytsubs.look"],
@@ -28,6 +31,7 @@ RETIRING = {
     "fixturefortune-predictions": ["wc26_data", "wc26_picks", "fifawcsim.look"],
     "yapyard-ai-chat": ["omn.apps.promptpantry-library.v1", "omn.apps.promptpantry-library.v1_backup_1", "byok-chat-state-v1", "modeltab-state-v1"],
     "sourcesifter-github-catalogue": ["sourcesifter.trials.v1", "ghOmniTheme"],
+    "ditherdodo": ["omn.apps.ditherdodo.v1"],
 }
 SERVICE_KEYS = ["modeltab-key-vault-v1", "byok-chat-key-vault-v1"]
 EXPORT = "async () => await OmnevumReset.exportVaultComplete()"

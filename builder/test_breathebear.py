@@ -4,7 +4,7 @@ import functools
 import hashlib
 import json
 import re
-import shutil
+import sys
 import tempfile
 import threading
 import unittest
@@ -12,6 +12,9 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vendor_inline import expand_source  # noqa: E402  the shared kit style is put in by the build
 
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-APPS-BreatheBear-v0.1.0.html"
 STORE = "omn.apps.breathebear.v1"
@@ -39,7 +42,7 @@ class BreatheBear(unittest.TestCase):
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
-        shutil.copy(SOURCE, Path(temp.name) / "index.html")
+        (Path(temp.name) / "index.html").write_text(expand_source(str(SOURCE)), "utf-8", newline="")
         server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=temp.name))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.server_close)
@@ -113,7 +116,7 @@ class BreatheBear(unittest.TestCase):
         self.click("Start")
 
     def test_home_link_policy_and_hashes(self):
-        text = SOURCE.read_bytes().decode("utf8").replace("\r\n", "\n")
+        text = expand_source(str(SOURCE)).replace("\r\n", "\n")
         self.assertEqual(text.count('href="../"'), 1)
         self.assertIn("default-src 'none'", text)
         self.assertNotIn("innerHTML", text)

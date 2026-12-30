@@ -3,130 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mU6+2azdYn820ugsxbPWlso2EkT4Ayb9GRxQdG5P+wk='; style-src 'sha256-fZLM9KOu2D9OQN9Egu7NePAv4U3h53tp6LgTH5zhi7o='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oQS2UtPefBgPlFF/8tyugryZsRc2pH2gwnNWIJSnwkc='; style-src 'sha256-sC5K5+SwejD+bBAM5zECk26qWmA3MpkxaIO+4E9J/SA='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Sums and lists that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
 <title>TripTapir</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
 <style>
-/* OMNEVUM KIT:BEGIN */
-:root{--ink:var(--fg);--accent-secondary:hsl(32 58% 40%);--on-accent-secondary:#fff;--type-display:Georgia,serif;--type-ui:system-ui,sans-serif;
---bg:#f7f4ee;--fg:#1a1816;--mut:#5a544c;--card:#fffefb;--line:#d4cfc4;--acc:#2a6358;--on-acc:#ffffff;
---r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
---ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light only}
-:root[data-look=charcoal]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;color-scheme:dark only}
-:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark only}
-:root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
-:root[data-look=ink]{--bg:#ffffff;--fg:#000000;--ink:#000000;--mut:#000000;--card:#ffffff;--line:#000000;--acc:#000000;--on-acc:#ffffff;--accent-secondary:#000000;--on-accent-secondary:#ffffff;--shadow:none;--ic-fg-s:0%;--ic-fg-l:0%;--ic-bg-s:0%;--ic-bg-l:100%;--sic-bg-l:100%;--app-s:0%;--app-l:0%;--app-on:#ffffff;color-scheme:light only}
-@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;
---ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark only}}
-:root[data-app]{--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
-[hidden]{display:none!important}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-::selection{background:var(--acc);color:var(--on-acc)}
-svg{width:1.5em;height:1.5em;fill:currentColor;flex:none}
-svg.tb{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-svg.f{display:none}[aria-selected=true] svg.f{display:inline}[aria-selected=true] svg.r{display:none}
-button,input{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
-.skip{position:absolute;left:var(--s4);top:-60px;min-height:44px;display:inline-flex;align-items:center;padding:var(--s2) var(--s4);background:var(--acc);color:var(--on-acc);border-radius:var(--r);z-index:9;text-decoration:none;font-weight:600}
-.skip:focus{top:var(--s2)}
-.wrap{max-width:960px;margin:0 auto;padding:0 max(var(--s4),env(safe-area-inset-right)) 0 max(var(--s4),env(safe-area-inset-left))}
-.wrap.narrow{max-width:720px}
-header.bar{padding:var(--s5) 0 var(--s2)}
-.top,.ph{display:flex;align-items:center;gap:var(--s2)}
-.ph{padding:var(--s4) 0 var(--s2)}
-.ph h1{margin:0 auto 0 var(--s1);font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
-.brand{display:flex;flex-direction:column;margin-right:auto;min-width:0}
-.brand b{font-family:var(--type-display);font-size:clamp(1.7rem,7vw,2.1rem);letter-spacing:-.025em;line-height:1.1}
-.say{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.95rem;white-space:nowrap}
-.say i{font-style:normal}
-.ib{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow)}
-.ib:hover{border-color:var(--acc)}.ib:active{transform:scale(.96)}.ib[hidden]{display:none}
-.ib.sm{width:44px;height:44px;border:0;background:none;box-shadow:none}
-.ib.sm svg{width:1.15em;height:1.15em}
-.card,.today,.omn-today{background-color:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
-.today{margin:var(--s2) 0 var(--s4)}
-.sec{margin:var(--s3) 0}
-.sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
-.sec>summary::-webkit-details-marker{display:none}
-.sec h2{margin:0;font-size:1.1rem;color:var(--fg)}
-.sec .n{color:var(--mut);font-size:.9rem;font-weight:400}
-.sec>summary .chev{margin-left:auto;width:20px;height:20px;color:var(--mut)}
-.sec:not([open])>summary .chev{rotate:-90deg}
-.sic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
-.sic svg{width:22px;height:22px}
-.rows{list-style:none;margin:var(--s1) 0 0;padding:0;display:grid;gap:6px}
-.launch{display:flex;align-items:stretch;gap:6px;min-width:0}
-.launch>.tile{flex:1;min-width:0}
-.tile{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--fg);text-decoration:none;box-shadow:var(--shadow)}
-a.tile:hover{border-color:hsl(var(--h) 55% 45%)}a.tile:active{transform:scale(.99)}
-.ic{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--ic-bg-l))}
-.ic svg{width:22px;height:22px}
-.tx{display:flex;flex-direction:column;min-width:0}
-.nm{font-size:.9375rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere;color:var(--fg)}
-.tg{font-size:.8125rem;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
-.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
-.pin:hover{border-color:var(--acc);color:var(--fg)}
-.pin svg{width:20px;height:20px}
-.pin[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
-.pin .po{display:none}
-.pin[aria-pressed=true] .pi{display:none}
-.pin[aria-pressed=true] .po{display:inline}
-.fr{align-self:flex-start;margin-top:3px;padding:0 7px;border-radius:999px;font-size:.72rem;font-weight:600;line-height:1.5;background:var(--acc);color:var(--on-acc)}
-.held{opacity:.6;cursor:not-allowed}
-.lock{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
-.lock svg{width:11px;height:11px}
-.arch .tile{opacity:.85}
-.none{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s6) 0;color:var(--mut)}.none svg{width:2.4em;height:2.4em}
-.tile[hidden],li[hidden],.sec[hidden],.none[hidden],h3[hidden],ul[hidden]{display:none}
-footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
-#upd{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom))}
-#upd .ib{background:var(--acc);color:var(--on-acc);border-color:var(--acc);width:52px;height:52px}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.page section{margin:var(--s3) 0}
-.page h2{display:flex;align-items:center;gap:var(--s2);margin:0 0 6px;font-size:1.05rem}
-.chk,.steps{margin:0;padding:0;list-style:none}
-.steps{counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;padding:6px 0}
-.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:.85rem}
-.plain{margin:0;padding-left:1.2em}
-.chk label{display:flex;align-items:center;gap:var(--s3);min-height:44px;cursor:pointer}
-.chk input{width:24px;height:24px;accent-color:var(--acc);flex:none}
-.chk input:checked+span{color:var(--mut);text-decoration:line-through}
-.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:var(--s2);border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{white-space:nowrap}
-.page p{margin:6px 0}
-.lost{min-height:100vh;display:grid;place-items:center}.lost a{display:grid;justify-items:center;gap:var(--s2);color:inherit;text-decoration:none;padding:var(--s5)}.lost svg{width:56px;height:56px}.lost b{font-size:1.6rem}
-@media(prefers-reduced-motion:no-preference){a.tile,.ib,.kinds a{transition:border-color .15s,transform .12s,box-shadow .15s}a.tile:hover{transform:translateY(-1px)}}
-@media(forced-colors:active){.tile,.ib,.card,.today,.omn-today,.kinds a,.find input{border:1px solid CanvasText}.tabs button[aria-selected=true]{outline:2px solid Highlight}}
-@media print{.ib,.kinds,.skip,#upd,.tc{display:none!important}.slides{display:block!important}.slides>.nudge.off{visibility:visible!important;opacity:1!important}body{background:#fff;color:#000}.card,.today,.omn-today{box-shadow:none;border-color:#999}.wrap{max-width:none}}
-.off{position:relative}.off .st{display:none}
-.off[data-s=idle] .st-idle,.off[data-s=busy] .st-busy,.off[data-s=ready] .st-ready,.off[data-s=out] .st-out{display:inline}
-.off .cnt{position:absolute;right:-3px;bottom:-3px;min-width:1.7em;padding:0 4px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:.62rem;font-weight:700;line-height:1.5;text-align:center}
-.off .cnt:empty{display:none}
-.off[data-s=ready]{color:var(--acc)}
-@media(prefers-reduced-motion:no-preference){.off[data-s=busy] .st-busy{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
-a,button,input,summary,label{touch-action:manipulation}
-body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
-@media(hover:none){a.tile:hover{transform:none}}
-.omn-today{padding:var(--s1) var(--s4) var(--s2)}
-.today{padding:var(--s1) var(--s4) var(--s2)}
-.th{display:flex;align-items:center;gap:var(--s1);min-height:44px}
-.td{display:grid;place-items:center;width:36px;height:36px;color:var(--mut)}
-.dt{margin-right:auto;color:var(--mut);font-weight:600}
-.nudge{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
-.nudge>div{min-width:0}
-.nic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
-.nt{margin:0;font-weight:700}.nb{margin:2px 0 0}.na{margin:2px 0 0;color:var(--mut)}
-.nudge p[hidden]{display:none}
-:root[data-look=ink],:root[data-look=ink] *,:root[data-look=ink] *::before,:root[data-look=ink] *::after{transition:none!important;animation:none!important}
-:root[data-look=ink] :focus-visible{outline:2px solid #000000;outline-offset:2px}
-:root[data-look=ink] .card,:root[data-look=ink] .today,:root[data-look=ink] .omn-today,:root[data-look=ink] .tile,:root[data-look=ink] .ib,:root[data-look=ink] .pin{box-shadow:none;border-color:#000000}
-:root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
-:root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
-/* OMNEVUM KIT:END */
-select,textarea,input[type=text],input[type=number],input[type=date],input[type=time]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+/* @@KIT-CSS:Mode@@ */
+select,input[type=text],input[type=number]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .btn{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
 .btn[aria-pressed=true],.btn.main{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin:var(--s2) 0}
@@ -145,23 +30,7 @@ select,textarea,input[type=text],input[type=number],input[type=date],input[type=
 .foods li{border-bottom:1px solid var(--line);padding:var(--s2) 0}
 .foods b{display:block}
 .note{color:var(--mut);font-size:.9rem}
-#plot{display:block;width:100%;height:auto;max-height:70vh;background:var(--card);border:1px solid var(--line);fill:none;user-select:none}
-#plot .item{cursor:grab;touch-action:none}
-#plot .shape{stroke:var(--fg);stroke-width:2px;vector-effect:non-scaling-stroke;fill:var(--bg)}
-#plot .fire .shape{fill:#e8742c}
-#plot .sel .shape{stroke:var(--acc);stroke-width:5px}
-#plot .bad .shape{stroke:#c62828;stroke-dasharray:6 3}
-#plot .grid{stroke:var(--line);stroke-width:1px;vector-effect:non-scaling-stroke}
-#plot text{fill:var(--fg);font-family:var(--type-ui);text-anchor:middle;dominant-baseline:middle;pointer-events:none}
-.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:var(--s2) 0}
-#warn{margin:var(--s2) 0;padding-left:1.2em}
 #msg{min-height:1.5em;margin:var(--s2) 0}
-#tMap,#skyMap{display:block;width:100%;height:auto;max-height:70vh;background:var(--card);border:1px solid var(--line);fill:none;stroke:var(--fg)}
-#tMap .path{stroke:var(--acc);stroke-width:2px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-#tMap .me{fill:var(--fg);stroke:var(--bg)}
-#skyMap .star{fill:var(--fg);stroke:none}
-#skyMap text{fill:var(--fg);stroke:none;font:7px var(--type-ui)}
-a.out{display:flex;align-items:center;min-height:44px;color:var(--acc)}
 input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 </style>
 </head>
@@ -182,13 +51,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn" type="button" data-tab="pack">Pack</button>
       <button class="btn" type="button" data-tab="steps">Steps</button>
       <button class="btn" type="button" data-tab="food">Food</button>
-      <button class="btn" type="button" data-tab="camp">Camp</button>
       <button class="btn" type="button" data-tab="bridge">Long weekends</button>
-      <button class="btn" type="button" data-tab="trail">Trail</button>
-      <button class="btn" type="button" data-tab="sky">Sky</button>
-      <button class="btn" type="button" data-tab="seat">Seat</button>
-      <button class="btn" type="button" data-tab="meet">Meet</button>
-      <button class="btn" type="button" data-tab="links">Elsewhere</button>
     </nav>
     <p id="msg" role="status"></p>
 
@@ -225,29 +88,6 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn" type="button" id="foodReset">Reset amounts</button>
     </section>
 
-    <section class="card" id="tab-camp" hidden>
-      <h2>Campsite layout</h2>
-      <div class="fields">
-        <label>Plot width (m) <input id="plotW" type="number" min="3" max="40" step="0.5" inputmode="decimal"></label>
-        <label>Plot depth (m) <input id="plotH" type="number" min="3" max="40" step="0.5" inputmode="decimal"></label>
-      </div>
-      <label class="field">Tent to fire gap to keep (m). A setting: check the site and local rules. <input id="fireGap" type="number" min="0" max="30" step="0.5" inputmode="decimal"></label>
-      <div class="row"><button class="btn" type="button" data-add="tent">Add tent</button><button class="btn" type="button" data-add="car">Add car</button><button class="btn" type="button" data-add="fire">Add fire</button></div>
-      <svg id="plot" role="img" aria-label="Plot drawn to scale. Grid lines are 1 metre apart."></svg>
-      <ul id="warn" aria-live="polite"></ul>
-      <div id="editor">
-        <label class="field">Chosen item <select id="pick"></select></label>
-        <div class="pad"><button class="btn" type="button" data-move="-1,0">Left</button><button class="btn" type="button" data-move="0,-1">Up</button><button class="btn" type="button" data-move="0,1">Down</button><button class="btn" type="button" data-move="1,0">Right</button></div>
-        <div class="fields">
-          <label>From left (m) <input id="posX" type="number" min="0" step="0.25" inputmode="decimal"></label>
-          <label>From top (m) <input id="posY" type="number" min="0" step="0.25" inputmode="decimal"></label>
-          <label>Width (m) <input id="sizeW" type="number" min="0.3" max="15" step="0.1" inputmode="decimal"></label>
-          <label>Depth (m) <input id="sizeH" type="number" min="0.3" max="15" step="0.1" inputmode="decimal"></label>
-        </div>
-        <div class="row"><button class="btn" type="button" id="turn">Turn</button><button class="btn" type="button" id="drop">Remove</button></div>
-      </div>
-    </section>
-
     <section class="card" id="tab-bridge" hidden>
       <h2>Bridge-Day Bonanza: long weekends</h2>
       <p class="note">Which workdays to take off to join a holiday to a weekend, for a Monday to Friday week. Nothing here is saved.</p>
@@ -265,74 +105,6 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <p class="note">Sources: Vacations and holidays (federally regulated): canada.ca/en/services/jobs/workplace/federal-labour-standards/vacations-holidays.html. Ontario, Your guide to the Employment Standards Act, public holidays: ontario.ca/document/your-guide-employment-standards-act/public-holidays. The Ontario page was not read directly when this list was made; check it.</p>
     </section>
 
-    <section class="card" id="tab-trail" hidden>
-      <h2>Breadcrumb Buddy: follow a recorded trail</h2>
-      <p class="note">Open a GPX file and see where you are against it. There is no background map, and a phone position can be several metres out, and more near buildings, bridges and trees. Do not rely on this alone in the wild. Nothing here is saved.</p>
-      <label class="field">Trail file (GPX) <input id="gpx" type="file" accept=".gpx,application/gpx+xml"></label>
-      <p id="tSay" role="status"></p>
-      <svg id="tMap" viewBox="0 0 100 100" role="img" aria-label="Shape of the trail, north at the top. Ring: start. Square: end. Dot: you."></svg>
-      <div class="row"><button class="btn" type="button" id="follow" disabled>Follow me</button></div>
-    </section>
-
-    <section class="card" id="tab-sky" hidden>
-      <h2>Twinkle Tracker: star map</h2>
-      <p class="note">44 bright stars for a place and time. A rough guide: no planets or Moon, and nothing about cloud or hills. Nothing here is saved.</p>
-      <div class="fields">
-        <label>Latitude (north is plus) <input id="skyLat" type="number" min="-90" max="90" step="any"></label>
-        <label>Longitude (east is plus) <input id="skyLon" type="number" min="-180" max="180" step="any"></label>
-        <label>Date <input id="skyDate" type="date"></label>
-        <label>Time <input id="skyTime" type="time"></label>
-        <label>Hours ahead of UTC <input id="skyZone" type="number" min="-14" max="14" step="0.25"></label>
-        <button class="btn" type="button" data-here="sky">Use my position</button>
-      </div>
-      <div class="row"><button class="btn main" type="button" id="skyGo">Show sky</button></div>
-      <p id="skySay" role="status"></p>
-      <svg id="skyMap" viewBox="0 0 200 200" role="img" aria-label="Round sky map: overhead in the middle, horizon at the rim, north at the top, east on the left. The stars are listed below." hidden></svg>
-      <ul class="plain" id="skyStars"></ul>
-      <h3>Eclipse Expectations: the next eight</h3>
-      <p class="note">Worked out on this device from the date above, using mean orbit formulas. A guide to dates only. Very faint penumbral eclipses may be left out. For a lunar eclipse it says whether your Sun is down at the peak; where a solar eclipse can be seen is not worked out, so check an official source. Never look at the Sun without proper eclipse glasses.</p>
-      <ul class="foods" id="eclipses"></ul>
-    </section>
-
-    <section class="card" id="tab-seat" hidden>
-      <h2>Shady Seat Sleuth: which side gets the sun?</h2>
-      <p class="note">For a bus, train or plane seat, at one place, time and direction of travel. Roads turn and flights curve, so treat it as a guide. Nothing here is saved.</p>
-      <div class="fields"><label>Travelling towards <select id="heading"><option value="0">North</option><option value="45">North-east</option><option value="90">East</option><option value="135">South-east</option><option value="180">South</option><option value="225">South-west</option><option value="270">West</option><option value="315">North-west</option></select></label></div>
-      <div class="fields">
-        <label>Latitude (north is plus) <input id="seatLat" type="number" min="-90" max="90" step="any"></label>
-        <label>Longitude (east is plus) <input id="seatLon" type="number" min="-180" max="180" step="any"></label>
-        <label>Date <input id="seatDate" type="date"></label>
-        <label>Time <input id="seatTime" type="time"></label>
-        <label>Hours ahead of UTC <input id="seatZone" type="number" min="-14" max="14" step="0.25"></label>
-        <button class="btn" type="button" data-here="seat">Use my position</button>
-      </div>
-      <div class="row"><button class="btn main" type="button" id="seatGo">Which side?</button></div>
-      <p id="seatSay" role="status"></p>
-    </section>
-
-    <section class="card" id="tab-meet" hidden>
-      <h2>Halfway Huddle: a fair meeting point</h2>
-      <p class="note">The point that keeps the longest trip as short as possible, in straight lines over the globe. It ignores roads, water and timetables, so it may not be somewhere you can go. Nothing here is saved.</p>
-      <label class="field">2 to 6 starting points, one per line: latitude, longitude <textarea id="spots" rows="6" placeholder="45.42, -75.70&#10;43.65, -79.38"></textarea></label>
-      <div class="row"><button class="btn main" type="button" id="meetGo">Find the middle</button></div>
-      <ul class="foods" id="meetOut" aria-live="polite"></ul>
-    </section>
-
-    <section class="card" id="tab-links" hidden>
-      <h2>Look it up elsewhere</h2>
-      <p class="note">These need live records that TripTapir does not fetch. Each link opens another website in a new tab. TripTapir sends it nothing about you.</p>
-      <ul class="foods">
-        <li><b>Plants and animals nearby</b><a class="out" href="https://www.inaturalist.org/" target="_blank" rel="noopener noreferrer">iNaturalist</a> <span class="note">(a shared record of sightings by the public)</span></li>
-        <li><b>Rocks underfoot</b><a class="out" href="https://macrostrat.org/map" target="_blank" rel="noopener noreferrer">Macrostrat geologic map</a> <span class="note">(a university research project)</span></li>
-        <li><b>History near you, Canada</b><a class="out" href="https://www.pc.gc.ca/apps/dfhd/" target="_blank" rel="noopener noreferrer">Parks Canada: Directory of Federal Heritage Designations</a></li>
-        <li><b>History near you, United States</b><a class="out" href="https://www.nps.gov/subjects/nationalregister/index.htm" target="_blank" rel="noopener noreferrer">US National Register of Historic Places</a></li>
-        <li><b>Where water runs, Canada</b><a class="out" href="https://wateroffice.ec.gc.ca/" target="_blank" rel="noopener noreferrer">Water Office: river levels and flows</a></li>
-        <li><b>Weather along a route, Canada</b><a class="out" href="https://weather.gc.ca/" target="_blank" rel="noopener noreferrer">Environment and Climate Change Canada</a> <span class="note">(look up each stop)</span></li>
-        <li><b>Weather along a route, United States</b><a class="out" href="https://www.weather.gov/" target="_blank" rel="noopener noreferrer">US National Weather Service</a> <span class="note">(look up each stop)</span></li>
-        <li><b>Where your town was long ago, United States</b><a class="out" href="https://ngmdb.usgs.gov/topoview/" target="_blank" rel="noopener noreferrer">USGS topoView: old topographic maps</a></li>
-      </ul>
-    </section>
-
     <section class="card">
       <h2>Your data</h2>
       <label class="field">Restore from a copy <input id="restore" type="file" accept=".json,application/json"></label>
@@ -344,7 +116,6 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 (function () {
   "use strict";
   var STORE = "omn.apps.triptapir.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
-  var SVG = "http://www.w3.org/2000/svg";
   // id, name, unit, amount per person per day, note
   var FOODS = [
     ["water", "Water (drinking and cooking)", "litres", 3, "more in heat or when walking far."],
@@ -379,13 +150,10 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     mild: ["Light layer"], hot: ["Sun hat", "Sun cream", "Sunglasses"],
     cold: ["Warm coat", "Hat and gloves", "Warm layers"], wet: ["Waterproof jacket", "Waterproof trousers", "Spare dry bag"]
   };
-  var SIZES = { tent: [2, 1.5], car: [4.5, 1.8], fire: [1, 1] };
-  var NAMES = { tent: "Tent", car: "Car", fire: "Fire" };
-
   function fresh() {
     var rates = {}; FOODS.forEach(function (f) { rates[f[0]] = f[3]; });
     return { app: "triptapir", schema: 1, pack: { type: "camping", nights: 2, weather: "mild", items: [] }, packs: [],
-      task: { name: "", steps: [] }, templates: [], food: { people: 2, days: 2, rates: rates }, site: { w: 10, h: 8, fireGap: 3, items: [] } };
+      task: { name: "", steps: [] }, templates: [], food: { people: 2, days: 2, rates: rates } };
   }
 
   // One validator for storage and restore: returns a clean copy or throws.
@@ -398,18 +166,17 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function clean(v) {
     obj(v); need(v.app === "triptapir" && v.schema === 1);
-    var p = obj(v.pack), t = obj(v.task), f = obj(v.food), s = obj(v.site), rates = {};
+    var p = obj(v.pack), t = obj(v.task), f = obj(v.food), rates = {};
     need(has(BY_TYPE, p.type) && has(BY_WEATHER, p.weather));
     obj(f.rates); FOODS.forEach(function (x) { rates[x[0]] = num(f.rates[x[0]], 0, 100000); });
-    return { app: "triptapir", schema: 1,
+    var out = { app: "triptapir", schema: 1,
       pack: { type: p.type, nights: num(p.nights, 0, 60), weather: p.weather, items: arr(p.items, tick) },
       packs: arr(v.packs, function (x) { obj(x); return { name: str(x.name, 60), items: arr(x.items, function (i) { return str(i); }) }; }),
       task: { name: str(t.name), steps: arr(t.steps, tick) },
       templates: arr(v.templates, function (x) { obj(x); return { name: str(x.name, 60), steps: arr(x.steps, function (i) { return str(i); }) }; }),
-      food: { people: num(f.people, 1, 100), days: num(f.days, 1, 60), rates: rates },
-      site: { w: num(s.w, 3, 40), h: num(s.h, 3, 40), fireGap: num(s.fireGap, 0, 30), items: arr(s.items, function (i) {
-        obj(i); need(has(SIZES, i.kind)); return { kind: i.kind, x: num(i.x, 0, 40), y: num(i.y, 0, 40), w: num(i.w, 0.3, 15), h: num(i.h, 0.3, 15) };
-      }) } };
+      food: { people: num(f.people, 1, 100), days: num(f.days, 1, 60), rates: rates } };
+    if (has(v, "site")) out.site = v.site;   // saved by an earlier version: carried unchanged
+    return out;
   }
 
   function $(id) { return document.getElementById(id); }
@@ -430,7 +197,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       : "Saved data could not be read. The original is kept on this device as " + STORE + ".unread until Delete all.");
     return fresh();
   }
-  var data, sel = 0, drag = null;
+  var data;
 
   // ----- look -----
   function sys() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }
@@ -526,110 +293,13 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     totals();
   }
 
-  // ----- campsite -----
-  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
-  function round(v) { return Math.round(v * 100) / 100; }
-  function fit(i) { var s = data.site; i.x = round(clamp(i.x, 0, Math.max(0, s.w - i.w))); i.y = round(clamp(i.y, 0, Math.max(0, s.h - i.h))); }
-  function labels() { var n = {}; return data.site.items.map(function (i) { n[i.kind] = (n[i.kind] || 0) + 1; return NAMES[i.kind] + " " + n[i.kind]; }); }
-  // Gap in metres between two items; 0 or less means they overlap. A fire is a circle as wide as its width.
-  function gap(a, b) {
-    if (b.kind === "fire") { var t = a; a = b; b = t; }
-    if (a.kind === "fire") {
-      var r = a.w / 2, cx = a.x + r, cy = a.y + r;
-      if (b.kind === "fire") return Math.hypot(cx - b.x - b.w / 2, cy - b.y - b.w / 2) - r - b.w / 2;
-      return Math.hypot(cx - clamp(cx, b.x, b.x + b.w), cy - clamp(cy, b.y, b.y + b.h)) - r;
-    }
-    var dx = Math.max(a.x - b.x - b.w, b.x - a.x - a.w), dy = Math.max(a.y - b.y - b.h, b.y - a.y - a.h);
-    return dx < 0 && dy < 0 ? -1 : Math.hypot(Math.max(dx, 0), Math.max(dy, 0));
-  }
-  function problems() {
-    var items = data.site.items, names = labels(), out = [], bad = {};
-    items.forEach(function (a, i) {
-      if (a.w > data.site.w || a.h > data.site.h) { out.push(names[i] + " is bigger than the plot."); bad[i] = true; }
-      items.forEach(function (b, j) {
-        if (j <= i) return;
-        var g = gap(a, b), fireTent = (a.kind === "fire" && b.kind === "tent") || (b.kind === "fire" && a.kind === "tent");
-        if (g < -1e-9) out.push(names[i] + " and " + names[j] + " overlap.");
-        else if (fireTent && g < data.site.fireGap - 1e-9) out.push((a.kind === "tent" ? names[i] : names[j]) + " is close to the fire: " + round(g) + " m, keep " + data.site.fireGap + " m.");
-        else return;
-        bad[i] = bad[j] = true;
-      });
-    });
-    return { text: out, bad: bad };
-  }
-  function node(tag, attrs, parent) { var e = document.createElementNS(SVG, tag); Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); }); parent.appendChild(e); return e; }
-  function paintPlot() {
-    var s = data.site, svg = $("plot"), names = labels(), p = problems();
-    svg.textContent = ""; svg.setAttribute("viewBox", "0 0 " + s.w + " " + s.h);
-    for (var x = 1; x < s.w; x++) node("line", { x1: x, y1: 0, x2: x, y2: s.h, "class": "grid" }, svg);
-    for (var y = 1; y < s.h; y++) node("line", { x1: 0, y1: y, x2: s.w, y2: y, "class": "grid" }, svg);
-    s.items.forEach(function (i, n) {
-      var g = node("g", { "data-i": n, "class": "item " + i.kind + (n === sel ? " sel" : "") + (p.bad[n] ? " bad" : "") }, svg);
-      if (i.kind === "fire") node("circle", { cx: i.x + i.w / 2, cy: i.y + i.w / 2, r: i.w / 2, "class": "shape" }, g);
-      else node("rect", { x: i.x, y: i.y, width: i.w, height: i.h, rx: 0.15, "class": "shape" }, g);
-      node("text", { x: i.x + i.w / 2, y: i.y + (i.kind === "fire" ? i.w : i.h) / 2, "font-size": Math.max(s.w, s.h) / 32 }, g).textContent = names[n];
-    });
-    var warn = $("warn"); warn.textContent = "";
-    (p.text.length ? p.text : [s.items.length ? "No overlaps or close tents found." : "Add a tent, car or fire."]).forEach(function (t) { warn.appendChild(el("li", t)); });
-  }
-  // typing: the field being edited, which is left as the user has it
-  function paintSite(typing) {
-    var s = data.site; sel = clamp(sel, 0, Math.max(0, s.items.length - 1));
-    var names = labels(), i = s.items[sel];
-    options($("pick"), names.map(function (n, k) { return [String(k), n]; }), String(sel));
-    $("editor").hidden = !i;
-    var fields = { plotW: s.w, plotH: s.h, fireGap: s.fireGap };
-    if (i) { fields.posX = i.x; fields.posY = i.y; fields.sizeW = i.w; fields.sizeH = i.h; $("sizeH").disabled = $("turn").disabled = i.kind === "fire"; }
-    Object.keys(fields).forEach(function (id) { if ($(id) !== typing) $(id).value = fields[id]; });
-    paintPlot();
-  }
-  function changed(typing) { data.site.items.forEach(fit); save(); paintSite(typing); }
   function numberField(id, lo, hi, apply) {
     var input = $(id);
     input.addEventListener("input", function () {
       var v = Number(input.value); if (input.value === "" || !(v >= lo && v <= hi)) return;
-      apply(v, input);
+      apply(v);
     });
   }
-  numberField("plotW", 3, 40, function (v, f) { data.site.w = v; changed(f); });
-  numberField("plotH", 3, 40, function (v, f) { data.site.h = v; changed(f); });
-  numberField("fireGap", 0, 30, function (v, f) { data.site.fireGap = v; changed(f); });
-  [["posX", "x", 0, 40], ["posY", "y", 0, 40], ["sizeW", "w", 0.3, 15], ["sizeH", "h", 0.3, 15]].forEach(function (d) {
-    numberField(d[0], d[2], d[3], function (v, f) {
-      var i = data.site.items[sel]; if (!i) return;
-      i[d[1]] = v; if (i.kind === "fire" && d[1] === "w") i.h = v; changed(f);
-    });
-  });
-  all("[data-add]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var kind = b.getAttribute("data-add"), s = data.site, n = s.items.length;
-      if (n >= 50) return;
-      var i = { kind: kind, x: (n % 5) * 1.5, y: (n % 4) * 1.5, w: SIZES[kind][0], h: SIZES[kind][1] };
-      s.items.push(i); sel = n; changed();
-    });
-  });
-  all("[data-move]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var i = data.site.items[sel], d = b.getAttribute("data-move").split(","); if (!i) return;
-      i.x += 0.25 * d[0]; i.y += 0.25 * d[1]; changed();
-    });
-  });
-  $("pick").addEventListener("change", function () { sel = Number($("pick").value); paintSite(); });
-  $("turn").addEventListener("click", function () { var i = data.site.items[sel]; if (!i) return; var w = i.w; i.w = i.h; i.h = w; changed(); });
-  $("drop").addEventListener("click", function () { data.site.items.splice(sel, 1); sel = data.site.items.length - 1; changed(); });
-  function at(e) { var p = $("plot").createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform($("plot").getScreenCTM().inverse()); }
-  $("plot").addEventListener("pointerdown", function (e) {
-    var g = e.target.closest("[data-i]"); if (!g) return;
-    e.preventDefault(); sel = Number(g.getAttribute("data-i"));
-    var p = at(e), i = data.site.items[sel];
-    drag = { dx: p.x - i.x, dy: p.y - i.y };
-    $("plot").setPointerCapture(e.pointerId); paintSite();
-  });
-  $("plot").addEventListener("pointermove", function (e) {
-    var i = data.site.items[sel]; if (!drag || !i) return;
-    var p = at(e); i.x = p.x - drag.dx; i.y = p.y - drag.dy; fit(i); paintSite();
-  });
-  ["pointerup", "pointercancel"].forEach(function (n) { $("plot").addEventListener(n, function () { if (drag) { drag = null; save(); } }); });
 
   // ----- long weekends: holidays by rule, days counted as whole UTC day numbers -----
   var DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -690,202 +360,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   ["input", "change"].forEach(function (name) { ["bYear", "bArea", "bTake"].forEach(function (id) { $(id).addEventListener(name, paintBridge); }); });
   paintBridge();
 
-  // ----- shared sums: positions, distances, the Sun -----
-  var RAD = Math.PI / 180;
-  function mod(a, n) { return ((a % n) + n) % n; }
-  function metres(a, b) {   // great circle, [lat, lon] in degrees
-    var x = Math.sin((b[0] - a[0]) * RAD / 2), y = Math.sin((b[1] - a[1]) * RAD / 2);
-    return 12742017.6 * Math.asin(Math.min(1, Math.sqrt(x * x + Math.cos(a[0] * RAD) * Math.cos(b[0] * RAD) * y * y)));
-  }
-  function far(m) { return m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(m < 100000 ? 2 : 0) + " km"; }
-  function days(ms) { return ms / 86400000 - 10957.5; }   // days from 1 January 2000, 12:00 UTC
-  function altAz(ms, lat, lon, ra, dec) {   // ra and dec in degrees; azimuth from north through east
-    var lst = 280.46061837 + 360.98564736629 * days(ms) + lon, H = (lst - ra) * RAD, p = lat * RAD, d = dec * RAD;
-    var alt = Math.asin(Math.sin(d) * Math.sin(p) + Math.cos(d) * Math.cos(p) * Math.cos(H));
-    var az = Math.atan2(-Math.sin(H) * Math.cos(d), Math.sin(d) * Math.cos(p) - Math.cos(d) * Math.cos(H) * Math.sin(p));
-    return { alt: alt / RAD, az: mod(az / RAD, 360) };
-  }
-  function sunAt(ms, lat, lon) {   // low-precision solar position
-    var d = days(ms), g = (357.529 + 0.98560028 * d) * RAD, l = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD, e = (23.439 - 0.00000036 * d) * RAD;
-    return altAz(ms, lat, lon, Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)) / RAD, Math.asin(Math.sin(e) * Math.sin(l)) / RAD);
-  }
-  var POINTS = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
-  function towards(az) { return POINTS[Math.round(az / 45) % 8]; }
-  function moment(p) {   // the place and time typed in one set of boxes, or null
-    var v = function (k) { return $(p + k).value; };
-    var lat = Number(v("Lat")), lon = Number(v("Lon")), zone = Number(v("Zone")), ms = Date.parse(v("Date") + "T" + v("Time") + "Z") - zone * 3600000;
-    if (v("Lat") === "" || v("Lon") === "" || v("Zone") === "" || !(Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && Math.abs(zone) <= 14 && isFinite(ms))) return null;
-    return { lat: lat, lon: lon, ms: ms };
-  }
-  var NEEDS = "Fill in latitude, longitude, date, time and hours from UTC.";
-  function position(ok, fail) { if (!navigator.geolocation) fail(); else navigator.geolocation.getCurrentPosition(ok, fail, { timeout: 15000 }); }
-  var clock = new Date(), two = function (n) { return (n < 10 ? "0" : "") + n; };
-  ["sky", "seat"].forEach(function (p) {
-    $(p + "Date").value = clock.getFullYear() + "-" + two(clock.getMonth() + 1) + "-" + two(clock.getDate());
-    $(p + "Time").value = two(clock.getHours()) + ":" + two(clock.getMinutes());
-    $(p + "Zone").value = -clock.getTimezoneOffset() / 60;
-  });
-  all("[data-here]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var p = b.getAttribute("data-here");
-      position(function (at) { $(p + "Lat").value = at.coords.latitude.toFixed(3); $(p + "Lon").value = at.coords.longitude.toFixed(3); },
-        function () { say("Your position is not available. Type it in instead."); });
-    });
-  });
-
-  // ----- Breadcrumb Buddy -----
-  var trail = null, watch = null, view = null;
-  function readTrail(text) {   // read as text: the browser's XML parser writes inline styles on a bad file, which this page's policy refuses
-    var before;
-    do { before = text; text = text.replace(/<!--[\s\S]*?-->/g, ""); } while (text !== before);
-    if (!/<(\w+:)?gpx\b/.test(text)) return null;
-    var found = text.match(/<(\w+:)?trkpt\b[^>]*>/g) || text.match(/<(\w+:)?rtept\b[^>]*>/g) || [];
-    if (found.length < 2 || found.length > 50000) return null;
-    var out = [];
-    for (var i = 0; i < found.length; i++) {
-      var la = /\slat\s*=\s*["']([^"']+)["']/.exec(found[i]), lo = /\slon\s*=\s*["']([^"']+)["']/.exec(found[i]);
-      if (!la || !lo || !(Math.abs(Number(la[1])) <= 90 && Math.abs(Number(lo[1])) <= 180)) return null;
-      out.push([Number(la[1]), Number(lo[1])]);
-    }
-    var total = [0]; for (var k = 1; k < out.length; k++) total.push(total[k - 1] + metres(out[k - 1], out[k]));
-    return { points: out, total: total, length: total[total.length - 1] };
-  }
-  function flat(ref, p) { return [mod(p[1] - ref[1] + 180, 360) - 180, p[0] - ref[0]].map(function (v, i) { return v * 111195 * (i ? 1 : Math.cos(ref[0] * RAD)); }); }
-  function drawTrail(me) {
-    var svg = $("tMap"); svg.textContent = ""; if (!trail) return;
-    var ref = trail.points[0], xy = trail.points.map(function (p) { return flat(ref, p); }), box = [Infinity, Infinity, -Infinity, -Infinity];
-    xy.forEach(function (p) { box = [Math.min(box[0], p[0]), Math.min(box[1], p[1]), Math.max(box[2], p[0]), Math.max(box[3], p[1])]; });
-    var span = Math.max(box[2] - box[0], box[3] - box[1], 1), mid = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
-    view = function (p) { return [clamp(50 + (p[0] - mid[0]) * 90 / span, 2, 98), clamp(50 - (p[1] - mid[1]) * 90 / span, 2, 98)]; };
-    var step = Math.ceil(xy.length / 2000), line = xy.filter(function (p, i) { return i % step === 0 || i === xy.length - 1; }).map(function (p) { return view(p).join(","); });
-    node("polyline", { points: line.join(" "), "class": "path" }, svg);
-    var a = view(xy[0]), z = view(xy[xy.length - 1]);
-    node("circle", { cx: a[0], cy: a[1], r: 2.5 }, svg); node("rect", { x: z[0] - 2.5, y: z[1] - 2.5, width: 5, height: 5 }, svg);
-    if (me) { var m = view(flat(ref, me)); node("circle", { cx: m[0], cy: m[1], r: 2.5, "class": "me" }, svg); }
-  }
-  function placeOnTrail(me) {   // nearest point of any leg, and what is left of the trail from there
-    var best = Infinity, left = 0;
-    for (var i = 1; i < trail.points.length; i++) {
-      var a = flat(me, trail.points[i - 1]), b = flat(me, trail.points[i]), dx = b[0] - a[0], dy = b[1] - a[1], len = dx * dx + dy * dy;
-      var t = len ? clamp(-(a[0] * dx + a[1] * dy) / len, 0, 1) : 0, off = Math.hypot(a[0] + t * dx, a[1] + t * dy);
-      if (off < best) { best = off; left = trail.length - trail.total[i - 1] - t * (trail.total[i] - trail.total[i - 1]); }
-    }
-    return { off: best, left: left };
-  }
-  function stopFollowing() { if (watch !== null) navigator.geolocation.clearWatch(watch); watch = null; $("follow").textContent = "Follow me"; }
-  $("follow").addEventListener("click", function () {
-    if (watch !== null) { stopFollowing(); return; }
-    if (!navigator.geolocation) { $("tSay").textContent = "This browser cannot give your position."; return; }
-    $("follow").textContent = "Stop following"; $("tSay").textContent = "Finding you…";
-    watch = navigator.geolocation.watchPosition(function (at) {
-      var me = [at.coords.latitude, at.coords.longitude], r = placeOnTrail(me);
-      $("tSay").textContent = "You are " + far(r.off) + " from the trail, with " + far(r.left) + " to the end. Position good to about " + far(at.coords.accuracy || 0) + ".";
-      drawTrail(me);
-    }, function () { stopFollowing(); $("tSay").textContent = "Your position is not available."; }, { enableHighAccuracy: true, timeout: 20000 });
-  });
-  $("gpx").addEventListener("change", function () {
-    var file = $("gpx").files[0]; if (!file) return;
-    var use = function (text) {
-      stopFollowing(); trail = text === null ? null : readTrail(text); $("follow").disabled = !trail; drawTrail();
-      $("tSay").textContent = trail ? "Trail loaded: " + far(trail.length) + ", " + trail.points.length + " points." : "That file could not be read as a GPX trail (limit 10 MB and 50,000 points).";
-    };
-    if (file.size > 10000000) use(null); else file.text().then(use, function () { use(null); });
-    $("gpx").value = "";
-  });
-
-  // ----- Twinkle Tracker and Eclipse Expectations -----
-  // name, right ascension (hours), declination (degrees), brightness (magnitude); J2000, rounded
-  var STARS = ("Sirius,6.75,-16.7,-1.5;Canopus,6.40,-52.7,-0.7;Rigil Kentaurus,14.66,-60.8,-0.3;Arcturus,14.26,19.2,0;Vega,18.62,38.8,0;Capella,5.28,46.0,0.1;Rigel,5.24,-8.2,0.1;" +
-    "Procyon,7.66,5.2,0.3;Achernar,1.63,-57.2,0.5;Betelgeuse,5.92,7.4,0.5;Hadar,14.06,-60.4,0.6;Altair,19.85,8.9,0.8;Acrux,12.44,-63.1,0.8;Aldebaran,4.60,16.5,0.9;Antares,16.49,-26.4,1.1;" +
-    "Spica,13.42,-11.2,1.0;Pollux,7.76,28.0,1.1;Fomalhaut,22.96,-29.6,1.2;Deneb,20.69,45.3,1.3;Mimosa,12.80,-59.7,1.3;Regulus,10.14,12.0,1.4;Adhara,6.98,-29.0,1.5;Castor,7.58,31.9,1.6;" +
-    "Shaula,17.56,-37.1,1.6;Bellatrix,5.42,6.3,1.6;Elnath,5.44,28.6,1.7;Alnilam,5.60,-1.2,1.7;Alnitak,5.68,-1.9,1.8;Alioth,12.90,56.0,1.8;Dubhe,11.06,61.8,1.8;Mirfak,3.41,49.9,1.8;" +
-    "Alkaid,13.79,49.3,1.9;Mizar,13.40,54.9,2.0;Polaris,2.53,89.3,2.0;Saiph,5.80,-9.7,2.1;Alpheratz,0.14,29.1,2.1;Mintaka,5.53,-0.3,2.2;Schedar,0.68,56.5,2.2;Caph,0.15,59.2,2.3;" +
-    "Merak,11.03,56.4,2.4;Phecda,11.90,53.7,2.4;Gamma Cassiopeiae,0.95,60.7,2.5;Ruchbah,1.43,60.2,2.7;Megrez,12.26,57.0,3.3").split(";").map(function (r) { var p = r.split(","); return [p[0], Number(p[1]) * 15, Number(p[2]), Number(p[3])]; });
-  function paintSky() {
-    var m = moment("sky"), svg = $("skyMap"), list = $("skyStars"); list.textContent = ""; svg.textContent = ""; svg.toggleAttribute("hidden", !m);
-    if (!m) { $("skySay").textContent = NEEDS; $("eclipses").textContent = ""; return; }
-    var sun = sunAt(m.ms, m.lat, m.lon).alt;
-    $("skySay").textContent = sun > -6 ? "The Sun is up or only just down, so few or none of these would show." : "The sky is dark enough for bright stars, weather and lights permitting.";
-    node("circle", { cx: 100, cy: 100, r: 90 }, svg);
-    [["N", 100, 8], ["S", 100, 198], ["E", 4, 102], ["W", 196, 102]].forEach(function (c) { node("text", { x: c[1], y: c[2], "text-anchor": "middle" }, svg).textContent = c[0]; });
-    STARS.forEach(function (st) {
-      var p = altAz(m.ms, m.lat, m.lon, st[1], st[2]); if (p.alt <= 0) return;
-      var r = 90 - p.alt, x = 100 - r * Math.sin(p.az * RAD), y = 100 - r * Math.cos(p.az * RAD);
-      node("circle", { cx: x, cy: y, r: Math.max(0.8, 2.8 - st[3] * 0.7), "class": "star" }, svg);
-      if (st[3] < 1 || st[0] === "Polaris") node("text", { x: x + 4, y: y + 2 }, svg).textContent = st[0];
-      list.appendChild(el("li", st[0] + ": " + Math.round(p.alt) + "° up, towards " + towards(p.az)));
-    });
-    paintEclipses(m);
-  }
-  // Mean-phase eclipse test after Jean Meeus, Astronomical Algorithms, chapters 49 and 54. k: whole for new Moon, half for full.
-  function eclipse(k) {
-    var T = k / 1236.85, lunar = mod(k, 1) !== 0, E = 1 - 0.002516 * T - 0.0000074 * T * T;
-    var F = (160.7108 + 390.67050284 * k - 0.0016118 * T * T) * RAD; if (Math.abs(Math.sin(F)) > 0.36) return null;
-    var M = (2.5534 + 29.1053567 * k - 0.0000014 * T * T) * RAD, P = (201.5643 + 385.81693528 * k + 0.0107582 * T * T) * RAD;
-    var O = (124.7746 - 1.56375588 * k + 0.0020672 * T * T) * RAD, F1 = F - 0.02665 * RAD * Math.sin(O), A = (299.77 + 0.107408 * k - 0.009173 * T * T) * RAD;
-    var sin = Math.sin, cos = Math.cos;
-    var jde = 2451550.09766 + 29.530588861 * k + 0.00015437 * T * T + (lunar ? -0.4065 : -0.4075) * sin(P) + (lunar ? 0.1727 : 0.1721) * E * sin(M) + 0.0161 * sin(2 * P) - 0.0097 * sin(2 * F1) +
-      0.0073 * E * sin(P - M) - 0.005 * E * sin(P + M) - 0.0023 * sin(P - 2 * F1) + 0.0021 * E * sin(2 * M) + 0.0012 * sin(P + 2 * F1) + 0.0006 * E * sin(2 * P + M) - 0.0004 * sin(3 * P) - 0.0003 * E * sin(M + 2 * F1) +
-      0.0003 * sin(A) - 0.0002 * E * sin(M - 2 * F1) - 0.0002 * E * sin(2 * P - M) - 0.0002 * sin(O);
-    var p = 0.207 * E * sin(M) + 0.0024 * E * sin(2 * M) - 0.0392 * sin(P) + 0.0116 * sin(2 * P) - 0.0073 * E * sin(P + M) + 0.0067 * E * sin(P - M) + 0.0118 * sin(2 * F1);
-    var q = 5.2207 - 0.0048 * E * cos(M) + 0.002 * E * cos(2 * M) - 0.3299 * cos(P) - 0.006 * E * cos(P + M) + 0.0041 * E * cos(P - M);
-    var g = Math.abs((p * cos(F1) + q * sin(F1)) * (1 - 0.0048 * Math.abs(cos(F1))));
-    var u = 0.0059 + 0.0046 * E * cos(M) - 0.0182 * cos(P) + 0.0004 * cos(2 * P) - 0.0005 * cos(M + P), kind;
-    if (lunar) kind = (1.0128 - u - g) / 0.545 >= 1 ? "total" : 1.0128 - u - g > 0 ? "partial" : 1.5573 + u - g > 0 ? "faint (penumbral)" : null;
-    else kind = g > 1.5433 + u ? null : g > 0.9972 ? "partial" : u < 0 ? "total" : u > 0.0047 || u >= 0.00464 * Math.sqrt(1 - g * g) ? "annular" : "annular-total";
-    return kind && { ms: (jde - 2440587.5) * 86400000 - 69000,  /* about 69 s from the astronomers' uniform clock to UTC */ lunar: lunar, kind: kind };
-  }
-  function paintEclipses(m) {
-    var box = $("eclipses"); box.textContent = "";
-    var k = Math.floor((days(m.ms) / 365.25) * 12.3685 * 2) / 2 - 1, found = 0;
-    for (var i = 0; i < 200 && found < 8; i++, k += 0.5) {
-      var e = eclipse(k); if (!e || e.ms < m.ms) continue;
-      var d = new Date(e.ms), seen = e.lunar ? (sunAt(e.ms, m.lat, m.lon).alt < 0 ? ". Sun down where you are at the peak, so the Moon should be up" : ". Daytime where you are at the peak") : "";
-      box.appendChild(el("li", d.getUTCDate() + " " + MON[d.getUTCMonth()] + " " + d.getUTCFullYear() + ": " + e.kind + (e.lunar ? " lunar" : " solar") + " eclipse, peak about " + two(d.getUTCHours()) + ":" + two(d.getUTCMinutes()) + " UTC" + seen)); found++;
-    }
-  }
-  $("skyGo").addEventListener("click", paintSky);
-
-  // ----- Shady Seat Sleuth -----
-  $("seatGo").addEventListener("click", function () {
-    var m = moment("seat"), out = $("seatSay");
-    if (!m) { out.textContent = NEEDS; return; }
-    var sun = sunAt(m.ms, m.lat, m.lon);
-    if (sun.alt <= 0) { out.textContent = "The Sun is below the horizon then, so either side will do."; return; }
-    var rel = mod(sun.az - Number($("heading").value), 360), where = "Sun " + Math.round(sun.alt) + "° up, at compass bearing " + Math.round(sun.az) + "°. ";
-    var answer = rel < 15 || rel > 345 ? "It is nearly straight ahead, so neither side is much shadier." : Math.abs(rel - 180) < 15 ? "It is behind you, ahead of neither side, so neither is much shadier."
-      : "It is on the " + (rel < 180 ? "right: Sit on the left" : "left: Sit on the right") + " for shade.";
-    out.textContent = where + answer;
-  });
-
-  // ----- Halfway Huddle: smallest circle over the globe, by stepping toward the farthest point -----
-  function vec(p) { var a = p[0] * RAD, o = p[1] * RAD; return [Math.cos(a) * Math.cos(o), Math.cos(a) * Math.sin(o), Math.sin(a)]; }
-  function latLon(v) { return [Math.atan2(v[2], Math.hypot(v[0], v[1])) / RAD, Math.atan2(v[1], v[0]) / RAD]; }
-  $("meetGo").addEventListener("click", function () {
-    var out = $("meetOut"); out.textContent = "";
-    var spots = $("spots").value.split("\n").filter(function (t) { return t.trim(); }).map(function (t) {
-      var p = t.split(",").map(function (x) { return x.trim() === "" ? NaN : Number(x); });
-      return p.length === 2 && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180 ? p : null;
-    });
-    if (spots.length < 2 || spots.length > 6 || spots.indexOf(null) >= 0) { out.appendChild(el("li", "Type 2 to 6 lines, each as latitude, longitude, for example 45.42, -75.70")); return; }
-    var c = vec(spots[0]);
-    for (var i = 1; i <= 20000; i++) {
-      var mid = latLon(c), worst = 0, d = 0;
-      spots.forEach(function (p, k) { var x = metres(mid, p); if (x > d) { d = x; worst = k; } });
-      var w = vec(spots[worst]); c = c.map(function (v, j) { return v + (w[j] - v) / (i + 1); });
-      var n = Math.hypot(c[0], c[1], c[2]); if (n < 1e-9) break; c = c.map(function (v) { return v / n; });
-    }
-    var best = latLon(c);
-    out.appendChild(el("li", "Meet near " + best[0].toFixed(3) + ", " + best[1].toFixed(3)));
-    spots.forEach(function (p, k) { out.appendChild(el("li", "Start " + (k + 1) + ": " + far(metres(best, p)) + " in a straight line")); });
-  });
-
   // ----- controls -----
   function show(name) {
     all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
   }
-  all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { say(""); stopFollowing(); show(b.getAttribute("data-tab")); }); });
-  function paint() { paintPack(); paintSteps(); paintFood(); paintSite(); }
+  all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { say(""); show(b.getAttribute("data-tab")); }); });
+  function paint() { paintPack(); paintSteps(); paintFood(); }
   function enter(input, button) { $(input).addEventListener("keydown", function (e) { if (e.key === "Enter") $(button).click(); }); }
   $("make").addEventListener("click", makeList);
   $("packAdd").addEventListener("click", function () { addLine($("packNew"), data.pack.items, $("packItems"), "Item"); });
@@ -941,7 +421,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     var done = function (text) {
       var next; try { next = clean(JSON.parse(text.replace(/^\uFEFF/, ""))); } catch (e) { fail(); return; }
       if (!confirm("Replace everything here with this copy?")) return;
-      data = next; sel = 0; save(); paint(); say("Copy restored.");
+      data = next; save(); paint(); say("Copy restored.");
     };
     if (file.size > 2000000) fail(); else file.text().then(done, fail);
     $("restore").value = "";
@@ -949,7 +429,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   $("wipe").addEventListener("click", function () {
     if (!confirm("Delete all TripTapir data on this device?")) return;
     try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + ".unread"); } catch (e) {}
-    held = false; data = fresh(); sel = 0; paint(); say("All deleted.");
+    held = false; data = fresh(); paint(); say("All deleted.");
   });
   $("look").addEventListener("click", function () {
     var cur = root.getAttribute("data-look") || look;

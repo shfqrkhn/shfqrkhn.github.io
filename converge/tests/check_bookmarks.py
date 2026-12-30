@@ -12,14 +12,11 @@ SITE = Path(__file__).resolve().parents[2] / "site"
 # Match a title fragment or a rendered element, as appropriate to the app.
 ROUTES = {
     "agendaanchor": (("matters", "Matters"), ("settings", "Settings")),
-    "batterybingo": (("saved", "Saved games"), ("help", "Help")),
     "castcrumbs": (("/people", "#main h2:has-text('Hub faces')"), ("/data", "#main h2:has-text('About this data')")),
     "chartchomp": (("help", "Help"), ("licences", "Licences")),
     "dicedigest": (("game/azul", "Azul"), ("game/carcassonne/setup", "Carcassonne")),
-    "fixturefortune": (("groups", "#groups"), ("sim", "#sim")),
     "flexxfiles": (("plan", "#view-plan"), ("data", "#view-data")),
     "intelinsight": (("case", "#case"), ("analysis", "#analysis")),
-    "levellore": (("guide/boonbuilder-hades", "Hades"), ("guide/boonbuilder-hades/faq", "#faq")),
     "mellowmuffle": (("relax", "Relax"), ("sleep", "Sleep")),
     "mullmatrix": (("options", "Options"), ("help", "Help")),
     "musingmug": (("assessments", "Assessments"), ("journal", "Journal")),
@@ -27,17 +24,11 @@ ROUTES = {
     "projectpopquiz": (("paper/stakeholder", "Stakeholder"), ("paper/team", "Team")),
     "riffready": (("tools", "#panel-tools"), ("practice", "#panel-practice")),
     "rootroutine": (("garden-plan", "#garden-plan:target"), ("frost-calendar", "#frost-calendar:target")),
-    "slysolve": (("lights/3/alpha", "alpha"), ("lights/5/beta", "beta")),
     "sourcesifter": (("view/library", "Complete library"), ("view/agent", "Agent development")),
     "spoonspool": (("recipe/eggspress-egg-salad", "Instant Pot Egg Salad"), ("help", "Help")),
     "stashsensei": (("calc/mortgage", "Mortgage"), ("calc/savings-goal", "Savings goal")),
-    "stepsleuth": (("activity/badminton_game", "#view-estimate"), ("factors", "#view-factors")),
     "tickletodo": (("today", "Today"), ("upcoming", "Upcoming")),
-    "towertinkerer": (("section/thesis-statement", "Thesis Statement"),
-                      ("section/component-selector-cost-estimator", "Component Selector")),
     "trimtuck": (("tool/pdf", "#panel-pdf"), ("tool/diagrams", "#panel-diagram")),
-    "widgetwhisperer": (("c-rav-decision", "RAV4"), ("me", "My Progress")),
-    "yapyard": (("prompts", "Prompt library"), ("transcripts", "Transcripts")),
 }
 
 BAD_CHILD = {
@@ -46,7 +37,6 @@ BAD_CHILD = {
     "riffready": "tools/constructor",
     "sourcesifter": "view/constructor",
     "spoonspool": "recipe/eggspress-egg-salad/constructor",
-    "towertinkerer": "constructor/missing",
     "trimtuck": "tool/constructor",
 }
 
@@ -89,7 +79,7 @@ def check(page):
                 expect(page).to_have_url(url + {"#calc/fire": "#calc/retirement-planner"}.get(h, h))
                 page.wait_for_function("() => document.title !== 'StashSensei Budget'")
         reader = path.parent.parent.name == "courses" and name != "projectpopquiz"
-        if reader or name == "widgetwhisperer":
+        if reader:
             links = page.locator('a[href^="#c-"]').evaluate_all("els=>els.map(e=>e.hash.slice(1))")
             assert links, name
             for key in dict.fromkeys(links):
@@ -112,12 +102,7 @@ def check(page):
         first_title = page.title()
         page.reload()
         verify(first)
-        if name == "stepsleuth":
-            page.locator("#tab-factors").click()
-        elif name == "fixturefortune":
-            page.locator('#tabs [data-tab="sim"]').click()
-        else:
-            page.goto(url + "#" + second[0])
+        page.goto(url + "#" + second[0])
         verify(second)
         second_title = page.title()
         if reader:

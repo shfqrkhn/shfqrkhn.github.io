@@ -65,3 +65,5 @@ __pycache__/
 # Local agent brainstorm/plan notes: never public
 /.superpowers/
 /docs/superpowers/
+# screenshots the browser checks write
+converge/tests/**/*.png

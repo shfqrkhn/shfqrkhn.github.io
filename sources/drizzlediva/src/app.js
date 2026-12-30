@@ -135,6 +135,7 @@
   }
   function draw() {
     const p = place(), d = p && data(p.id), t = now();
+    window.DDAround.set(p, state.units, demo);
     show($('first'), !p); for (const id of ['today', 'hours', 'week', 'glimmer', 'gusty', 'years', 'play']) show($(id), !!p);
     drawPlay(p);
     say($('store-msg'), blocked ? 'This browser is not saving data, so your places last only for this visit.' : '');

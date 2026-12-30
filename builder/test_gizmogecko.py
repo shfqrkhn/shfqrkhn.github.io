@@ -3,7 +3,7 @@ import base64
 import functools
 import hashlib
 import re
-import shutil
+import sys
 import tempfile
 import threading
 import unittest
@@ -11,6 +11,9 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vendor_inline import expand_source  # noqa: E402  the shared kit style is inlined by the build
 
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-APPS-GizmoGecko-v0.1.0.html"
 
@@ -37,7 +40,7 @@ class GizmoGecko(unittest.TestCase):
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
-        shutil.copy(SOURCE, Path(temp.name) / "index.html")
+        (Path(temp.name) / "index.html").write_text(expand_source(str(SOURCE)), "utf-8", newline="")
         server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=temp.name))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.server_close)
@@ -78,7 +81,7 @@ class GizmoGecko(unittest.TestCase):
         return self.page.evaluate("document.activeElement.id")
 
     def test_home_link_and_policy(self):
-        text = SOURCE.read_bytes().decode("utf8").replace("\r\n", "\n")
+        text = expand_source(str(SOURCE)).replace("\r\n", "\n")
         self.assertEqual(text.count('href="../"'), 1)
         self.assertIn("default-src 'none'", text)
         for tag in ("style", "script"):
@@ -88,6 +91,14 @@ class GizmoGecko(unittest.TestCase):
         for banned in ("innerHTML", "setItem", "getUserMedia", "fetch(", "XMLHttpRequest"):
             self.assertNotIn(banned, text.split("<script>")[1], banned)
         self.assertEqual(self.page.title(), "GizmoGecko")
+
+    def test_only_the_device_tests_are_offered(self):
+        self.assertEqual(self.page.locator("nav button").all_inner_texts(),
+                         ["Keys", "Mouse", "Touch", "Pad", "Screen", "Sound", "Device"])
+        source = SOURCE.read_text(encoding="utf-8").lower()
+        for gone in ("gizmoguts", "partparade", "gategaggle", "resistor", "breadboard", "care guide", "cableconundrum",
+                     "bloatbouncer", "updateumpire", "snoopsniffer", "turnitoffturnip", "help sheet", "circuit"):
+            self.assertNotIn(gone, source, gone)
 
     def test_keys_are_listed_and_tab_and_escape_stay_free(self):
         self.page.keyboard.down("a")
@@ -234,29 +245,6 @@ class GizmoGecko(unittest.TestCase):
         self.click("Touch")
         self.assertIn("No touch screen", self.text("#touchState"))
 
-    def test_turnitoff_turnip_prints_only_the_filled_sheet(self):
-        self.click("Help")
-        self.assertIn("TurnItOffTurnip", self.text("#tab-help h2"))
-        self.assertIn("Do not write passwords", self.text("#sheet"))
-        self.assertEqual(self.page.locator("input[type=password]").count(), 0)
-        for label in self.page.locator("#tab-help label").all_inner_texts():
-            self.assertNotRegex(label.lower(), "password|pin")
-        self.page.get_by_label("Who to call").fill("<b>Sam</b>")
-        self.page.get_by_label("Phone number").fill("01234 567890")
-        self.page.get_by_label("How to restart").fill("Hold the button.\nWait.")
-        sheet = self.text("#sheet")
-        for part in ("<b>Sam</b>", "01234 567890", "Hold the button.\nWait."):
-            self.assertIn(part, sheet)
-        self.page.locator("#look").click()
-        self.page.emulate_media(media="print")
-        self.assertEqual(self.page.locator("body").inner_text().strip(), self.text("#sheet").strip())
-        self.assertEqual(self.page.evaluate("getComputedStyle(document.querySelector('#sheet h3')).color"), "rgb(0, 0, 0)")
-        self.page.emulate_media(media="screen")
-        self.page.evaluate("() => { window.printed = 0; window.print = () => window.printed++; }")
-        self.click("Print the sheet")
-        self.assertEqual(self.page.evaluate("printed"), 1)
-        self.assertEqual(self.page.evaluate("localStorage.length + sessionStorage.length"), 0)
-
     def test_nothing_is_saved_and_the_hub_look_is_used(self):
         self.click("Look: switch to Dark")
         self.assertEqual(self.page.locator("html").get_attribute("data-look"), "charcoal")
@@ -268,7 +256,7 @@ class GizmoGecko(unittest.TestCase):
         for dark in (False, True):
             if dark:
                 self.page.locator("#look").click()
-            for name in ("Keys", "Mouse", "Touch", "Pad", "Screen", "Sound", "Device", "Help"):
+            for name in ("Keys", "Mouse", "Touch", "Pad", "Screen", "Sound", "Device"):
                 self.click(name)
                 self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 360, name)
                 small = self.page.evaluate("""() => [...document.querySelectorAll('button,a,input,textarea')]
@@ -276,109 +264,6 @@ class GizmoGecko(unittest.TestCase):
                     .filter(e => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5)
                     .map(e => e.outerHTML.slice(0, 80))""")
                 self.assertEqual(small, [], name)
-
-
-    def test_gizmoguts_shows_what_is_inside_gadgets(self):
-        self.page.set_viewport_size({"width": 390, "height": 800})
-        self.click("Guts")
-        self.assertIn("GizmoGuts", self.text("#tab-guts h2"))
-        self.assertIn("Do not open", self.text("#tab-guts"))
-        items = self.page.locator("#tab-guts details")
-        self.assertGreaterEqual(items.count(), 6)
-        kettle = items.filter(has_text="Electric kettle")
-        self.assertFalse(kettle.locator("dl").is_visible())
-        kettle.locator("summary").press("Enter")
-        self.assertIn("Thermostat", kettle.locator("dl").inner_text())
-        for n in range(items.count()):
-            items.nth(n).evaluate("d => d.open = true")
-            self.assertGreaterEqual(items.nth(n).locator("dt").count(), 3)
-        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
-        self.assertEqual(self.page.evaluate("""() => [...document.querySelectorAll('button,a,input,select,summary')]
-            .filter(e => e.offsetParent && !e.classList.contains('skip') && !e.closest('p'))
-            .filter(e => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5)
-            .map(e => e.outerHTML.slice(0, 80))"""), [])
-
-
-    def narrow_enough(self, name):
-        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 360, name)
-        small = self.page.evaluate("""() => [...document.querySelectorAll('button,a,input,select,summary')]
-            .filter(e => e.offsetParent && !e.classList.contains('skip') && !e.closest('p'))
-            .filter(e => (e.type === 'checkbox' ? e.closest('label') : e).getBoundingClientRect().height < 43.5)
-            .map(e => e.outerHTML.slice(0, 80))""")
-        self.assertEqual(small, [], name)
-
-    def test_part_parade_takes_drawn_machines_apart(self):
-        self.click("Guts")
-        parade = self.page.locator("#parade figure")
-        self.assertEqual(parade.count(), 3)
-        part = parade.first.locator("svg [data-dx]").first
-        self.assertIsNone(part.get_attribute("transform"))
-        button = parade.first.get_by_role("button", name="Take apart")
-        button.click()
-        self.assertIn("translate", part.get_attribute("transform"))
-        parade.first.get_by_role("button", name="Put together").click()
-        self.assertIsNone(part.get_attribute("transform"))
-        for n in range(3):
-            self.assertGreaterEqual(parade.nth(n).locator("figcaption li").count(), 3)
-        self.narrow_enough("guts")
-
-    def test_gate_gaggle_and_truth_table(self):
-        self.click("Circuits")
-        self.page.get_by_label("Gate").select_option("AND")
-        self.assertIn("off", self.text("#gateOut"))
-        self.page.get_by_label("Input A").check()
-        self.page.get_by_label("Input B").check()
-        self.assertIn("on", self.text("#gateOut"))
-        self.assertEqual(self.page.locator("#truth tbody tr").count(), 4)
-        self.page.get_by_label("Gate").select_option("XOR")
-        self.assertIn("off", self.text("#gateOut"))
-        self.page.get_by_label("Gate").select_option("NOT")
-        self.assertEqual(self.page.locator("#truth tbody tr").count(), 2)
-        self.narrow_enough("circuits")
-
-    def test_resistor_rainbow(self):
-        self.click("Circuits")
-        for name, value in (("Band 1", "4"), ("Band 2", "7"), ("Multiplier", "2"), ("Tolerance", "5")):
-            self.page.get_by_label(name).select_option(value)
-        self.assertIn("4.7 kilohms", self.text("#bandOut"))
-        self.page.get_by_label("Supply volts").fill("5")
-        self.page.get_by_label("LED volts").fill("2")
-        self.page.get_by_label("LED milliamps").fill("10")
-        self.assertIn("300 ohms", self.text("#ledOut"))
-        self.assertIn("330", self.text("#ledOut"))
-
-    def test_notes_do_not_overstate_real_breadboards_or_thunderbolt(self):
-        source = SOURCE.read_text(encoding="utf-8")
-        self.assertIn("centre gap splits each row", source)
-        self.assertIn("1 and 2 used the Mini DisplayPort shape", source)
-
-    def test_breadboard_buddy_judges_the_circuit(self):
-        self.click("Circuits")
-        def wire(**holes):
-            for key, value in holes.items():
-                self.page.locator("#" + key).select_option(value)
-            return self.text("#boardOut")
-        self.assertIn("lights", wire(r1="+", r2="1", led1="1", led2="-", w1="", w2=""))
-        self.assertIn("backwards", wire(led1="-", led2="1"))
-        self.assertIn("No resistor", wire(led1="+", led2="-"))
-        self.assertIn("Short circuit", wire(w1="+", w2="-"))
-        self.assertIn("same row", wire(w1="", w2="", led1="2", led2="2"))
-        self.assertIn("lights", wire(led1="3", led2="-", r1="1", r2="3", w1="+", w2="1"))
-
-    def test_care_guides_are_honest_and_link_to_official_pages(self):
-        self.click("Care")
-        page = self.page.locator("#tab-care")
-        for name in ("CableConundrum", "BloatBouncer", "UpdateUmpire", "SnoopSniffer"):
-            self.assertIn(name, page.inner_text())
-        for n in range(page.locator("details").count()):
-            page.locator("details").nth(n).evaluate("d => d.open = true")
-        text = page.inner_text()
-        for part in ("cannot prove a phone is safe", "USB-C is a plug shape", "Windows 10", "14 October 2025",
-                     "usually safe to disable"):
-            self.assertIn(part, text)
-        hosts = page.locator("a").evaluate_all("a => a.map(e => new URL(e.href).hostname)")
-        self.assertTrue(set(hosts) >= {"support.microsoft.com", "support.apple.com", "support.google.com"})
-        self.narrow_enough("care")
 
 
 if __name__ == "__main__":

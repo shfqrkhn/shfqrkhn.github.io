@@ -5,6 +5,7 @@ import hashlib
 import http.server
 import io
 import json
+import re
 import sys
 import tempfile
 import threading
@@ -18,6 +19,7 @@ from playwright.sync_api import sync_playwright
 OM = Path(__file__).resolve().parent
 sys.path.insert(0, str(OM))
 import archive  # noqa: E402
+import modes  # noqa: E402
 import moved  # noqa: E402
 
 TABLE = {"guides/old": {"id": "old", "pin": "course-library", "aliases": ["guides/older"], "to": "library/guides/a",
@@ -25,6 +27,17 @@ TABLE = {"guides/old": {"id": "old", "pin": "course-library", "aliases": ["guide
          "games/gone": {"id": "gone", "pin": "dice", "aliases": [], "to": "apps/dice", "hash": {}, "fragment": "puzzles"}}
 TARGETS = {"library/guides/a", "library/guides/b", "apps/dice"}
 http.server.ThreadingHTTPServer.request_queue_size = 128  # why: test_offline_packs.Server
+# a retired mode's address -> the page that hosted it
+RETIRED_MODES = {
+    "library/game-guides": "library",
+    "apps/flexxfiles-workout-log/stepsleuth": "apps/flexxfiles-workout-log",
+    "tools/trimtuck-tools/transcripttidy": "tools/trimtuck-tools",
+    "library/fizzferret": "library",
+    "library/bonjourbureaucrat": "library",
+    "library/genregenie": "library",
+    "library/mindmoose": "library",
+    "library/body-atlas": "library",
+}
 
 
 class Map(unittest.TestCase):
@@ -49,6 +62,12 @@ class Map(unittest.TestCase):
         self.assertEqual(moved.retired(TABLE, live), ["gone"])
         self.assertEqual(moved.pins(TABLE, live), {"gone": "dice"})
 
+    def test_a_retired_mode_has_the_offline_copy_named_after_its_address_deleted(self):
+        table = {"apps/host/mo-de": {"id": "m", "to": "apps/host"}, "library/mo-de2": {"id": "n", "to": "library"}}
+        found = moved.retired(table, set())
+        for slug in ("apps_host_mo_de", "library_mo_de2"):  # the names build.py gives a mode's cache
+            self.assertIn(slug, found)
+
     def test_every_shipped_entry_names_the_page_it_retires(self):
         self.assertEqual([k for k, e in moved.load().items() if not e.get("title")], [])
 
@@ -59,6 +78,33 @@ class Map(unittest.TestCase):
 
     def test_the_shipped_map_loads(self):
         self.assertIsInstance(moved.load(), dict)
+
+
+class RetiredModes(unittest.TestCase):
+    def test_a_retired_mode_forwards_to_its_host_and_keeps_its_row(self):
+        live = {"%s/%s" % (p["kind"], p["slug"]) for p in json.loads((OM / "registry.json").read_text("utf-8"))["pages"]}
+        table = moved.load()
+        forwards = moved.forwards(table, live)
+        rows = {r["id"] for r in moved.retired_rows(table, live)}
+        for address, host in RETIRED_MODES.items():
+            with self.subTest(address):
+                self.assertNotIn(address, modes.load())
+                self.assertEqual(forwards.get(address, {}).get("to"), host)
+                owner = [e["id"] for k, e in table.items() if address == k or address in e.get("aliases", [])]
+                self.assertEqual(len(owner), 1)
+                self.assertIn(owner[0], rows)
+
+
+    def test_no_built_page_links_to_it(self):
+        site = OM.parent / "site"
+        pages = [p for p in site.rglob("*.html") if p.name != "404.html"]
+        self.assertTrue(pages)
+        for address in RETIRED_MODES:
+            name = address.rsplit("/", 1)[1]
+            link = re.compile(r"""href=\\?["'][^"'#?]*(?<![\w-])%s/(?=["'#?\\])""" % re.escape(name))
+            with self.subTest(address):
+                self.assertFalse((site / address / "index.html").exists())
+                self.assertEqual([str(p.relative_to(site)) for p in pages if link.search(p.read_text("utf-8"))], [])
 
 
 class Server:
@@ -116,6 +162,14 @@ class Browser(unittest.TestCase):
         self.assertEqual(self.land(base, "/nothing/here/"), "/nothing/here/")
         self.assertEqual(self.land(base, "/games/gone/"), "/apps/dice/#puzzles")
         self.assertEqual(self.land(base, "/games/gone/#puzzle/7"), "/apps/dice/#puzzle/7")
+
+    def test_a_retired_mode_three_parts_deep_lands_on_its_host(self):
+        table = {"apps/host/mode": {"id": "mode", "aliases": [], "to": "apps/host", "hash": {}}}
+        lost = "<!doctype html><title>Lost</title><script>%s</script>" % moved.nf_script(moved.forwards(table, set()))
+        base = Server(self, {"/apps/host/": "<!doctype html>host"}, lost).base
+        self.assertEqual(self.land(base, "/apps/host/mode/"), "/apps/host/")
+        self.assertEqual(self.land(base, "/apps/host/mode/?q=1#part"), "/apps/host/?q=1#part")
+        self.assertEqual(self.land(base, "/apps/host/other/"), "/apps/host/other/")
 
     def test_pins_and_recents_move_to_the_new_tile(self):
         state = {"schemaVersion": 1, "pins": ["old", "course-library", "kept"],

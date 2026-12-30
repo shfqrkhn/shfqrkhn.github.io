@@ -1,16 +1,4 @@
 {
-  "library/game-guides": {
-    "host": "library",
-    "source": "apps/APPS-GUID-LevelLore-v*.html",
-    "title": "LevelLore",
-    "keys": "levellore-game-guides",
-    "kind": "guides",
-    "topic": "games",
-    "hue": 178,
-    "blurb": "Video game guides with build orders, checklists and resources, starting with a Hades build.",
-    "keywords": "hades eris video game guide boons build walkthrough roguelike adamant rail underworld",
-    "former_names": ["LevelLore Game Guides"]
-  },
   "library/cook": {
     "host": "library",
     "source": "apps/APPS-GUID-SpoonSpool-v*.html",
@@ -34,19 +22,6 @@
     "blurb": "64 teaching channels offline, plus user-started player, local courses, timestamped notes, WebVTT transcripts, and FSRS-5 review.",
     "keywords": "youtube channels videos learn watch subscriptions list reading teach education player playlist transcript notes review course captions",
     "former_names": ["PlaylistProf YouTube Channels", "YouTube Subscriptions", "BingeBrain", "StreamScholar", "StreamScholar YouTube Channels"]
-  },
-  "apps/flexxfiles-workout-log/stepsleuth": {
-    "host": "apps/flexxfiles-workout-log",
-    "back": "FlexxFiles",
-    "source": "apps/APPS-LIFE-StepSleuth-v*.html",
-    "title": "StepSleuth",
-    "keys": "stepsleuth-steps",
-    "kind": "tools",
-    "topic": "health",
-    "hue": 73,
-    "blurb": "Estimates your steps from an activity's distance and time, in English or French.",
-    "keywords": "steps step count conversion activity distance time speed walk run km pace fitness stride french",
-    "former_names": ["StepSleuth Step Counter"]
   },
   "apps/tickletodo-tasks/rootroutine": {
     "host": "apps/tickletodo-tasks",
@@ -83,9 +58,9 @@
     "kind": "apps",
     "topic": "money",
     "hue": 190,
-    "blurb": "Writes up a decision as a briefing: the question, rated options, evidence and a review date.",
-    "keywords": "decision choose choice options evidence compare pros cons judgement judgment review rate score weigh money numbers",
-    "former_names": ["MullMatrix Briefs", "LedgerSuite", "PonderPad", "DecisionDesk", "DecisionDesk Briefs"]
+    "blurb": "Writes up a decision as a briefing: the question, rated options, evidence and a review date. Also ranks a list two at a time and plans seating.",
+    "keywords": "decision choose choice options evidence compare pros cons judgement judgment review rate score weigh money numbers pairs rank seating plan wedding tables",
+    "former_names": ["MullMatrix Briefs", "LedgerSuite", "PonderPad", "DecisionDesk", "DitherDodo", "DecisionDesk Briefs"]
   },
   "tools/trimtuck-tools/intelinsight": {
     "host": "tools/trimtuck-tools",
@@ -138,19 +113,6 @@
     "keywords": "prompt library ai prompts template fill blanks copy csv image text yapyard chatgpt claude",
     "former_names": ["PromptPantry Library"]
   },
-  "tools/trimtuck-tools/transcripttidy": {
-    "host": "tools/trimtuck-tools",
-    "back": "TrimTuck",
-    "source": "apps/APPS-TOOL-TranscriptTidy-v*.html",
-    "title": "TranscriptTidy",
-    "keys": "transcripttidy",
-    "kind": "tools",
-    "topic": "ai",
-    "hue": 295,
-    "blurb": "Turns exported AI Studio chats into clean Markdown, in this tab.",
-    "keywords": "transcript markdown ai studio chat export convert json gemini tidy clean",
-    "former_names": ["TranscriptTidy AI Exports", "AI Studio Cleaner", "ChatterChomp"]
-  },
  "library/free-apps": {
   "host": "library",
   "source": "method/TECH-AINT-GH-SourceSifter-v*.html",
@@ -192,18 +154,6 @@
     "blurb": "Finds the cheapest pack per unit, keeps return deadlines and a grocery price book.",
     "keywords": "unit price cheapest per gram litre return deadline refund price adjustment grocery price book"
   },
-  "apps/tickletodo-tasks/ditherdodo": {
-    "host": "apps/tickletodo-tasks",
-    "back": "TickleTodo",
-    "source": "apps/APPS-APPS-DitherDodo-v*.html",
-    "title": "DitherDodo",
-    "keys": "ditherdodo",
-    "kind": "apps",
-    "topic": "work",
-    "hue": 260,
-    "blurb": "Helps you decide: two at a time, ranges, a seating planner and club votes.",
-    "keywords": "decide compare pairs rank estimate range seating plan wedding tables motion vote minutes"
-  },
   "apps/tickletodo-tasks/triptapir": {
     "host": "apps/tickletodo-tasks",
     "back": "TickleTodo",
@@ -213,8 +163,8 @@
     "kind": "apps",
     "topic": "travel",
     "hue": 100,
-    "blurb": "Packing lists, a task broken into steps, camping food amounts and a campsite plan.",
-    "keywords": "packing list trip travel camping food amounts campsite layout break task into steps"
+    "blurb": "Packing lists, a task broken into steps, camping food amounts and long weekends.",
+    "keywords": "packing list trip travel camping food amounts long weekends holidays break task into steps"
   },
   "apps/riffready-music-practice/tuneturtle": {
     "host": "apps/riffready-music-practice",
@@ -237,8 +187,8 @@
     "kind": "tools",
     "topic": "home",
     "hue": 215,
-    "blurb": "Trade sums, ruler and tone, camera and bike sums, resistor colours, a rough loudness meter and photo counting.",
-    "keywords": "sound level noise microphone din dingo count photo tally dot dalmatian ohm law electrical paint tile cut list ruler compass tone exposure aperture bike gear resistor colour code"
+    "blurb": "Ohm's law and power, area, paint and tile sums, and a board cut list.",
+    "keywords": "ohm law electrical power voltage current resistance area paint tile cut list trade sums"
   },
   "apps/tickletodo-tasks/nestnewt": {
     "host": "apps/tickletodo-tasks",
@@ -321,8 +271,8 @@
     "kind": "games",
     "topic": "games",
     "hue": 265,
-    "blurb": "Sudoku, Reversi, nonograms, a memory match and word search.",
-    "keywords": "sudoku reversi othello nonogram memory match word search puzzle"
+    "blurb": "Sudoku, Reversi, nonograms, a memory match, word search, tic-tac-toe, four-in-a-row and old board games.",
+    "keywords": "sudoku reversi othello nonogram memory match word search puzzle tic tac toe four in a row go royal game of ur bagh chal pebble parlour play by link"
   },
   "games/dicedigest-board-game-guides/doodledandy": {
     "host": "games/dicedigest-board-game-guides",
@@ -333,8 +283,8 @@
     "kind": "games",
     "topic": "games",
     "hue": 320,
-    "blurb": "Draw, colour and craft: mandalas, pixel art, paint mixing, folding, patterns, handwriting, poses and maps.",
-    "keywords": "drawing colouring mandala pixel art paint mixing doodle watercolour tessellation origami papercraft cross stitch colour vision handwriting letters pose reference fantasy map poster"
+    "blurb": "Draw, colour and mix paint: free drawing, mandalas, tiles, pixel art and colouring.",
+    "keywords": "drawing colouring mandala pixel art paint mixing doodle watercolour tessellation"
   },
   "apps/flexxfiles-workout-log/squatsquirrel": {
     "host": "apps/flexxfiles-workout-log",
@@ -357,8 +307,8 @@
     "kind": "references",
     "topic": "learning",
     "hue": 35,
-    "blurb": "Short drills: tables, alphabets, clock, sums, French, road signs, algebra, Git, laundry symbols and more.",
-    "keywords": "keyboardkoala toddler baby keys bashing times tables nato phonetic morse greek capitals quiz flashcards analog clock mental maths french accents typing sentences accentricaardvark azerty citizenship amateur radio road signs git commands gender spoken numbers algebra calendar tricks laundry symbols shoe clothing sizes mail route bakery"
+    "blurb": "Short drills: tables, alphabets, clock, sums, French, road signs, algebra, Git and more.",
+    "keywords": "times tables nato phonetic morse greek capitals quiz flashcards analog clock mental maths french accents typing sentences accentricaardvark azerty citizenship amateur radio road signs git commands gender spoken numbers algebra calendar tricks"
   },
   "games/dicedigest-board-game-guides/elementaleon": {
     "host": "games/dicedigest-board-game-guides",
@@ -417,8 +367,8 @@
     "kind": "games",
     "topic": "games",
     "hue": 290,
-    "blurb": "Pass-along stories, turn-by-turn games and choose-your-own tales by link.",
-    "keywords": "pass along story tic tac toe four in a row choose your own adventure link"
+    "blurb": "Pass-along stories, drawings and choose-your-own tales by link.",
+    "keywords": "pass along story drawing choose your own adventure link"
   },
   "tools/trimtuck-tools/filefalcon": {
     "host": "tools/trimtuck-tools",
@@ -453,20 +403,8 @@
     "kind": "tools",
     "topic": "work",
     "hue": 140,
-    "blurb": "Tests your keyboard, mouse, touch screen, game controller, screen and speakers; circuits, care guides and help sheet.",
-    "keywords": "keyboard mouse gamepad stick drift dead pixel speaker test hardware tech support help sheet relative printable turnitoffturnip logic gates resistor breadboard usb cable hdmi windows 10 updates stalkerware bloatware take apart"
-  },
-  "library/fizzferret": {
-    "host": "library",
-    "back": "Library",
-    "source": "apps/APPS-APPS-FizzFerret-v*.html",
-    "title": "FizzFerret",
-    "keys": "fizzferret",
-    "kind": "games",
-    "topic": "learning",
-    "hue": 200,
-    "blurb": "Science toys: sand, snow, sound, marbles, elements, home experiments, airflow and walkers.",
-    "keywords": "falling sand snowflake chladni science toy simulation marble run periodic table experiments airflow ventilation evolution walking creatures"
+    "blurb": "Tests your keyboard, mouse, touch screen, game controller, screen and speakers.",
+    "keywords": "keyboard mouse gamepad stick drift dead pixel speaker test touch screen hardware"
   },
   "library/ballotbadger": {
     "host": "library",
@@ -480,42 +418,6 @@
     "blurb": "Compares voting systems on the same ballots, and checks how good your estimates are.",
     "keywords": "voting election ranked choice borda condorcet approval runoff estimate calibration"
   },
-  "library/mindmoose": {
-    "host": "library",
-    "back": "Library",
-    "source": "apps/APPS-APPS-MindMoose-v*.html",
-    "title": "MindMoose",
-    "keys": "mindmoose",
-    "kind": "apps",
-    "topic": "work",
-    "hue": 320,
-    "blurb": "Turns an indented outline into a mind map you can save as a picture.",
-    "keywords": "mind map outline diagram tree brainstorm svg png"
-  },
-  "library/genregenie": {
-    "host": "library",
-    "back": "Library",
-    "source": "apps/APPS-APPS-GenreGenie-v*.html",
-    "title": "GenreGenie",
-    "keys": "genregenie",
-    "kind": "references",
-    "topic": "learning",
-    "hue": 270,
-    "blurb": "A handbook of game ideas, film technique, classical listening and music styles.",
-    "keywords": "game design mechanics themes prompts film shots camera editing sound lighting classical listening music genres styles history handbook"
-  },
-  "library/bonjourbureaucrat": {
-    "host": "library",
-    "back": "Library",
-    "source": "apps/APPS-APPS-BonjourBureaucrat-v*.html",
-    "title": "BonjourBureaucrat",
-    "keys": "bonjourbureaucrat",
-    "kind": "apps",
-    "topic": "travel",
-    "hue": 225,
-    "blurb": "A printable travel pocket card with phrases and emergency numbers, plus a menu decoder.",
-    "keywords": "travel phrasebook emergency numbers menu dishes allergens french spanish italian german portuguese japanese print"
-  },
   "apps/mellowmuffle-radio/retroreindeer": {
     "host": "apps/mellowmuffle-radio",
     "back": "MellowMuffle",
@@ -525,18 +427,7 @@
     "kind": "apps",
     "topic": "health",
     "hue": 200,
-    "blurb": "Calm sounds and ear tools: two tones, ringing pitch finder, simple hearing check, pet noise practice and slow scenes.",
-    "keywords": "calm sound binaural tones tinnitus ringing ears pitch hearing check pet dog cat noise desensitisation thunder fireworks relax"
-  },
-  "library/body-atlas": {
-    "host": "library",
-    "source": "apps/APPS-GUID-AnatomyArmadillo-v*.html",
-    "title": "Anatomy Armadillo",
-    "keys": "anatomyarmadillo-body-atlas",
-    "kind": "references",
-    "topic": "health",
-    "hue": 12,
-    "blurb": "3D body atlas: turn an adult male reference body and find bones, muscles and organs by name. For learning, not medical advice.",
-    "keywords": "3d anatomy body atlas skeleton bones muscles organs femur heart liver lungs human model names"
+    "blurb": "Calm sounds and ear tools: two tones, ringing pitch finder and pet noise practice.",
+    "keywords": "calm sound binaural tones tinnitus ringing ears pitch pet dog cat noise desensitisation thunder fireworks relax"
   }
 }

@@ -1246,7 +1246,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<label class="omn-app-filter" for="appFilter"><span class="vh">Filter apps</span>'
  '<input id="appFilter" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Filter by name" aria-controls="omnAppGroups"></label>\n'
  '<div class="omn-more" id="omnMore" hidden></div>\n'
- '<div class="groups" id="omnAppGroups">%s</div>\n%s\n@@TRAY@@\n</section>\n'
+ '<div class="groups" id="omnAppGroups">%s</div>\n%s\n</section>\n'
  '<section class="omn-panel" id="panel-settings" hidden>\n<h2 class="omn-title">Settings</h2>\n'
  '<div class="omn-settings-block" id="omnPointers"><h3 id="omnPointersTitle" tabindex="-1">Pocket Pointers</h3>\n'
  '<p>Install, keep and move what you do here.</p>\n'
@@ -1278,8 +1278,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
 present = [k for k in KINDS if any(a["kind"] == k[0] and not a["sensitive"] for a in apps)]
 page = (page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS)
         .replace("@@NAV@@", OMN_NAV_DESK).replace("@@TABS@@", OMN_TABS_MOBILE).replace("@@FRESH@@", fj))
-page = (page.replace("@@EXTRAS@@", hub_extras.settings_html(BRAND["site_url"])).replace("@@DIALOGS@@", hub_extras.DIALOGS)
-        .replace("@@TRAY@@", hub_extras.TRAY_HTML.replace("@@ICON@@", UI("yours")).replace("@@CHEV@@", CHEV)))
+page = (page.replace("@@EXTRAS@@", hub_extras.settings_html(BRAND["site_url"])).replace("@@DIALOGS@@", hub_extras.DIALOGS))
 page = re.sub(r' data-k="[^"]*"', "", page)  # search is gone, so the tiles carry no search text
 _btns = ('<button class="ib" id="look" type="button" aria-label="Look" title="Look">%s</button>'
          '<button class="ib" id="install" type="button" aria-label="Install" title="Install" hidden>%s</button>'
@@ -1495,10 +1494,6 @@ for _address, _mode in MODES.items():
     # -v<n>-<hash> is the shape the worker reads to find older copies of a page
     _cache = "app-%s-v1-%s" % (_address.replace("/", "_").replace("-", "_"), hashlib.sha256(_body).hexdigest()[:8])
     PAGES[_address] = {"cache": _cache, "start": "./%s/" % _address, "bytes": len(_body)}
-# the body atlas fetches its shapes from beside its page, only when the person asks
-if "library/body-atlas" in PAGES:  # a cut-down build without the app has no page to put them beside
-    for _name in ("index.json", "bones.bin.gz", "muscles.bin.gz", "organs.bin.gz", "ATTRIBUTION.md"):
-        shutil.copyfile(os.path.join(V, "vendor", "bodyparts3d", _name), os.path.join(OUT, "library", "body-atlas", _name))
 # FlexxFiles' 3D view: its own page and policy; the player and data load only when a person opens it
 if "apps/flexxfiles-workout-log" in PAGES:
     _view = os.path.join(OUT, "apps", "flexxfiles-workout-log", "3d")
@@ -1657,7 +1652,7 @@ for _chk in _POST_BUILD:
     print(_hide("%s -> %s" % (_chk, (_out.splitlines() or ["no output"])[-1])))
     if _r.returncode: fail([_chk + " failed: " + _out[-1500:].replace("\n", " | ")])
 _gate_env = {**os.environ, "OMNEVUM_BUILDER": OM}
-for _t in ("test_reporadar_hidden.py", "test_reporadar_frame_csp.py", "test_hub_muted_contrast.py", "test_csp_connect_favicon.py", "test_single_file.py"):
+for _t in ("test_reporadar_hidden.py", "test_reporadar_frame_csp.py", "test_hub_muted_contrast.py", "test_csp_connect_favicon.py", "test_single_file.py", "test_kit_shared.py"):
     _r = subprocess.run([sys.executable, "-B", os.path.join(OM, _t)], capture_output=True, text=True, cwd=HOME, env=_gate_env)
     _tout = (_r.stdout + _r.stderr).strip()
     print(_hide("%s -> %s" % (_t, (_tout.splitlines() or ["no output"])[-1])))

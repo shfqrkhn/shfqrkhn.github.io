@@ -4,7 +4,7 @@ Open work and standing disclosures. Queue and merge order: `gh pr list`. Fix an 
 
 ## Current status
 
-No pending FOSS audit items: all 15 in `converge/FOSS-AUDIT-2026-11-29.md` are resolved or closed. The defects reproduced 2026-12-15 (notes in the local, git-ignored `docs/superpowers/research/2026-12-15-*/evidence.md`) are fixed; see CHANGELOG 2026-12-15.
+No pending FOSS audit items: all 15 items of the 2026-11-29 audit are resolved or closed (the report is in git history). The defects reproduced 2026-12-15 (notes in the local, git-ignored `docs/superpowers/research/2026-12-15-*/evidence.md`) are fixed; see CHANGELOG 2026-12-15.
 
 ## Open defects
 

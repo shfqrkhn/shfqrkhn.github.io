@@ -4,12 +4,16 @@ import functools
 import http.server
 import json
 import shutil
+import sys
 import tempfile
 import threading
 import unittest
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vendor_inline import expand_source  # noqa: E402  the shared kit style is put in by the build
 
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-APPS-BudgetBuffalo-v0.1.0.html"
 STORE = "omn.apps.budgetbuffalo.v1"
@@ -41,7 +45,7 @@ class BudgetBuffalo(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.tmp = tempfile.mkdtemp()
-        shutil.copy(SOURCE, Path(cls.tmp) / "index.html")
+        (Path(cls.tmp) / "index.html").write_text(expand_source(str(SOURCE)), "utf-8", newline="")
         cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=cls.tmp))
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
         cls.url = "http://127.0.0.1:%d/index.html" % cls.server.server_address[1]

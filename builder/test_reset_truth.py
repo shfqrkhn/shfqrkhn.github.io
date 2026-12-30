@@ -61,6 +61,23 @@ class ResetTruth(OfflineFiles):
         with page.expect_navigation():
             page.evaluate("setTimeout(() => OmnevumReset.resetOmnevum(), 0)")
 
+    def test_reset_keeps_to_the_app_that_uses_the_data(self):
+        page = self.tab()
+        page.add_script_tag(url=ORIGIN + "/scripts/rebuild/reset.js")
+        smap = json.loads((SITE / "scripts/rebuild/storage-map.json").read_text("utf-8"))
+        # A key still read by a live page may not sit under a retired page's name: its Reset would delete live data.
+        registry = json.loads((ROOT / "builder/registry.json").read_text("utf-8"))["pages"]
+        modes = json.loads((ROOT / "builder/modes.json").read_text("utf-8"))
+        live = {a["id"]: a["source"] for a in registry if not a.get("archived")}
+        live.update({m["keys"]: m["source"] for m in modes.values()})
+        texts = [sorted((ROOT / "sources").glob(pattern))[-1].read_text("utf-8") for pattern in set(live.values())]
+        wrong = [key for key, owner in smap["exactKeys"].items() if owner not in live and owner != "hub"
+                 and any('"%s"' % key in text or "'%s'" % key in text for text in texts)]
+        self.assertEqual(wrong, [])
+        # YarnYeti's saved data also holds the board games now played in PuzzlePlatypus: the dialog says so.
+        for app, other in (("yarnyeti", "PuzzlePlatypus"), ("puzzleplatypus", "YarnYeti")):
+            self.assertIn(other, page.evaluate("([m, a]) => OmnevumReset.rescueNote(m, a)", [smap, app]))
+
     def test_stale_app_tab_does_not_write_back_after_reset(self):
         stale = self.tab()
         stale.goto(ORIGIN + "/apps/musingmug-journal/")

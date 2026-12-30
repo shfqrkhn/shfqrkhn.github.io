@@ -4,7 +4,7 @@ import functools
 import hashlib
 import json
 import re
-import shutil
+import sys
 import tempfile
 import threading
 import unittest
@@ -12,6 +12,9 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vendor_inline import expand_source  # noqa: E402  the shared kit style is inlined by the build
 
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-GAME-BuzzerBeaver-v0.1.0.html"
 STORE = "omn.games.buzzerbeaver.v1"
@@ -27,7 +30,7 @@ class BuzzerBeaver(unittest.TestCase):
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
-        shutil.copy(SOURCE, Path(temp.name) / "index.html")
+        (Path(temp.name) / "index.html").write_text(expand_source(str(SOURCE)), "utf-8", newline="")
         server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=temp.name))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.server_close)
@@ -93,7 +96,7 @@ class BuzzerBeaver(unittest.TestCase):
         self.page.locator("#%s button" % match).nth(side).click()
 
     def test_policy_and_source_rules(self):
-        text = SOURCE.read_text("utf8").replace("\r\n", "\n")
+        text = expand_source(str(SOURCE)).replace("\r\n", "\n")
         for tag, directive in (("style", "style-src"), ("script", "script-src")):
             body = text.split("<%s>" % tag)[1].split("</%s>" % tag)[0]
             digest = base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
@@ -110,6 +113,11 @@ class BuzzerBeaver(unittest.TestCase):
         words = script.split('var WORDS = ("')[1].split('")')[0].replace('" +\n    "', "").split()
         self.assertGreaterEqual(len(words), 200)
         self.assertEqual(len(words), len(set(words)))
+
+    def test_no_two_phone_board_is_offered(self):
+        self.assertEqual(self.page.locator("nav button").all_inner_texts(),
+                         ["Bracket", "Blinds", "Picker", "Words", "Bingo", "Imposter", "Herd"])
+        self.assertNotIn("bezel", SOURCE.read_text("utf8").lower())
 
     def test_bracket_byes_winners_and_undo(self):
         self.bracket(["Ann", "Ben", "Cat", "Dan", "constructor"])
@@ -356,82 +364,6 @@ class BuzzerBeaver(unittest.TestCase):
         self.page.locator("#m0-0 button").first.focus()
         self.page.keyboard.press("Enter")
         self.assertTrue(self.page.evaluate("() => !!document.activeElement.closest('#rounds')"))
-
-    # ----- Bridge the Bezel: two phones, one board -----
-    def half(self, game, side, page=None):
-        page = page or self.page
-        page.get_by_role("button", name="Bezel", exact=True).click()
-        page.select_option("#bzGame", game)
-        page.select_option("#bzSide", side)
-        page.get_by_role("button", name="Set up my half", exact=True).click()
-
-    def squares(self, page=None):
-        return (page or self.page).eval_on_selector_all(
-            "#bzBoard button", "b => b.map(x => x.getAttribute('aria-label'))")
-
-    def sq(self, name, page=None):
-        (page or self.page).locator('#bzBoard button[data-sq="%s"]' % name).click()
-
-    def test_bezel_each_phone_shows_its_own_half_the_right_way_round(self):
-        self.half("chess", "light")
-        light = self.squares()
-        self.assertEqual(len(light), 32)
-        self.assertEqual([x.split(", ")[1] for x in light[-8:]],
-                         ["light " + p for p in "rook knight bishop queen king bishop knight rook".split()])
-        self.assertEqual([x.split(",")[0] for x in light[-8:]], [f + "1" for f in "abcdefgh"])
-        self.half("chess", "dark")
-        dark = self.squares()
-        self.assertEqual([x.split(",")[0] for x in dark[-8:]], [f + "8" for f in "hgfedcba"])
-        self.assertEqual([x.split(", ")[1] for x in dark[-8:]],
-                         ["dark " + p for p in "rook knight bishop king queen bishop knight rook".split()])
-        for name in ("h8", "a8"):   # as on a real board: a1 and h8 are dark, a8 and h1 are light
-            shade = self.page.get_attribute('#bzBoard button[data-sq="%s"]' % name, "class")
-            self.assertEqual("dk" in shade.split(), name == "h8")
-
-    def test_bezel_draughts_start_on_dark_squares(self):
-        self.half("draughts", "light")
-        filled = [x.split(",")[0] for x in self.squares() if "light man" in x]
-        self.assertEqual(sorted(filled), sorted("a1 c1 e1 g1 b2 d2 f2 h2 a3 c3 e3 g3".split()))
-        self.half("draughts", "dark")
-        filled = [x.split(",")[0] for x in self.squares() if "dark man" in x]
-        self.assertEqual(sorted(filled), sorted("b8 d8 f8 h8 a7 c7 e7 g7 b6 d6 f6 h6".split()))
-
-    def test_bezel_a_piece_crosses_from_one_phone_to_the_other(self):
-        other = self.page.context.browser.new_context(viewport={"width": 390, "height": 800})
-        self.addCleanup(other.close)
-        two = other.new_page()
-        two.goto(self.url)
-        self.half("draughts", "light")
-        self.half("draughts", "dark", two)
-        self.sq("c3")
-        self.sq("d4")
-        self.assertIn("d4, light man", self.squares())
-        self.sq("d4")
-        self.click("Lift off the board")
-        self.assertIn("d4, empty", self.squares())
-        two.get_by_role("button", name="Light man", exact=True).click()
-        self.sq("e5", two)
-        self.assertIn("e5, light man", self.squares(two))
-        self.assertIn("f6, dark man", self.squares(two))
-        self.sq("f6", two)          # lands on the arrival: a capture replaces it
-        self.sq("e5", two)
-        self.assertIn("e5, dark man", self.squares(two))
-        self.assertIn("f6, empty", self.squares(two))
-
-    def test_bezel_board_stays_while_looking_elsewhere_and_fits(self):
-        self.half("chess", "light")
-        self.sq("e2")
-        self.sq("e4")
-        self.click("Picker")
-        self.click("Bezel")
-        self.assertIn("e4, light pawn", self.squares())
-        self.assertIn("do not talk to each other", self.text("#tab-bezel"))
-        self.accept = False
-        self.click("Set up my half")
-        self.assertIn("e4, light pawn", self.squares())
-        for width in (320, 390):
-            self.page.set_viewport_size({"width": width, "height": 800})
-            self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), width)
 
     def test_herd_hunch_hippo_scores_the_common_answer(self):
         self.click("Herd")

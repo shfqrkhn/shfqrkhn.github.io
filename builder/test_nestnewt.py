@@ -4,7 +4,7 @@ import functools
 import hashlib
 import json
 import re
-import shutil
+import sys
 import tempfile
 import threading
 import unittest
@@ -13,6 +13,9 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vendor_inline import expand_source  # noqa: E402  the shared stylesheet is put in by the build
 
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-APPS-NestNewt-v0.1.0.html"
 STORE = "omn.apps.nestnewt.v1"
@@ -35,7 +38,7 @@ class NestNewt(unittest.TestCase):
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
-        shutil.copy(SOURCE, Path(temp.name) / "index.html")
+        (Path(temp.name) / "index.html").write_text(expand_source(str(SOURCE)), "utf8", newline="")
         server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=temp.name))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.server_close)
@@ -120,8 +123,8 @@ class NestNewt(unittest.TestCase):
         self.click("Add rule")
 
     def test_home_link_policy_and_plain_source(self):
-        text = SOURCE.read_bytes().decode("utf8")
-        self.assertNotIn("\r", text)
+        self.assertNotIn(b"\r", SOURCE.read_bytes())
+        text = expand_source(str(SOURCE))
         self.assertEqual(text.count('href="../"'), 1)
         self.assertIn("default-src 'none'", text)
         for tag in ("style", "script"):
@@ -139,6 +142,8 @@ class NestNewt(unittest.TestCase):
             CPSC + "?format=json&RecallTitle="])
         self.assertEqual(self.page.title(), "NestNewt")
         self.assertIn("not encrypted", self.text("main"))
+        self.assertEqual(self.page.locator("[data-tab]").all_inner_texts(), list(TABS))
+        self.assertNotIn("media-src", text)
 
     def test_jobs_overdue_first_and_done(self):
         self.job("Later job", due=day(30))
@@ -418,25 +423,6 @@ class NestNewt(unittest.TestCase):
         self.assertEqual(out.inner_text(), "")
         button.click()
         out.get_by_text("does not mean there is no recall").wait_for()
-
-    def test_telly_tadpole_plays_the_chosen_videos_then_ends(self):
-        self.click("Telly")
-        self.page.set_input_files("#telly-pick", [
-            {"name": "a.webm", "mimeType": "video/webm", "buffer": b"x"},
-            {"name": "b.webm", "mimeType": "video/webm", "buffer": b"y"}])
-        self.assertEqual(self.page.locator("#telly-list li").count(), 2)
-        self.page.evaluate("() => { HTMLMediaElement.prototype.play = () => Promise.resolve(); }")
-        self.click("Play the shelf")
-        video = self.page.locator("#telly-video")
-        self.assertTrue(video.get_attribute("src").startswith("blob:"))
-        first = video.get_attribute("src")
-        video.evaluate("v => v.dispatchEvent(new Event('ended'))")
-        self.assertNotEqual(video.get_attribute("src"), first)
-        video.evaluate("v => v.dispatchEvent(new Event('ended'))")
-        self.assertIn("All done", self.text("#telly-done"))
-        self.assertFalse(video.is_visible())
-        self.errors[:] = [e for e in self.errors if "blob:" not in e and "ERR_REQUEST_RANGE" not in e]
-        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
 
 
 if __name__ == "__main__":

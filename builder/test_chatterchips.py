@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import shutil
+import sys
 import tempfile
 import threading
 import unittest
@@ -12,6 +13,9 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vendor_inline import expand_source  # noqa: E402  the shared kit style is put in by the build
 
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-TOOL-ChatterChips-v0.1.0.html"
 STORE = "omn.tools.chatterchips.v1"
@@ -39,7 +43,7 @@ class ChatterChips(unittest.TestCase):
     def setUpClass(cls):
         folder = tempfile.mkdtemp()
         cls.addClassCleanup(shutil.rmtree, folder)
-        shutil.copy(SOURCE, Path(folder) / "index.html")
+        (Path(folder) / "index.html").write_text(expand_source(str(SOURCE)), "utf-8", newline="")
         server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=folder))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.server_close)
@@ -102,7 +106,7 @@ class ChatterChips(unittest.TestCase):
         self.expand(self.page)
 
     def test_static_rules(self):
-        html = SOURCE.read_text("utf-8")  # universal newlines: LF
+        html = expand_source(str(SOURCE)).replace("\r\n", "\n")  # universal newlines: LF
         self.assertEqual(html.count('href="../"'), 1)
         self.assertIn("default-src 'none'", html)
         for tag in ("script", "style"):

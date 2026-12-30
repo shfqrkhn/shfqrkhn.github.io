@@ -2,7 +2,7 @@
 import base64
 import functools
 import json
-import shutil
+import sys
 import tempfile
 import threading
 import unittest
@@ -10,6 +10,9 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vendor_inline import expand_source  # noqa: E402  the shared stylesheet is put in by the build
 
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-APPS-MemoirMarmot-v0.1.0.html"
 STORE = "omn.apps.memoirmarmot.v1"
@@ -29,7 +32,7 @@ class MemoirMarmot(unittest.TestCase):
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
-        shutil.copy(SOURCE, Path(temp.name) / "index.html")
+        (Path(temp.name) / "index.html").write_text(expand_source(str(SOURCE)), "utf8", newline="")
         server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=temp.name))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.server_close)
@@ -345,79 +348,26 @@ class MemoirMarmot(unittest.TestCase):
             return JSON.stringify({app: 'memoirmarmot', locked: 1, iterations: 600000, salt: b(salt), iv: b(iv), data: b(out)});
         }""", [json.dumps(plain), SECRET])
 
-    # ----- home videos: a synthetic tape, two seconds red then two seconds blue -----
-    def tape(self, name="tape.webm"):
-        data = self.page.evaluate("""async () => {
-            const c = document.createElement('canvas'); c.width = 64; c.height = 48; const g = c.getContext('2d');
-            const rec = new MediaRecorder(c.captureStream(20)), parts = [];
-            rec.ondataavailable = e => parts.push(e.data);
-            const t0 = performance.now(), draw = () => { g.fillStyle = performance.now() - t0 < 2000 ? '#c00' : '#00c'; g.fillRect(0, 0, 64, 48); };
-            draw(); const timer = setInterval(draw, 40); rec.start();
-            await new Promise(r => setTimeout(r, 4000));
-            await new Promise(r => { rec.onstop = r; rec.stop(); }); clearInterval(timer);
-            return new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(new Blob(parts)); });
-        }""")
-        self.click("Videos")
-        self.page.locator("#tape").set_input_files({"name": name, "mimeType": "video/webm", "buffer": base64.b64decode(data)})
-        self.page.wait_for_function("() => document.getElementById('msg').textContent.startsWith('Video ready')")
+    def test_parts_offered(self):
+        tabs = self.page.locator("nav.modes .btn").all_inner_texts()
+        self.assertEqual(tabs, ["People", "Stories", "Tree", "Timeline", "Question", "Letters", "Faces"])
 
-    def test_cut_a_clip_from_a_video(self):
-        self.click("Videos")
-        self.assertIn("Snippy Stoat", self.page.inner_text("#tab-videos"))
-        self.click("Save clip file")
-        self.assertIn("Choose a video", self.msg())
-        self.tape()
-        self.page.fill("#from", "0:03")
-        self.page.fill("#to", "0:01")
-        self.click("Save clip file")
-        self.assertIn("after the start", self.msg())
-        self.page.fill("#from", "0:01")
-        self.page.fill("#to", "0:02.5")
-        with self.page.expect_download(timeout=20000) as download:
-            self.click("Save clip file")
-        self.assertRegex(download.value.suggested_filename, r"^tape-clip\.(webm|mp4)$")
-        clip = Path(download.value.path()).read_bytes()
-        seconds = self.page.evaluate("""async b => { const v = document.createElement('video'); v.src = 'data:video/webm;base64,' + b;
-            await new Promise(r => v.onloadedmetadata = r);
-            if (v.duration === Infinity) { v.currentTime = 1e9; await new Promise(r => v.onseeked = r); }
-            return v.duration; }""", base64.b64encode(clip).decode())
-        self.assertTrue(0.8 < seconds < 2.6, seconds)
-
-    def test_split_a_tape_into_the_family_archive(self):
-        self.tape("<b>holiday</b>.webm")
-        self.assertIn("Chapter Chinchilla", self.page.inner_text("#tab-videos"))
-        self.click("Suggest parts")
-        self.page.wait_for_function("() => document.querySelectorAll('#parts li').length === 2")
-        self.page.get_by_role("button", name="Use part 2", exact=True).click()
-        self.assertRegex(self.page.input_value("#from"), r"^0:0(1\.[5-9]|2(\.\d)?)$")
-        self.click("Add to archive")
-        self.assertIn("title", self.msg())
-        self.page.fill("#clipTitle", "Blue <i>day</i>")
-        self.page.fill("#clipYear", "1994")
-        self.page.fill("#clipWho", "Ada, Ben")
-        self.click("Add to archive")
+    def test_video_parts_saved_earlier_are_carried_unchanged(self):
+        clips = [{"title": "Blue <i>day</i>", "year": 1994, "who": "Ada, Ben", "tape": "holiday.webm", "from": 2, "to": 4, "extra": "kept"}]
+        old = {"app": "memoirmarmot", "schema": 1, "people": [], "clips": clips}
+        self.page.evaluate("([k, v]) => localStorage.setItem(k, v)", [STORE, json.dumps(old)])
         self.page.reload()
-        self.click("Videos")
-        text = self.page.inner_text("#archive")
-        for part in ("Blue <i>day</i>", "1994", "Ada, Ben", "<b>holiday</b>.webm"):
-            self.assertIn(part, text)
-        self.assertEqual(self.page.locator("#archive i, #archive b b").count(), 0)
-        self.page.get_by_role("button", name="Play Blue <i>day</i>", exact=True).click()
-        self.assertIn("holiday", self.msg())   # asks for the tape again: videos are not stored
+        self.assertNotIn("could not be read", self.msg())
+        self.add("Ada Example")
+        self.assertEqual(self.saved()["clips"], clips)
         copy = self.backup()
         self.click("Delete all")
-        self.assertEqual(self.page.locator("#archive button").count(), 0)
+        self.assertIsNone(self.raw())
         self.restore(copy)
-        self.assertEqual(self.saved()["clips"][0]["title"], "Blue <i>day</i>")
-        self.click("Videos")
-        self.page.get_by_role("button", name="Remove Blue <i>day</i>", exact=True).click()
-        self.assertEqual(self.saved()["clips"], [])
-        plain = {"app": "memoirmarmot", "schema": 1, "people": []}
-        self.restore(self.lock(plain))   # a copy from before videos still opens
-        self.assertEqual(self.saved()["clips"], [])
-        self.restore(self.lock(dict(plain, clips=[{"title": "x", "year": None, "who": "", "tape": "t", "from": 5, "to": 1}])))
-        self.assertIn("not restored", self.msg())
-        self.assertTrue(self.page.evaluate("() => document.documentElement.scrollWidth <= 390"))
+        self.assertEqual(self.saved()["clips"], clips)
+        self.page.reload()
+        self.assertNotIn("could not be read", self.msg())
+        self.assertEqual(self.saved()["clips"], clips)
 
     def test_home_link_and_policy(self):
         text = SOURCE.read_text("utf8")

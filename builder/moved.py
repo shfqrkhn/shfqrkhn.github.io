@@ -56,9 +56,10 @@ def forwards(table, live):
 
 
 def retired(table, live):
-    """Slugs whose saved offline copies the worker deletes."""
-    return sorted({old.split("/")[-1] for key, e in _gone(table, live) for old in [key] + e.get("aliases", [])
-                   if old not in live})
+    """Slugs whose saved offline copies the worker deletes. A mode's copy is named after its whole address."""
+    gone = [old for key, e in _gone(table, live) for old in [key] + e.get("aliases", []) if old not in live]
+    modes = [old.replace("/", "_").replace("-", "_") for old in gone if old.count("/") == 2 or old.startswith("library/")]
+    return sorted({old.split("/")[-1] for old in gone} | set(modes))
 
 
 def pins(table, live):
@@ -88,8 +89,8 @@ def stub_page(to, script, script_hash):
 def nf_script(mapping):
     """The redirect part of the 404 page. A plain string value is an alias; an object is a retired page."""
     return (
-        '(function(){var m=%s,h=Object.prototype.hasOwnProperty,s=location.pathname.split("/").filter(Boolean),k=s.slice(0,2).join("/"),'
-        't=h.call(m,k)?m[k]:h.call(m,s[0])?m[s[0]]:"";if(!t)return;var u=t,f=location.hash;'
+        '(function(){var m=%s,h=Object.prototype.hasOwnProperty,s=location.pathname.split("/").filter(Boolean),k=s.slice(0,2).join("/"),j=s.slice(0,3).join("/"),'
+        't=h.call(m,j)?m[j]:h.call(m,k)?m[k]:h.call(m,s[0])?m[s[0]]:"";if(!t)return;var u=t,f=location.hash;'
         'if(typeof t==="object"){u=t.to;var id=f.slice(1).replace(/^(?:%s)/,"");'
         'if(h.call(t.hash,id)){var v=t.hash[id],i=v.indexOf("#");u=i<0?v:v.slice(0,i);f=i<0?"#"+id:v.slice(i)}'
         'else if(!f&&t.fragment)f="#"+t.fragment}location.replace("/"+u+"/"+location.search+f)})();'

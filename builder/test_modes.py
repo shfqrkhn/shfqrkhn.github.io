@@ -18,19 +18,15 @@ from builder import modes, moved
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
-ADDRESS = "library/game-guides"
-OLD_PAGE = "guides/levellore-game-guides"
-APP = "levellore-game-guides"
+ADDRESS = "library/cook"
+OLD_PAGE = "recipes/spoonspool-recipes"
+APP = "spoonspool-recipes"
 # mode address, old page, app id, front selector, deep hash, deep selector, a saved key of its own
 CASES = (
-    (ADDRESS, OLD_PAGE, APP, 'a.gw-card[href="#guide/boonbuilder-hades"]', "#guide/boonbuilder-hades/faq", "#faq",
-     "hades-eris-protocol.ticks"),
-    ("library/cook", "recipes/spoonspool-recipes", "spoonspool-recipes", "#index-view", "#recipe/quick-toast/method",
+    (ADDRESS, OLD_PAGE, APP, "#index-view", "#recipe/quick-toast/method",
      "#method", "spoon.favs"),
     ("library/watch-and-learn", "references/playlistprof-youtube-channels", "playlistprof-youtube-channels",
      'li[data-slug="pbs-eons"]', "#channel/pbs-eons", 'li[data-slug="pbs-eons"].route-hit', "playlistprof.notes.v1"),
-    ("apps/flexxfiles-workout-log/stepsleuth", "tools/stepsleuth-step-counter", "stepsleuth-steps", "#rail",
-     "#activity/badminton_game", "#view-estimate", "stepsleuth.day.v1"),
     ("apps/tickletodo-tasks/rootroutine", "guides/rootroutine-planting-calendar", "rootroutine-planting-calendar",
      "#garden-plan", "#frost-calendar", "#frost-calendar", "garden.city"),
     ("apps/tickletodo-tasks/agendaanchor", "apps/agendaanchor-sessions", "agendaanchor-sessions", "#create-workspace-form",
@@ -51,7 +47,7 @@ CASES = (
 # modes that never had a page of their own, with a saved key of each
 NEW = tuple(("%s/%s" % (host, name), "omn.%s.%s.v1" % (kind, name)) for host, name, kind in (
     ("apps/stashsensei-budget", "budgetbuffalo", "apps"), ("apps/stashsensei-budget", "refundrhino", "apps"),
-    ("apps/tickletodo-tasks", "ditherdodo", "apps"), ("apps/tickletodo-tasks", "triptapir", "apps"),
+    ("apps/tickletodo-tasks", "triptapir", "apps"),
     ("apps/riffready-music-practice", "tuneturtle", "apps"), ("tools/trimtuck-tools", "gaugegoblin", "tools"),
     ("apps/tickletodo-tasks", "nestnewt", "apps"), ("apps/tickletodo-tasks", "folderflamingo", "apps"),
     ("apps/musingmug-journal", "breathebear", "apps"), ("tools/trimtuck-tools", "chatterchips", "tools"),
@@ -62,11 +58,11 @@ NEW = tuple(("%s/%s" % (host, name), "omn.%s.%s.v1" % (kind, name)) for host, na
     ("apps/tickletodo-tasks", "pantrypanda", "references"), ("apps/musingmug-journal", "memoirmarmot", "apps"),
     ("games/dicedigest-board-game-guides", "cluecaboodle", "games"), ("games/dicedigest-board-game-guides", "yarnyeti", "games"),
     ("library", "pageparrot", "apps"),
-    ("library", "ballotbadger", "apps"), ("library", "mindmoose", "apps"),
-    ("library", "genregenie", "references"), ("library", "bonjourbureaucrat", "apps"), ("apps/mellowmuffle-radio", "retroreindeer", "apps")))
+    ("library", "ballotbadger", "apps"),
+    ("apps/mellowmuffle-radio", "retroreindeer", "apps")))
 # a mode that is one part of its old page, built from a source of its own, so it has nothing to be equal to
 EXTRACTED = {"library/promptpantry"}
-STATELESS = {"transcripttidy", "filefalcon", "gizmogecko", "fizzferret", "anatomyarmadillo-body-atlas"}  # saves nothing, so the storage map has no rule for it
+STATELESS = {"filefalcon", "gizmogecko"}  # saves nothing, so the storage map has no rule for it
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -107,18 +103,18 @@ def registry_ids():
 
 
 def entry(**more):
-    return dict({"host": "library", "source": "apps/APPS-GUID-LevelLore-v*.html", "title": "LevelLore", "keys": APP,
-                 "kind": "guides", "topic": "games", "blurb": "Guides."}, **more)
+    return dict({"host": "library", "source": "apps/APPS-GUID-SpoonSpool-v*.html", "title": "SpoonSpool", "keys": APP,
+                 "kind": "recipes", "topic": "food", "blurb": "Recipes."}, **more)
 
 
 class Table(unittest.TestCase):
     def test_problems(self):
         hosts = ["library", "apps/tickletodo-tasks"]
-        self.assertEqual(modes.problems({"library/game-guides": entry()}, hosts, ROOT / "sources"), [])
-        for table, word in (({"library/game-guides": entry(source="apps/NONE-v*.html")}, "source"),
-                            ({"attic/game-guides": entry(host="attic")}, "host"),
+        self.assertEqual(modes.problems({"library/cook": entry()}, hosts, ROOT / "sources"), [])
+        for table, word in (({"library/cook": entry(source="apps/NONE-v*.html")}, "source"),
+                            ({"attic/cook": entry(host="attic")}, "host"),
                             ({"library/guides": entry()}, "collides"),
-                            ({"other/game-guides": entry()}, "address")):
+                            ({"other/cook": entry()}, "address")):
             found = modes.problems(table, hosts, ROOT / "sources")
             self.assertEqual(len(found), 1, found)
             self.assertIn(word, found[0])
@@ -129,15 +125,15 @@ class Table(unittest.TestCase):
         self.assertIn("keys", modes.problems({ADDRESS: short}, ["library"], ROOT / "sources")[0])
 
     def test_a_name_no_other_page_or_mode_uses(self):
-        for table, taken in (({ADDRESS: entry()}, ["guides/game-guides"]),
-                             ({ADDRESS: entry(), "apps/x/game-guides": entry(host="apps/x")}, [])):
+        for table, taken in (({ADDRESS: entry()}, ["recipes/cook"]),
+                             ({ADDRESS: entry(), "apps/x/cook": entry(host="apps/x")}, [])):
             found = modes.problems(table, ["library", "apps/x"], ROOT / "sources", taken)
             self.assertTrue(found and all("name" in f for f in found), found)
 
     def test_a_source_a_mode_builds_from_is_in_use(self):
         table = {ADDRESS: entry()}
-        source = next((ROOT / "sources" / "apps").glob("APPS-GUID-LevelLore-v*.html"))
-        other = next((ROOT / "sources" / "apps").glob("APPS-GUID-SpoonSpool-v*.html"))
+        source = next((ROOT / "sources" / "apps").glob("APPS-GUID-SpoonSpool-v*.html"))
+        other = next((ROOT / "sources" / "apps").glob("APPS-GUID-PlaylistProf-v*.html"))
         self.assertTrue(modes.uses(table, source, ROOT / "sources"))
         self.assertFalse(modes.uses(table, other, ROOT / "sources"))
 
@@ -157,20 +153,20 @@ class Removal(unittest.TestCase):
                 if app in aliases:  # a retired page has left the registry; the entry keeps its aliases
                     self.assertEqual(entry.get("aliases"), aliases[app])
 
-    def test_old_yapyard_transcript_links_go_to_transcripttidy(self):
+    def test_old_yapyard_transcript_links_go_to_trimtuck(self):
         hashes = moved.load()["tools/yapyard-ai-chat"]["hash"]
         for part in ("transcripts", "transcripts/help", "transcripts/licences"):
-            self.assertEqual(hashes.get(part), "tools/trimtuck-tools/transcripttidy", part)
+            self.assertEqual(hashes.get(part), "tools/trimtuck-tools", part)
 
     def test_removing_a_page_keeps_the_source_its_mode_builds_from(self):
         from builder import archive
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             (tmp / "apps").mkdir()
-            source = tmp / "apps" / "APPS-GUID-LevelLore-v1.0.0.html"
+            source = tmp / "apps" / "APPS-GUID-SpoonSpool-v1.0.0.html"
             source.write_text("kept", encoding="utf-8")
-            reg = {"pages": [{"id": APP, "slug": APP, "title": "Old", "kind": "guides", "source": "apps/APPS-GUID-LevelLore-v*.html"}]}
-            pages = [dict(src="registry", data=reg["pages"][0], id=APP, slug=APP, title="Old", kind="guides")]
+            reg = {"pages": [{"id": APP, "slug": APP, "title": "Old", "kind": "recipes", "source": "apps/APPS-GUID-SpoonSpool-v*.html"}]}
+            pages = [dict(src="registry", data=reg["pages"][0], id=APP, slug=APP, title="Old", kind="recipes")]
             with mock.patch.multiple(archive, REG=str(tmp / "registry.json"), SOURCES=str(tmp), SUP=str(tmp / "history")), \
                     mock.patch.object(archive.moved, "load", return_value={OLD_PAGE: {}}), \
                     mock.patch.object(sys, "argv", ["archive.py", "remove", APP, "--yes"]), \
@@ -425,21 +421,6 @@ class Built(unittest.TestCase):
         self.assertIsNone(page.evaluate("localStorage.getItem('omn.apps.promptpantry-library.v1_backup_1')"))
         self.assertEqual(self.errors, [])
 
-    def test_transcripttidy_is_reached_from_trimtuck_and_tidies_a_file(self):
-        _, url = self.serve()
-        page = self.page(service_workers="block")
-        page.goto(url + "tools/trimtuck-tools/#more")
-        page.click('a[href$="/transcripttidy/"]')
-        page.wait_for_url(url + "tools/trimtuck-tools/transcripttidy/")
-        chat = {"chunkedPrompt": {"chunks": [{"role": "user", "text": "Name a bird."}, {"role": "model", "text": "A heron."}]}}
-        page.set_input_files("#tt-pick", files=[{"name": "birds.json", "mimeType": "application/json",
-                                                  "buffer": json.dumps(chat).encode("utf-8")}])
-        page.click("#tt-addAll")
-        page.wait_for_function("()=>document.querySelector('#tt-pv').value.includes('A heron.')")
-        page.goto(url + "tools/trimtuck-tools/transcripttidy/#transcripts/help")
-        page.wait_for_selector("#tt-helpDlg", state="visible")
-        self.assertEqual(self.errors, [])
-
     def test_the_radio_page_does_not_fetch_castcrumbs_until_it_is_opened(self):
         _, url = self.serve()
         page = self.page(service_workers="block")
@@ -461,8 +442,8 @@ class Built(unittest.TestCase):
         _, url = self.serve()
         page = self.page(service_workers="block")
         page.goto(url + "library/")
-        page.fill("#q", "hades")
-        page.wait_for_selector('body[data-done="hades"]')
+        page.fill("#q", "spoonspool")
+        page.wait_for_selector('body[data-done="spoonspool"]')
         self.assertIn("../%s/" % ADDRESS, page.eval_on_selector_all("#results a", "a=>a.map(x=>x.getAttribute('href'))"))
 
     def test_the_try_queue_is_still_there_after_a_reload(self):

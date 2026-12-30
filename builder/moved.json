@@ -35,9 +35,10 @@
   "title": "StepSleuth Step Counter", "id": "stepsleuth-steps",
   "pin": "strength-tracker",
   "aliases": [
+   "apps/flexxfiles-workout-log/stepsleuth",
    "tools/stepsleuth"
   ],
-  "to": "apps/flexxfiles-workout-log/stepsleuth"
+  "to": "apps/flexxfiles-workout-log"
  },
  "guides/widgetwhisperer-care-guides": {
   "title": "WidgetWhisperer Care Guides", "id": "widgetwhisperer-care-guides",
@@ -222,6 +223,7 @@
   "title": "LevelLore Game Guides", "id": "levellore-game-guides",
   "pin": "course-library",
   "aliases": [
+   "library/game-guides",
    "guides/hadeserisprotocol",
    "guides/tartarustactics",
    "guides/boonbuilder",
@@ -229,7 +231,7 @@
    "guides/boonbuilder-hades-guide",
    "guides/walkthroughwizard-game-guides"
   ],
-  "to": "library/game-guides",
+  "to": "library",
   "hash": {}
  },
  "recipes/spoonspool-recipes": {
@@ -309,9 +311,9 @@
   ],
   "to": "library/promptpantry",
   "hash": {
-   "transcripts": "tools/trimtuck-tools/transcripttidy",
-   "transcripts/help": "tools/trimtuck-tools/transcripttidy",
-   "transcripts/licences": "tools/trimtuck-tools/transcripttidy"
+   "transcripts": "tools/trimtuck-tools",
+   "transcripts/help": "tools/trimtuck-tools",
+   "transcripts/licences": "tools/trimtuck-tools"
   }
  },
  "references/sourcesifter-github-catalogue": {
@@ -321,6 +323,43 @@
    "references/reporadar-github"
   ],
   "to": "library/free-apps",
+  "hash": {}
+ },
+ "library/body-atlas": {
+  "title": "Anatomy Armadillo", "id": "anatomyarmadillo-body-atlas",
+  "aliases": [],
+  "to": "library"
+ },
+ "library/mindmoose": {
+  "title": "MindMoose", "id": "mindmoose",
+  "aliases": [],
+  "to": "library"
+ },
+ "library/genregenie": {
+  "title": "GenreGenie", "id": "genregenie",
+  "aliases": [],
+  "to": "library"
+ },
+ "library/bonjourbureaucrat": {
+  "title": "BonjourBureaucrat", "id": "bonjourbureaucrat",
+  "aliases": [],
+  "to": "library"
+ },
+ "library/fizzferret": {
+  "title": "FizzFerret", "id": "fizzferret",
+  "aliases": [],
+  "to": "library"
+ },
+ "tools/trimtuck-tools/transcripttidy": {
+  "title": "TranscriptTidy", "id": "transcripttidy",
+  "aliases": [],
+  "to": "tools/trimtuck-tools"
+ },
+ "apps/tickletodo-tasks/ditherdodo": {
+  "title": "DitherDodo", "id": "ditherdodo",
+  "aliases": [],
+  "to": "apps/tickletodo-tasks/mullmatrix",
+  "fragment": "pick",
   "hash": {}
  }
 }

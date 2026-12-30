@@ -4,7 +4,7 @@ import functools
 import hashlib
 import json
 import re
-import shutil
+import sys
 import tempfile
 import threading
 import unittest
@@ -13,12 +13,11 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vendor_inline import expand_source  # noqa: E402
+
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-GAME-YarnYeti-v0.1.0.html"
 STORE = "omn.games.yarnyeti.v1"
-# a short Bagh Chal game in which the goats block all four tigers (goat moves: point; tiger moves: from*25+to)
-GOATS_WIN = [10, 618, 22, 516, 17, 463, 14, 333, 18, 412, 24, 202, 8, 306, 12, 53, 13, 161, 9, 1, 2, 25, 1, 281, 5, 157, 6]
-
-
 def pack(value):
     raw = value if isinstance(value, str) else json.dumps(value)
     return "#y1." + base64.urlsafe_b64encode(raw.encode()).decode().rstrip("=")
@@ -39,7 +38,7 @@ class YarnYeti(unittest.TestCase):
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
-        shutil.copy(SOURCE, Path(temp.name) / "index.html")
+        (Path(temp.name) / "index.html").write_text(expand_source(SOURCE), "utf8", newline="\n")
         server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=temp.name))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.server_close)
@@ -100,11 +99,6 @@ class YarnYeti(unittest.TestCase):
         self.page.fill("#line", line)
         self.click("Add line")
 
-    def cell(self, n):
-        self.page.locator("#ttt button").nth(n).click(force=True)  # a taken cell is aria-disabled
-
-    def marks(self):
-        return self.page.eval_on_selector_all("#ttt button", "els => els.map(e => e.textContent || '.').join('')")
 
     def backup(self):
         with self.page.expect_download() as download:
@@ -170,85 +164,40 @@ class YarnYeti(unittest.TestCase):
         self.assertEqual(self.text("#kept"), "")
         self.restore(old)
         self.assertEqual(self.saved()["pebbles"], {"go": [], "ur": [], "bagh": []})
+        self.assertEqual(self.saved()["ttt"], [4])
 
-    def board(self, kind):
-        self.click("Boards")
-        self.page.select_option("#boardKind", kind)
+    def test_saved_games_survive_edits_copies_restore_and_delete(self):
+        games = {"ttt": [4, 0], "four": [3], "pebbles": {"go": [24], "ur": [4], "bagh": [1]}}
+        self.add("Seed")
+        self.put(json.dumps({**self.saved(), **games}))
+        def kept(data):
+            self.assertEqual({k: data[k] for k in games}, games)
+        self.add("Another line")
+        kept(self.saved())
+        self.click("New story")
+        kept(self.saved())
+        copy = self.backup()
+        kept(copy)
+        self.click("Delete all")
+        kept(self.saved())
+        self.assertEqual(self.saved()["story"]["lines"], [])
+        self.restore(copy)
+        self.assertEqual(self.saved(), copy)
 
-    def point(self, row, col):
-        self.page.locator("#board button").nth((row - 1) * self.side + col - 1).click(force=True)
-
-    def moves(self, kind):
-        return self.saved()["pebbles"][kind]
-
-    def test_go_capture_ko_suicide_and_score(self):
-        self.board("go")
-        self.side = 7
-        for n in (1, 2, 7, 10, 15, 16, 48, 8, 9):
-            self.point(n // 7 + 1, n % 7 + 1)
-        self.assertIn("empty", self.page.locator("#board button").nth(8).get_attribute("aria-label"))
-        self.assertIn("White to play", self.text("#boardState"))
-        self.point(2, 2)  # ko: may not take straight back
-        self.assertEqual(len(self.moves("go")), 9)
-        self.click("Clear board")
-        for n in (1, 40, 7):
-            self.point(n // 7 + 1, n % 7 + 1)
-        self.point(1, 1)  # suicide
-        self.assertEqual(self.moves("go"), [1, 40, 7])
-        self.click("Clear board")
-        self.point(4, 4)
-        self.click("Pass")
-        self.click("Pass")
-        self.assertIn("Black wins", self.text("#boardState"))
-        self.assertIn("49 to 7.5", self.text("#boardState"))
-        self.click("Make board link")
-        self.assertEqual(unpack(self.page.input_value("#boardLink")), {"k": "go", "moves": [24, 49, 49]})
-
-    def test_ur_dice_rosette_capture_and_exit(self):
-        self.board("ur")
-        self.page.evaluate("() => { Math.random = () => 0.1; }")   # every die comes up: a roll of 4
-        self.click("Roll dice")
-        self.assertEqual(self.moves("ur"), [4])
-        self.click("Bring a new piece to square 4")
-        self.assertIn("Sun to roll", self.text("#boardState"))     # rosette: again
-        self.follow(pack({"k": "ur", "moves": [4, 0, 1, 4, 4, 0, 1, 4]}))
-        self.assertIn("Sun to roll", self.text("#boardState"))
-        self.assertIn("Sun: 7 waiting", self.text("#boardScore"))
-        self.page.evaluate("() => { Math.random = () => 0.9; }")   # a roll of 0: the turn passes
-        self.click("Roll dice")
-        self.assertIn("Moon to roll", self.text("#boardState"))
-        # Sun runs one piece to square 12 while Moon keeps rolling 0; home needs exactly 3
-        self.follow(pack({"k": "ur", "moves": [4, 0, 4, 4, 4, 8, 0, 4]}))
-        self.assertIn("Sun to move", self.text("#boardState"))
-        self.assertEqual(self.page.get_by_role("button", name="Move the piece on square 12 home").count(), 0)
-        self.follow(pack({"k": "ur", "moves": [4, 0, 4, 4, 4, 8, 0, 3]}))
-        self.click("Move the piece on square 12 home")
-        self.assertIn("1 home", self.text("#boardScore"))
-
-    def test_ur_broken_moves_are_refused(self):
-        self.add("x")
+    def test_old_game_links_go_to_puzzleplatypus(self):
+        self.add("Stored")
         before = self.raw()
-        for moves in ([5], [4, 3], [1, 0, 2, 9], [4, 4]):
-            self.follow(pack({"k": "ur", "moves": moves}))
-            self.assertIn("broken", self.text("#msg"), moves)
-            self.assertEqual(self.raw(), before)
+        link = pack({"k": "ttt", "moves": [4]})
+        self.page.route("**/puzzleplatypus/**", lambda r: r.fulfill(content_type="text/html", body="<p>there</p>"))
+        self.page.goto(self.url + link)
+        self.page.wait_for_url("**/puzzleplatypus/" + link)
+        self.page.goto(self.url)
+        self.assertEqual(self.raw(), before)
 
-    def test_bagh_chal_capture_and_goats_win(self):
-        self.board("bagh")
-        self.side = 5
-        self.point(1, 2)                       # goat beside the tiger at 1,1
-        self.point(1, 1)
-        self.point(1, 3)                       # tiger jumps it
-        self.assertEqual(self.moves("bagh"), [1, 2])
-        self.assertIn("1 of 5 goats taken", self.text("#boardScore"))
-        self.follow(pack({"k": "bagh", "moves": GOATS_WIN}))
-        self.assertIn("Goats win", self.text("#boardState"))
-        self.follow(pack({"k": "bagh", "moves": [0]}))   # a goat cannot go on a tiger
-        self.assertIn("broken", self.text("#msg"))
 
     def test_home_link_and_policy(self):
-        text = SOURCE.read_bytes().decode("utf8")
-        self.assertNotIn("\r", text)
+        self.assertNotIn(b"\r", SOURCE.read_bytes())
+        text = expand_source(SOURCE)
         self.assertEqual(text.count('href="../"'), 1)
         self.assertIn("default-src 'none'", text)
         self.assertNotIn("innerHTML", text)
@@ -290,39 +239,6 @@ class YarnYeti(unittest.TestCase):
         self.assertNotIn("First line", page.locator("main").inner_text())
         self.assertNotIn("#", page.url)
 
-    def test_tictactoe_by_link(self):
-        self.click("Games")
-        self.cell(4)
-        self.assertEqual(self.page.evaluate("document.activeElement.textContent"), "X")
-        self.cell(4)
-        self.assertEqual(self.saved()["ttt"], [4])
-        self.click("Make link")
-        self.assertEqual(unpack(self.page.input_value("#tttLink")), {"k": "ttt", "moves": [4]})
-        self.follow(pack({"k": "ttt", "moves": [4, 0, 3, 1, 5]}))
-        self.assertEqual(self.marks(), "OO.XXX...")
-        self.assertIn("X wins", self.text("#tttState"))
-        self.cell(8)
-        self.assertEqual(len(self.saved()["ttt"]), 5)
-        self.answer = False
-        self.follow(pack({"k": "ttt", "moves": [8]}))
-        self.assertEqual(len(self.saved()["ttt"]), 5)
-        self.answer = True
-        self.follow(pack({"k": "ttt", "moves": [8]}))
-        self.assertEqual(self.saved()["ttt"], [8])
-
-    def test_four_in_a_row(self):
-        self.click("Games")
-        for column in (1, 2, 1, 2, 1, 2, 1):
-            self.click("Drop in column %d" % column)
-        self.assertIn("X wins", self.text("#fourState"))
-        self.page.locator("#drop2").click(force=True)
-        self.assertEqual(self.saved()["four"], [0, 1, 0, 1, 0, 1, 0])
-        self.click("Clear four-in-a-row")
-        for _ in range(7):
-            self.page.locator("#drop0").click(force=True)
-        self.assertEqual(len(self.saved()["four"]), 6)
-        self.click("Make four-in-a-row link")
-        self.assertEqual(unpack(self.page.input_value("#fourLink"))["moves"], [0] * 6)
 
     def test_adventure_make_play_and_share(self):
         self.click("Adventure")
@@ -360,11 +276,9 @@ class YarnYeti(unittest.TestCase):
     def test_broken_links_change_nothing(self):
         self.add("Keep me")
         before = self.raw()
-        ok = {"k": "ttt", "moves": [4]}
         for fragment in (
                 "#y1.", "#y1.!!!!", "#y1.abc", "#y2.e30", pack("not json"), pack("[]"), pack({"k": "other"}),
-                pack({**ok, "moves": [9]}), pack({**ok, "moves": [1, 1]}), pack({**ok, "extra": 1}),
-                pack({**ok, "moves": [0, 3, 1, 4, 2, 5]}), pack({"k": "four", "moves": [0] * 7}),
+               
                 pack({"k": "story", "lines": ["x" * 201], "done": False}),
                 pack({"k": "story", "lines": ["x"] * 41, "done": False}),
                 pack({"k": "story", "lines": ["a\u0007b"], "done": False}),
@@ -404,7 +318,7 @@ class YarnYeti(unittest.TestCase):
         self.assertIsNone(self.raw())
         self.restore(copy)
         self.assertEqual(self.saved(), copy)
-        for bad in ("not json", {"app": "other"}, {**copy, "tale": None}, {**copy, "ttt": [0, 0]}):
+        for bad in ("not json", {"app": "other"}, {**copy, "tale": None}, {**copy, "ttt": "x"}, {**copy, "pebbles": {"go": []}}):
             self.restore(bad)
             self.assertIn("not restored", self.text("#msg"))
             self.assertEqual(self.saved(), copy)
@@ -453,13 +367,8 @@ class YarnYeti(unittest.TestCase):
         for dark in (False, True):
             if dark:
                 self.page.locator("#look").click()
-            for name in ("Story", "Games", "Boards", "Adventure"):
+            for name in ("Story", "Adventure"):
                 self.click(name)
-                if name == "Boards":
-                    for kind in ("ur", "bagh", "go"):
-                        self.page.select_option("#boardKind", kind)
-                        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390, kind)
-                        self.assertEqual(self.page.eval_on_selector_all("#board button", "es => es.filter(e => e.getBoundingClientRect().width < 43.5 || e.getBoundingClientRect().height < 43.5).length"), 0, kind)
                 if name == "Adventure" and not dark:
                     self.click("Add choice")
                     self.click("Play")
@@ -472,14 +381,6 @@ class YarnYeti(unittest.TestCase):
                 unnamed = self.page.evaluate("""() => [...document.querySelectorAll('input,select,textarea')]
                     .filter(e => !e.labels.length && !e.getAttribute('aria-label')).map(e => e.outerHTML)""")
                 self.assertEqual(unnamed, [], name)
-
-    def test_wonder_walrus_shows_questions_to_talk_about(self):
-        self.click("Wonder")
-        first = self.text("#wonderQ")
-        self.assertTrue(first.endswith("?"))
-        self.click("Another question")
-        self.assertNotEqual(self.text("#wonderQ"), first)
-        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
 
 
 if __name__ == "__main__":

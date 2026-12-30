@@ -281,7 +281,7 @@ todo list=TickleTodo|pomodoro=TickleTodo|csv chart=ChartChomp|radio=MellowMuffle
 puzzle=DiceDigest|board game rules=DiceDigest|planting=RootRoutine|negotiation=BargainBout|ethics=Scruple
 pmp exam=ProjectPopQuiz|github=SourceSifter|youtube=PlaylistProf|rotate photo=TrimTuck|meeting minutes=AgendaAnchor
 decision=MullMatrix|ai chat=PromptPantry|PromptPantry=PromptPantry|world cup=FixtureFortune|wacc=DebtDial
-hades=LevelLore|trendtracker=ChartChomp"""
+trendtracker=ChartChomp"""
 
 
 class Home(unittest.TestCase):

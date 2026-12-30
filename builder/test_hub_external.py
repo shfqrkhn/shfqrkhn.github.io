@@ -26,7 +26,7 @@ class HubExternal(unittest.TestCase):
             catalog = json.loads(pg.locator("#catalogData").inner_text())
             entry = next(a for a in catalog["apps"] if a["id"] == "planepeeper-flight-map")
             self.assertEqual((entry["version"], entry["address"], entry["license"]), (VERSION, URL, "AGPL-3.0-only"))
-            pg.evaluate("const p=document.getElementById('panel-apps');p.hidden=false;p.style.display='block'")
+            pg.evaluate("const p=document.getElementById('panel-apps');p.hidden=false;p.style.display='block';document.querySelector('#panel-apps details[data-s=archive]').open=true")
             tile.scroll_into_view_if_needed()
             self.assertEqual(tile.locator(".tg").inner_text(), "Flight Map")
             other = pg.locator('a.tile[data-id="drizzlediva-weather"]').first
