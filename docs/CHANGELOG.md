@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-30: SourceSifter 5.0.0 is one screen (search, groups, group and licence filters, show archived, details on tap), with the rest under "More". New agent file at library/free-apps/agents.txt, one line per current project, listed in llms.txt. Removed: the setup-manual buttons, intro cards, Build and Explore tabs, try queue, compare, agent plan builder and the CSV, Markdown and bookmark exports. Notes saved in the old try queue stay in the browser but are no longer shown. Catalogue records, including archived ones, stay.
 - 2026-12-29: SourceSifter catalogue 4.14.0 adds 10 repositories from public GitHub metadata, licence files and READMEs; none installed or run. Tooscut (Elastic License 2.0, not open source) and StemStudio go straight to the historical archive behind Shotcut and Godot; OpenScreen takes over screen recording from Rust Studio. Tests: `builder/test_sourcesifter_add.py`, `builder/test_sifter_discovery.py`.
 - 2026-12-29: SourceSifter 4.16.0 raises the minimum for listing a project from 10 to 100 stars.
 - 2026-12-29: SourceSifter 4.15.0 keeps one project per job over wider jobs, lists only projects with at least 10 stars, and archives empty, demo or discontinued ones (current list 640, was 1,132; all 3,201 records stay). Current projects are sorted into 91 groups under "For AI coding agents" and "For people", with a Group filter. `--recheck` is the way back from the archive. Judgements rest on the start of each README and one-line summaries; nothing installed or run.

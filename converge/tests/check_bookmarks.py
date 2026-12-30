@@ -24,7 +24,7 @@ ROUTES = {
     "projectpopquiz": (("paper/stakeholder", "Stakeholder"), ("paper/team", "Team")),
     "riffready": (("tools", "#panel-tools"), ("practice", "#panel-practice")),
     "rootroutine": (("garden-plan", "#garden-plan:target"), ("frost-calendar", "#frost-calendar:target")),
-    "sourcesifter": (("view/library", "Complete library"), ("view/agent", "Agent development")),
+    "sourcesifter": (("view/more", "More"), ("category/android-and-devices", "Android")),
     "spoonspool": (("recipe/eggspress-egg-salad", "Instant Pot Egg Salad"), ("help", "Help")),
     "stashsensei": (("calc/mortgage", "Mortgage"), ("calc/savings-goal", "Savings goal")),
     "tickletodo": (("today", "Today"), ("upcoming", "Upcoming")),

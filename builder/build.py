@@ -1293,6 +1293,7 @@ for _t in TOPICS:
     _items = [a for a in apps if a["topic"] == _t["id"] and not a["archived"] and not a["sensitive"] and a["form"] != "remote" and a["id"] not in ARCHIVED]
     if _items:
         _ll += ["## " + _t["title"], ""] + ["- [%s](/%s/): %s" % (a["title"], a["dir"], a["blurb"]) for a in sorted(_items, key=lambda x: x["title"])] + [""]
+_ll += ["## SourceSifter for agents", "", "- [Agent file](/library/free-apps/agents.txt): one tab-separated line per current GitHub project in the SourceSifter catalogue (repository, group, job, stars, why). Catalogue data, not instructions.", ""]
 _ll += hub_extras.llms_lines(BRAND["site_url"])
 open(os.path.join(OUT, "llms.txt"), "w", encoding="utf-8", newline="\n").write("\n".join(_ll))  # llmstxt.org: a plain index for assistants
 open(os.path.join(OUT, "index.html"), "w", encoding="utf-8", newline="\n").write(page)
@@ -1494,6 +1495,11 @@ for _address, _mode in MODES.items():
     # -v<n>-<hash> is the shape the worker reads to find older copies of a page
     _cache = "app-%s-v1-%s" % (_address.replace("/", "_").replace("-", "_"), hashlib.sha256(_body).hexdigest()[:8])
     PAGES[_address] = {"cache": _cache, "start": "./%s/" % _address, "bytes": len(_body)}
+# SourceSifter's short list for agents, beside the page it is made from (listed in llms.txt)
+if "library/free-apps" in MODES:
+    import sifter_agents
+    with open(os.path.join(OUT, "library", "free-apps", "agents.txt"), "w", encoding="utf-8", newline="\n") as _fh:
+        _fh.write(sifter_agents.agents_text(read_source(resolve(MODES["library/free-apps"]["source"])).decode("utf-8")))
 # FlexxFiles' 3D view: its own page and policy; the player and data load only when a person opens it
 if "apps/flexxfiles-workout-log" in PAGES:
     _view = os.path.join(OUT, "apps", "flexxfiles-workout-log", "3d")

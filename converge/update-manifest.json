@@ -47,12 +47,12 @@
       "cadence": "quarterly",
       "paths": ["sources/method/TECH-AINT-GH-SourceSifter-v*.html"],
       "meta_probe": { "file": "html_meta", "names": ["catalogue-version", "catalogue-schema-version"] },
-      "tests": ["builder/test_sourcesifter_add.py", "builder/test_sifter_discovery.py"],
-      "notes": "Embedded omniData JSON; follow in-file AI governance block. Do not rename bookmark folder title (BACKLOG).",
+      "tests": ["builder/test_sourcesifter_add.py", "builder/test_sifter_discovery.py", "builder/test_sifter_agents.py"],
+      "notes": "Embedded omniData JSON; follow in-file AI governance block. The build writes library/free-apps/agents.txt from the same data.",
       "checklist": [
         "Vet new repos via README/licence; never install unvetted code.",
         "Edit script#omniData in the SourceSifter source; bump catalogue-version meta tags.",
-        "Run the two SourceSifter builder tests and the full build."
+        "Run the three SourceSifter builder tests and the full build."
       ]
     },
     {
