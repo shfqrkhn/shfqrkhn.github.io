@@ -1,4 +1,5 @@
 """Globe landing (hub qqz item 77): Today opens on the globe hero with the saved place centred. Built site, Chromium."""
+import json
 import unittest
 
 from builder.browser_harness import ORIGIN, OfflineFiles
@@ -38,6 +39,47 @@ class HubGlobe(OfflineFiles):
         self.assertTrue(page.locator("#hubGlobeLabel").inner_text().startswith("Iqaluit"))
         self.assertEqual(page.locator("#placeForm").count(), 0)
         self.assertIsNone(page.evaluate("()=>localStorage.getItem('hub.place.v1')"))
+
+    def test_globe_tracks_weather_selection_and_clear_across_tabs(self):
+        page = self.page()
+        other = self.tab(beside=page)
+        key = "omn.apps.drizzlediva-weather.v1"
+        toronto = {"id": "yyz", "name": "Toronto", "lat": 43.65, "lon": -79.38}
+        oslo = {"id": "osl", "name": "Oslo", "lat": 59.91, "lon": 10.75}
+        for city in (toronto, oslo):
+            other.evaluate("""([key, city, places]) => localStorage.setItem(key, JSON.stringify({
+                places, activeId: city.id, units: 'c',
+                cache: {[city.id]: {fc: {taken: Date.now(), d: {tz: 'UTC', days: [], current: {temp: 12}}}}}
+            }))""", [key, city, [toronto, oslo]])
+            self.wait(page, "()=>document.querySelector('#hubGlobe').dataset.place===" + json.dumps(city["name"]))
+            self.assertIn(city["name"] + ": 12", page.locator("#wx").inner_text())
+        other.evaluate("key => localStorage.removeItem(key)", key)
+        self.wait(page, "()=>!document.querySelector('#hubGlobe').dataset.place")
+        self.assertEqual(page.locator("#hubGlobeLabel").inner_text(), "Your globe")
+        self.assertTrue(page.locator("#wx").is_hidden())
+
+    def test_demo_is_not_used_as_the_users_place(self):
+        page = self.page()
+        page.evaluate("""() => localStorage.setItem('omn.apps.drizzlediva-weather.v1', JSON.stringify({
+            activeId: 'demo', places: [{id: 'demo', name: 'Example Bay', lat: 0, lon: 0}]
+        }))""")
+        page.reload()
+        self.assertEqual(page.locator("#hubGlobeLabel").inner_text(), "Your globe")
+
+    def test_place_label_survives_missing_canvas(self):
+        page = self.page()
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.add_init_script("HTMLCanvasElement.prototype.getContext = () => null")
+        page.reload()
+        page.evaluate("""() => {
+            localStorage.setItem('hub.place.v1', JSON.stringify({
+                schemaVersion: 1, name: 'Toronto', lat: 43.65, lon: -79.38
+            }));
+            window.dispatchEvent(new Event('pageshow'));
+        }""")
+        self.assertTrue(page.locator("#hubGlobeLabel").inner_text().startswith("Toronto"))
+        self.assertEqual(errors, [])
 
     def test_globe_makes_no_external_requests(self):
         page = self.tab(hub=True)

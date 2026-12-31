@@ -372,7 +372,7 @@ class TrimTuckTools(unittest.TestCase):
 
 
 class IntelInsightResume(unittest.TestCase):
-    """IntelInsight (TrimTuck's evidence workbench) adopts the shared resume kit."""
+    """Browser checks for IntelInsight, TrimTuck's evidence workbench."""
 
     @classmethod
     def setUpClass(cls):
@@ -412,6 +412,21 @@ class IntelInsightResume(unittest.TestCase):
         self.assertGreater(restored["y"], 100)
         self.assertAlmostEqual(restored["y"], min(before, restored["max"]), delta=60)
         self.assertEqual(errors, [])
+
+    def test_map_requires_both_coordinates_but_accepts_zero(self):
+        ctx = self.browser.new_context()
+        self.addCleanup(ctx.close)
+        page = ctx.new_page()
+        page.goto(self.url + "#analysis")
+        page.locator("#mapLabel").fill("Test place")
+        page.locator("#mapLat").fill("0")
+        page.locator("#mapAdd").click()
+        self.assertEqual(page.locator("#mapTable tbody tr").count(), 0)
+        self.assertIn("Enter a place label", page.locator("#status").inner_text())
+        page.locator("#mapLon").fill("0")
+        page.locator("#mapAdd").click()
+        self.assertEqual(page.locator("#mapTable tbody tr").count(), 1)
+        self.assertIn("0, 0", page.locator("#mapTable tbody").inner_text())
 
 
 if __name__ == "__main__":

@@ -39,6 +39,31 @@ class SpatialShell(OfflineFiles):
         transform = page.evaluate("()=>getComputedStyle(document.querySelector('.city-wall')).transform")
         self.assertEqual(transform, "none")
 
+    def test_palette_selection_targets_the_matching_city_tile(self):
+        page = self.page("#city")
+        page.keyboard.press("Control+k")
+        options = page.locator("#palList button")
+        self.assertGreater(options.count(), 1)
+        address = options.nth(1).get_attribute("data-href")
+        page.keyboard.press("ArrowDown")
+        self.assertEqual(page.locator("#cityScene .city-target").get_attribute("href"), address)
+        page.keyboard.press("Escape")
+        self.assertTrue(page.locator("#omnPalette").is_hidden())
+
+    def test_city_details_opens_and_returns_focus_without_navigation(self):
+        page = self.page("#city")
+        tile = page.locator('#cityScene a[href="./apps/tickletodo-tasks/"]')
+        tile.focus()
+        page.locator("#cityPeek").click()
+        peek = page.locator("#appPeek")
+        self.assertTrue(peek.is_visible())
+        self.assertIn("TickleTodo", peek.locator("h2").text_content())
+        self.assertEqual(peek.locator('a[href="./apps/tickletodo-tasks/rootroutine/"]').count(), 1)
+        page.keyboard.press("Escape")
+        self.assertTrue(peek.is_hidden())
+        self.assertTrue(page.locator("#cityPeek").evaluate("el => document.activeElement === el"))
+        self.assertTrue(page.url.endswith("#city"))
+
 
 if __name__ == "__main__":
     unittest.main()

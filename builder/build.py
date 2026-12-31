@@ -767,7 +767,7 @@ tj = json.dumps({k: today[k] for k in ("quotes", "reflections", "meditations", "
 catalog = [dict(id=a["id"], title=a["title"], tagline=a.get("tagline", ""), kind=a["kind"], form=a.get("form", "single"), license=a.get("license", "MIT"), own_pwa=bool(a.get("own_pwa")),
                 address=(a["url"] if a.get("form") == "remote" else "./%s/" % a["dir"]), version=a["version"], sha256=a["sha256"], size=a["size"],
                 topic=a["topic"], sensitive=a["sensitive"], archived=a["archived"], hue=a.get("hue")) for a in apps]
-cj = json.dumps(dict(version=VERSION, apps=catalog, modes=sorted(MODES), stubs=sorted(moved.stubs(MOVES, {a["dir"] for a in apps if a["dir"]})), retired=moved.retired_rows(MOVES, {a["dir"] for a in apps if a["dir"]})), ensure_ascii=False, indent=1).replace("<", "\\u003c")  # no < at all, so no title can open a tag or comment inside the script
+cj = json.dumps(dict(version=VERSION, apps=catalog, modes=sorted(MODES), stubs=sorted(moved.stubs(MOVES, {a["dir"] for a in apps if a["dir"]})), retired=moved.retired_rows(MOVES, {a["dir"] for a in apps if a["dir"]})), ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")  # no < at all, so no title can open a tag or comment inside the script
 # freshness: one authored ledger of meaningful published events (builder/freshness.json), never file times or automated scans.
 # Each event: id (immutable, unique), page (an active, public page id), type (content, course or software), date (UTC publication, YYYY-MM-DD), summary.
 # The hub marks a row for 14 UTC calendar days including the publication day; a future date is not shown until it arrives.
@@ -823,12 +823,14 @@ a.tile:hover{border-color:var(--acc)}
 .city-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,11rem),1fr));gap:12px;transform:rotateX(14deg);transform-style:preserve-3d;margin:0 0 var(--s3)}
 .wtile{position:relative;display:flex;flex-direction:column;gap:6px;min-height:92px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);text-decoration:none;transition:transform .18s ease-out}
 .wtile:hover,.wtile:focus-visible{transform:translateZ(30px)}
+.wtile.city-target{outline:2px solid var(--acc)}.city-wall{transform-origin:var(--city-origin,50%) center}
+#appPeek{max-width:min(32rem,calc(100% - 2rem));background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:var(--r)}
 @media (prefers-reduced-motion: reduce){.city-wall{transform:none}.wtile{transition:none}.wtile:hover,.wtile:focus-visible{transform:none}}
 .omn-pointer{margin:var(--s3) 0 0}.omn-pointer[hidden]{display:none}.omn-pointer h4{margin:0 0 var(--s1);font-size:.95rem}.omn-pointer p{margin:0 0 var(--s1)}
 #omnOfflineRows{list-style:none;margin:0;padding:0}#omnOfflineRows li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px}#omnOfflineRows span{flex:1 1 12rem}#omnOfflineRows button{min-height:44px;min-width:44px;padding:0 12px}
 .omn-more{margin:0 0 var(--s2)}.omn-more p{margin:0;color:var(--mut,inherit)}.omn-more ul{list-style:none;margin:0;padding:0}.omn-more a{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 .omn-app-filter input,.omn-front-filter input{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit}
-.hub-globe-wrap{margin:0 0 var(--s2);border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:var(--s1) var(--s2)}.hub-globe-wrap canvas{width:100%;height:auto;max-height:300px;display:block}#hubGlobeLabel{margin:var(--s1) 0 0;font-weight:600}
+.hub-globe-wrap{margin:0 0 var(--s2);border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:var(--s1) var(--s2)}.hub-globe-wrap canvas{width:100%;height:auto;max-height:300px;display:block}.hub-globe-wrap canvas[hidden]{display:none}#hubGlobeLabel{margin:var(--s1) 0 0;font-weight:600}
 :root[data-theme="phosphor-green"]{--bg:#141a0a;--card:#1a230f;--fg:#9fe870;--mut:#6fbf4e;--line:#4b5c33;--acc:#8dff57;--on-acc:#141a0a;color-scheme:dark}
 :root[data-theme="phosphor-amber"]{--bg:#1a1206;--card:#241809;--fg:#ffb454;--mut:#d98c3a;--line:#6b4d2a;--acc:#ffc46b;--on-acc:#1a1206;color-scheme:dark}
 .hub-status{padding:2px var(--s3) 6px;font-size:.85rem;color:var(--mut)}
@@ -968,14 +970,21 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
    if(!e){if(f)f.parentNode.removeChild(f);return}if(!f){f=document.createElement("span");f.className="fr";r.querySelector(".tx").appendChild(f)}f.textContent=L[e[1]];f.title=e[3]})}
  mark();document.addEventListener("visibilitychange",function(){if(!document.hidden)mark()})})();
 
-(function(){var p=$("wx");if(!p||typeof localStorage==="undefined")return;
- function show(){var line="";try{var s=JSON.parse(localStorage.getItem("omn.apps.drizzlediva-weather.v1")),at=s.places.filter(function(x){return x.id===s.activeId})[0],
+var WEATHER_KEY="omn.apps.drizzlediva-weather.v1";
+function weatherPlace(s){return s&&Array.isArray(s.places)&&s.places.find(function(p){return p&&p.id===s.activeId&&p.id!=="demo"})}
+function refreshOnReturn(update,keys){
+ addEventListener("pageshow",update);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)update()});
+ addEventListener("storage",function(e){if(e.key===null||keys.indexOf(e.key)!==-1)update()});
+}
+(function(){var p=$("wx");if(!p)return;
+ function show(){var line="";try{var s=JSON.parse(localStorage.getItem(WEATHER_KEY)),at=weatherPlace(s),
    fc=s.cache[at.id].fc,age=Date.now()-fc.taken,day=new Intl.DateTimeFormat("en-CA",{timeZone:fc.d.tz}).format(new Date()),
    d=fc.d.days.filter(function(x){return x.date===day})[0],
    t=function(c){return typeof c==="number"?Math.round(s.units==="f"?c*1.8+32:c)+"\u00b0":""},now=t(fc.d.current.temp);
    if(age>=0&&age<108e5&&at.name&&now){line=at.name+": "+now+" when last checked";if(d&&t(d.hi)&&t(d.lo))line+=", high "+t(d.hi)+", low "+t(d.lo)}}catch(e){line=""}
   if(line){var a=p.firstChild||p.appendChild(document.createElement("a"));a.href="./apps/drizzlediva-weather/";a.textContent=line}p.hidden=!line}
- show();document.addEventListener("visibilitychange",function(){if(!document.hidden)show()});window.addEventListener("pageshow",show)})();
+ show();refreshOnReturn(show,[WEATHER_KEY])})();
 @@MOVED_PINS@@
 
 (function(){var YK="hub.yours.v1",MAX=12,sec=$("yours"),rows=$("yoursRows");if(!sec||!rows||typeof localStorage==="undefined")return;
@@ -1174,11 +1183,14 @@ document.addEventListener("keydown",function(e){
    plist.appendChild(b);
   });
   pempty.hidden=rows.length>0;
+  markSel(sel);
  }
  function markSel(i){
+  $("palPeek").disabled=!rows.length;
   if(!rows.length)return;
   sel=((i%rows.length)+rows.length)%rows.length;
   [].forEach.call(plist.querySelectorAll("button"),function(b,j){b.className=j===sel?"sel":"";b.setAttribute("aria-selected",j===sel?"true":"false")});
+  targetCity(rows[sel].a);
  }
  function openPal(){
   opener=document.activeElement;savedQ=inp.value||"";
@@ -1230,6 +1242,33 @@ document.addEventListener("keydown",function(e){
  }
  /* city wall from the Apps tiles */
  var scene=document.getElementById("cityScene");
+ var towers=new Map(), selected=null, peek=$("appPeek"), peekOpener=null;
+ function targetCity(link){
+  var tower=towers.get(link.dataset.id);
+  if(!tower||tower===selected)return;
+  if(selected){selected.classList.remove("city-target");selected.parentElement.style.removeProperty("--city-origin")}
+  selected=tower;tower.classList.add("city-target");
+  var wall=tower.parentElement, position=[].indexOf.call(wall.children,tower);
+  wall.style.setProperty("--city-origin",(100*(position+.5)/wall.children.length)+"%");
+ }
+ function openPeek(link,opener){
+  if(!link||!peek.showModal||peek.open)return;
+  peekOpener=opener;
+  $("peekTitle").textContent=link.querySelector(".nm").textContent;
+  $("peekBlurb").textContent=link.title;
+  var list=$("peekModes"), prefix=link.getAttribute("href").slice(2);
+  list.textContent="";
+  if(link.target!=="_blank"){
+   JSON.parse($("catalogData").textContent).modes.forEach(function(route){
+    if(!route.startsWith(prefix))return;
+    var li=document.createElement("li"), a=document.createElement("a");
+    a.href="./"+route+"/";
+    var name=route.split("/").pop().replace(/-/g," ");
+    a.textContent=name.charAt(0).toUpperCase()+name.slice(1);li.appendChild(a);list.appendChild(li);
+   });
+  }
+  peek.showModal();
+ }
  if(scene){
   [].forEach.call(document.querySelectorAll("#panel-apps .groups details.sec"),function(sec){
    var h=sec.querySelector("h2");if(!h)return;
@@ -1240,24 +1279,41 @@ document.addEventListener("keydown",function(e){
    var wall=document.createElement("div");wall.className="city-wall";
    tiles.forEach(function(a){
     var c=a.cloneNode(true);c.className=c.className.replace(/\btile\b/,"wtile");
-    wall.appendChild(c);
+    wall.appendChild(c);towers.set(c.dataset.id,c);
    });
    dist.appendChild(wall);scene.appendChild(dist);
   });
+  if(towers.size)targetCity(towers.values().next().value);
  }
+ $("cityPeek").addEventListener("click",function(){openPeek(selected,this)});
+ $("palPeek").addEventListener("click",function(){openPeek(rows[sel]&&rows[sel].a,this)});
+ $("closePeek").addEventListener("click",function(){peek.close()});
+ peek.addEventListener("close",function(){if(peekOpener)peekOpener.focus()});
+ document.addEventListener("focusin",function(e){
+  var link=e.target.closest&&e.target.closest("a.tile[data-id],a.wtile[data-id]");
+  if(link)targetCity(link);
+ });
+ document.addEventListener("keydown",function(e){
+  var link=e.target.closest&&e.target.closest("a.tile[data-id],a.wtile[data-id]");
+  if(link&&e.key==="ArrowRight"&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();openPeek(link,link)}
+ });
 })();
 /* globe hero */
 (function(){
  var cv=$("hubGlobe"), lab=$("hubGlobeLabel");
- if(!cv||!cv.getContext||!lab)return;
+ if(!cv||!lab)return;
+ var PLACE_KEY="hub.place.v1";
+ function validPlace(p){
+  return p&&typeof p.name==="string"&&p.name.trim()&&Number.isFinite(p.lat)&&Math.abs(p.lat)<=90&&Number.isFinite(p.lon)&&Math.abs(p.lon)<=180;
+ }
  function resolvePlace(){
-  try{var s=JSON.parse(localStorage.getItem("hub.place.v1")||"null");
-   if(s&&s.schemaVersion===1&&typeof s.name==="string"&&s.name&&typeof s.lat==="number"&&typeof s.lon==="number"&&s.lat>=-90&&s.lat<=90&&s.lon>=-180&&s.lon<=180)return s}catch(e){}
-  try{var ds=JSON.parse(localStorage.getItem("omn.apps.drizzlediva-weather.v1")||"null"),at=ds&&ds.places.filter(function(x){return x.id===ds.activeId})[0];
-   if(at&&typeof at.name==="string"&&at.name&&typeof at.lat==="number"&&typeof at.lon==="number"&&at.lat>=-90&&at.lat<=90&&at.lon>=-180&&at.lon<=180)return{name:at.name,lat:at.lat,lon:at.lon}}catch(e){}
+  try{var s=JSON.parse(localStorage.getItem(PLACE_KEY));
+   if(validPlace(s)&&s.schemaVersion===1)return s}catch(e){}
+  try{var at=weatherPlace(JSON.parse(localStorage.getItem(WEATHER_KEY)));
+   if(validPlace(at))return at}catch(e){}
   return null;
  }
- var place=resolvePlace();
+ var place;
  var LAND=[
   [[-168,66],[-140,70],[-92,80],[-80,73],[-68,58],[-75,37],[-81,30],[-97,21],[-90,14],[-106,21],[-117,33],[-124,46],[-152,59]],
   [[-79,9],[-68,11],[-55,6],[-44,-3],[-35,-8],[-40,-23],[-49,-30],[-58,-39],[-65,-45],[-68,-54],[-73,-46],[-80,0]],
@@ -1266,9 +1322,10 @@ document.addEventListener("keydown",function(e){
  function inside(a,b,p){var c=false;for(var i=0,j=p.length-1;i<p.length;j=i++){var u=p[i][0],v=p[i][1],x=p[j][0],y=p[j][1];if(((v>b)!==(y>b))&&(a<(x-u)*(b-v)/(y-v)+u))c=!c}return c}
  var DOTS=[];
  for(var la=-66;la<=80;la+=3)for(var lo=-180;lo<180;lo+=3){if(la<=-66){DOTS.push([lo,la]);continue}for(var q of LAND)if(inside(lo,la,q)){DOTS.push([lo,la]);break}}
- var ctx=cv.getContext("2d"), W=cv.width, H=cv.height, CX=W/2, CY=H/2, R=Math.min(W,H)/2-8, D2R=Math.PI/180;
- var clon=place?place.lon:-30, clat=place?place.lat:22;
+ var ctx=cv.getContext&&cv.getContext("2d"), W=cv.width, H=cv.height, CX=W/2, CY=H/2, R=Math.min(W,H)/2-8, D2R=Math.PI/180;
+ var clon,clat;
  function draw(){
+  if(!ctx)return;
   ctx.clearRect(0,0,W,H);
   ctx.fillStyle="#1d3d5a";ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.fill();
   ctx.save();ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.clip();
@@ -1285,9 +1342,16 @@ document.addEventListener("keydown",function(e){
   if(z<=0.02)return null;
   return [CX+R*Math.cos(ph)*Math.sin(dl), CY-R*(Math.sin(ph)*Math.cos(pc)-Math.cos(ph)*Math.sin(pc)*Math.cos(dl))];
  }
- if(place){lab.textContent=place.name+" — your place, centred";cv.dataset.place=place.name}
- addEventListener("pageshow",function(){var np=resolvePlace();if(np&&(!place||np.name!==place.name||np.lat!==place.lat||np.lon!==place.lon)){place=np;clon=place.lon;clat=place.lat;lab.textContent=place.name+" — your place, centred";cv.dataset.place=place.name;draw()}});
- cv.dataset.motion="still"; draw();
+ function refresh(){
+  var next=resolvePlace();
+  if(next===place||next&&place&&next.name===place.name&&next.lat===place.lat&&next.lon===place.lon)return;
+  place=next;clon=place?place.lon:-30;clat=place?place.lat:22;
+  lab.textContent=place?place.name+(ctx?" — your place, centred":""):"Your globe";
+  if(place)cv.dataset.place=place.name;else delete cv.dataset.place;
+  draw();
+ }
+ if(!ctx)cv.hidden=true;
+ cv.dataset.motion="still";refresh();refreshOnReturn(refresh,[PLACE_KEY,WEATHER_KEY]);
 })();
 /* phosphor + status */
 (function(){
@@ -1473,14 +1537,15 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<section class="omn-panel" id="panel-today">\n'
  '<label class="omn-front-filter" for="todayFilter"><span class="vh">Filter apps</span>'
  '<input id="todayFilter" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Filter apps — or press Ctrl+K" aria-controls="omnAppGroups"></label>\n'
- '<section class="hub-globe-wrap" aria-label="Your place on Earth"><canvas id="hubGlobe" width="640" height="420" role="img" aria-label="Globe centred on your saved place"></canvas><p id="hubGlobeLabel">Your globe</p></section>\n'
+ '<section class="hub-globe-wrap" aria-label="Your place on Earth"><canvas id="hubGlobe" width="640" height="420" role="img" aria-labelledby="hubGlobeLabel"></canvas><p id="hubGlobeLabel">Your globe</p></section>\n'
  '@@TODAY@@\n@@YOURS@@\n</section>\n'
  '<section class="omn-panel" id="panel-apps" hidden>\n'
  '<label class="omn-app-filter" for="appFilter"><span class="vh">Filter apps</span>'
  '<input id="appFilter" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Filter by name" aria-controls="omnAppGroups"></label>\n'
  '<div class="omn-more" id="omnMore" hidden></div>\n'
  '<div class="groups" id="omnAppGroups">%s</div>\n%s\n</section>\n'
- '<section class="omn-panel" id="panel-city" hidden>\n<h2 class="omn-title">City</h2>\n<div class="city-scene" id="cityScene"></div>\n</section>\n'
+ '<section class="omn-panel" id="panel-city" hidden>\n<h2 class="omn-title">City</h2>\n<button type="button" class="omn-theme-btn" id="cityPeek">Selected app details</button><div class="city-scene" id="cityScene"></div>\n</section>\n'
+ '<dialog id="appPeek" aria-labelledby="peekTitle"><h2 id="peekTitle"></h2><p id="peekBlurb"></p><ul id="peekModes"></ul><button type="button" class="omn-theme-btn" id="closePeek" autofocus>Close</button></dialog>\n'
  '<section class="omn-panel" id="panel-settings" hidden>\n<h2 class="omn-title">Settings</h2>\n'
  '<div class="omn-settings-block" id="omnPointers"><h3 id="omnPointersTitle" tabindex="-1">Pocket Pointers</h3>\n'
  '<p>Install, keep and move what you do here.</p>\n'
@@ -1501,6 +1566,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<input id="palInput" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Apps, modes and Library — try trim or radio">'
  '<div id="palList" role="listbox" aria-label="Matching apps"></div>'
  '<p id="palEmpty" role="status" hidden>No apps match — clear search</p>'
+ '<button type="button" class="omn-theme-btn" id="palPeek">Selected app details</button>'
  '<p class="pal-hint">↑↓ move · ↵ open · esc close · everything stays on this device</p>'
  '</div>\n'
  '</main>\n'
@@ -1618,7 +1684,7 @@ if any(a.get("form", "single") == "bundle" for a in ship):
             ],
         ),
         ensure_ascii=False,
-        indent=1,
+        separators=(",", ":"),
     ).replace("<", "\\u003c")
     _hubp = os.path.join(OUT, "index.html")
     _hub = open(_hubp, encoding="utf-8").read()
