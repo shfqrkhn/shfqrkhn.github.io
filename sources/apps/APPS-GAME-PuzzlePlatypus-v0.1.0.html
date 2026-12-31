@@ -258,8 +258,12 @@ input.txt{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padd
   </main>
 </div>
 <script>
+@@RESUME@@
+</script>
+<script>
 (function () {
   "use strict";
+  if (window.OmnevumResume) OmnevumResume.attach("puzzleplatypus");
   var STORE = "omn.games.puzzleplatypus.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
   var SVG = "http://www.w3.org/2000/svg";
   var CLUES = { easy: 40, medium: 32, hard: 25 };
