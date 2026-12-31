@@ -717,8 +717,8 @@ for gid, gtitle, gtopics, gic in GROUPS:
         )
     if rows_html:
         main.append(
-            '<details class="sec grp" open data-s="%s"><summary><span class="sic" style="--h:%d">%s</span><h2>%s</h2>%s</summary><ul class="rows" role="list">%s</ul></details>'
-            % (gid, HUE[gic], tsvg(TMAP["groups"][gic]), E(gtitle), CHEV, rows_html)
+            '<details class="sec grp" id="grp-%s" open data-s="%s"><summary><span class="sic" style="--h:%d">%s</span><h2>%s</h2>%s</summary><ul class="rows" role="list">%s</ul></details>'
+            % (gid, gid, HUE[gic], tsvg(TMAP["groups"][gic]), E(gtitle), CHEV, rows_html)
         )
 arch_items = sorted((a for a in apps if a["archived"]), key=byname)
 ARCH_IC = UI("archive")
@@ -816,6 +816,8 @@ a.tile:hover{border-color:var(--acc)}
 .omn-today{max-width:none;margin:0 0 var(--s1);padding:var(--s1) var(--s3)}
 .omn-today .wx{margin:0}.omn-today .wx[hidden]{display:none}.omn-today .wx a{display:flex;align-items:center;min-height:44px;color:inherit;overflow-wrap:anywhere}
 .omn-app-filter,.omn-front-filter{display:block;margin:0 0 var(--s2)}
+.omn-chips{display:flex;gap:var(--s1);flex-wrap:wrap;margin:0 0 var(--s2)}
+.omn-chips a{min-height:44px;display:flex;align-items:center;padding:6px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);text-decoration:none;font-weight:600}
 .omn-pointer{margin:var(--s3) 0 0}.omn-pointer[hidden]{display:none}.omn-pointer h4{margin:0 0 var(--s1);font-size:.95rem}.omn-pointer p{margin:0 0 var(--s1)}
 #omnOfflineRows{list-style:none;margin:0;padding:0}#omnOfflineRows li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px}#omnOfflineRows span{flex:1 1 12rem}#omnOfflineRows button{min-height:44px;min-width:44px;padding:0 12px}
 .omn-more{margin:0 0 var(--s2)}.omn-more p{margin:0;color:var(--mut,inherit)}.omn-more ul{list-style:none;margin:0;padding:0}.omn-more a{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
@@ -1140,6 +1142,9 @@ document.addEventListener("keydown",function(e){
    var sec=a.closest("section,details"), lab=sec?(sec.querySelector("h2,h3,summary")||{}).textContent:"";
    rows.push({a:a,label:((nm&&nm.textContent)||a.getAttribute("href")||"").trim(),group:(lab||"").trim()});
   });
+  var pinOrder=[];
+  try{var ys=JSON.parse(localStorage.getItem("hub.yours.v1")||"null");if(ys&&Array.isArray(ys.pins))pinOrder=ys.pins.filter(function(x){return typeof x==="string"})}catch(e){}
+  rows.sort(function(a,b){var ia=pinOrder.indexOf(a.a.getAttribute("data-id")),ib=pinOrder.indexOf(b.a.getAttribute("data-id"));if(ia<0&&ib<0)return 0;if(ia<0)return 1;if(ib<0)return -1;return ia-ib});
   rows=rows.slice(0,8); sel=0;
   plist.textContent="";
   var lastGroup=null;
@@ -1148,7 +1153,7 @@ document.addEventListener("keydown",function(e){
    var b=document.createElement("button");b.type="button";b.setAttribute("role","option");b.dataset.href=r.a.getAttribute("href");
    if(i===sel)b.className="sel";
    var nm=document.createElement("span");nm.textContent=r.label;b.appendChild(nm);
-   b.addEventListener("click",function(){r.a.click()});
+   b.addEventListener("click",function(){inp.value=pin.value;inp.dispatchEvent(new Event("input",{bubbles:true}));r.a.click()});
    b.addEventListener("mouseenter",function(){markSel(i)});
    plist.appendChild(b);
   });
@@ -1186,6 +1191,21 @@ document.addEventListener("keydown",function(e){
   if(e.key!=="/"||e.ctrlKey||e.metaKey||e.altKey||typing)return;
   e.preventDefault(); syncToApps(true);
  });
+ /* group jump chips: built from the groups themselves, one tap to a section */
+ var groupsEl=document.getElementById("omnAppGroups");
+ if(groupsEl){
+  var nav=document.createElement("nav");nav.className="omn-chips";nav.setAttribute("aria-label","Jump to group");
+  [].forEach.call(groupsEl.querySelectorAll("details.sec[data-s]"),function(sec){
+   var h=sec.querySelector("h2");if(!h)return;
+   var a=document.createElement("a");a.className="chip";a.href="#"+(sec.id||"grp-"+sec.getAttribute("data-s"));a.textContent=h.textContent.trim().replace(/\s*\(\d+\)\s*$/,"");
+   a.addEventListener("click",function(){
+    if(inp.value){inp.value="";if(front)front.value="";inp.dispatchEvent(new Event("input",{bubbles:true}))}
+    sec.open=true;
+   });
+   nav.appendChild(a);
+  });
+  if(nav.childNodes.length)groupsEl.parentNode.insertBefore(nav,groupsEl);
+ }
 })();
 /* iPhone and iPad have no install prompt, so they get the steps; iPadOS says it is a Mac but has touch */
 var installed=navigator.standalone===true||!!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);

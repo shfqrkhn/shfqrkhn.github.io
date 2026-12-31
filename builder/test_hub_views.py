@@ -84,6 +84,53 @@ class HubViews(OfflineFiles):
         size = (Path(__file__).resolve().parents[1] / "site" / "index.html").stat().st_size
         self.assertLessEqual(size, 150_000, f"hub shell is {size} bytes; budget 150000 (see hub plan Task 8)")
 
+    def test_group_chips_jump_to_sections(self):
+        page = self.page("#apps")
+        chips = page.locator(".omn-chips a")
+        self.assertGreaterEqual(chips.count(), 4)
+        page.locator(".omn-chips a", has_text="Health and Habits").click()
+        self.wait(page, "()=>{const s=document.querySelector('.groups details[data-s=\"health-habits\"]'); if(!s) return false; const r=s.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight && !s.hidden}")
+
+    def test_pinned_app_ranks_first_in_quick_find(self):
+        page = self.page()
+        page.evaluate("()=>localStorage.setItem('hub.yours.v1', JSON.stringify({schemaVersion:1,pins:['trimtuck-tools'],recent:[]}))")
+        page.keyboard.press("Control+k")
+        self.wait(page, "()=>!document.getElementById('omnPalette').hidden")
+        page.keyboard.type("t")
+        self.wait(page, "()=>document.querySelectorAll('#palList button').length > 1")
+        first = page.locator("#palList button").first.inner_text()
+        self.assertIn("trimtuck", first.lower())
+
+    def test_keyboard_journey_320px_restores_search_and_focus(self):
+        page = self.page(width=320)
+        page.keyboard.press("Control+k")
+        self.wait(page, "()=>document.activeElement.id==='palInput'")
+        page.keyboard.type("trimtuck")
+        self.wait(page, "()=>[...document.querySelectorAll('#palList button')].some(b=>b.textContent.toLowerCase().includes('trimtuck'))")
+        page.keyboard.press("Enter")
+        page.wait_for_url("**trimtuck-tools/**")
+        page.go_back()
+        self.wait(page, "()=>!document.getElementById('panel-apps').hidden && document.getElementById('appFilter').value==='trimtuck'")
+        self.wait(page, "()=>document.activeElement && document.activeElement.getAttribute && (document.activeElement.getAttribute('href')||'').includes('trimtuck-tools')")
+        href = page.evaluate("()=>document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('href')")
+        self.assertIn("trimtuck-tools", href or "")
+        page.evaluate("()=>{document.documentElement.style.fontSize='32px'}")
+        page.wait_for_timeout(150)
+        self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 320)
+
+    def test_hub_makes_no_external_requests(self):
+        page = self.tab(hub=True)
+        seen = []
+        page.on("request", lambda r: seen.append(r.url))
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.goto(ORIGIN + "/")
+        self.wait(page, "()=>!!document.getElementById('appFilter')")
+        page.keyboard.press("Control+k")
+        page.keyboard.type("tri")
+        self.wait(page, "()=>document.querySelectorAll('#palList button').length > 0")
+        bad = [u for u in seen if not u.startswith(ORIGIN) and not u.startswith(("data:", "blob:"))]
+        self.assertEqual(bad, [])
+
     def test_typed_address_change_switches_the_view(self):
         page = self.page()
         page.evaluate("location.hash='settings'")

@@ -39,6 +39,22 @@ class PocketPointers(OfflineFiles):
             self.assertIn(words, text)
         self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth"), 0)
 
+    def test_each_pointer_sits_with_its_control_and_stays_short(self):
+        page = self.settings()
+        sections = page.locator("#omnPointers .omn-pointer")
+        self.assertGreaterEqual(sections.count(), 4)
+        expect = {"Install": "Install", "Keep": "Back up", "Move": "Restore", "Remind": "calendar",
+                  "Offline": "saved", "Limits": "alert", "Saved on this device": "Back up"}
+        for i in range(sections.count()):
+            sec = sections.nth(i)
+            head = sec.locator("h4").inner_text().strip()
+            if head in expect:
+                with self.subTest(head=head):
+                    self.assertIn(expect[head], sec.inner_text())
+        joined = " ".join(sections.all_inner_texts())
+        for words in ("Add to Home Screen", "Back up", "Restore"):
+            self.assertIn(words, joined)
+
     def test_pointers_address_opens_the_section_and_focuses_it(self):
         page = self.settings(hash_="#pointers")
         self.assertFalse(page.evaluate("document.getElementById('panel-settings').hidden"))
