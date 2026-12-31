@@ -128,6 +128,29 @@ class TripTapir(unittest.TestCase):
         self.assertIn("Kite", self.values("#packItems input[type=text]"))
         self.assertFalse(self.page.locator("#packItems input[type=checkbox]:checked").count())
 
+    def test_packing_progress(self):
+        self.make_list()
+        total = len(self.values("#packItems input[type=text]"))
+        self.assertGreater(total, 1)
+        self.assertEqual(self.page.inner_text("#packProgress"), "0 of %d packed." % total)
+        self.page.locator("#packItems input[type=checkbox]").first.check()
+        self.assertEqual(self.page.inner_text("#packProgress"), "1 of %d packed." % total)
+
+    def test_resume_restores_scroll_after_reload(self):
+        self.page.evaluate("()=>window.scrollTo(0, 1000000000)")
+        self.page.wait_for_timeout(450)
+        before = self.page.evaluate("()=>window.scrollY")
+        self.assertGreater(before, 100)
+        saved = self.page.evaluate("()=>JSON.parse(localStorage.getItem('omn.resume.triptapir.v1')||'null')")
+        self.assertIsNotNone(saved)
+        self.assertEqual(saved["schemaVersion"], 1)
+        self.assertAlmostEqual(saved["y"], before, delta=60)
+        self.page.reload()
+        self.page.wait_for_timeout(400)
+        after = self.page.evaluate("()=>window.scrollY")
+        self.assertGreater(after, 100)
+        self.assertAlmostEqual(after, before, delta=60)
+
     def test_steps(self):
         self.tab("Steps")
         self.page.select_option("#template", "Plan a trip")
