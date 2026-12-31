@@ -42,12 +42,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 <!-- App rules: one file; no network unless the app needs it; no personal data; home link first; short words plus icons; offline only where it suits the app.
      Keep the home link pointing one folder up (the first link below). The site build rewrites it for the deeper folder. -->
 <div class="wrap narrow">
-  <div class="ph">
+  <header class="ph">
     <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
     <h1>SquatSquirrel</h1>
     <button class="ib" id="export" type="button" aria-label="Save a copy" title="Save a copy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button>
     <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
-  </div>
+  </header>
   <main id="main" tabindex="-1" class="page">
     <p class="note">Runs, food and health log. Saved on this device only.</p>
     <nav class="modes" aria-label="Parts">
@@ -87,7 +87,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <p><a id="offLink" target="_blank" rel="noopener noreferrer" hidden>Look up this barcode on Open Food Facts</a></p>
       <p><button class="btn" type="button" id="offAsk" hidden>Look it up here (asks Open Food Facts)</button></p>
       <div id="offFound" aria-live="polite"></div>
-      <p class="note">The link opens Open Food Facts, a public database that anyone can edit, so check it against the label. This page fetches nothing from it.</p>
+      <p class="note">The link opens Open Food Facts, a public database that anyone can edit, so check it against the label. Only Look it up here fetches from it, and only when you tap it.</p>
       <div class="fields">
         <label>Meal <input id="mealName" type="text" maxlength="200"></label>
         <label>Calories (kcal, optional) <input id="kcal" type="number" min="0" max="20000" step="any" inputmode="decimal"></label>
@@ -328,8 +328,14 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   function removeButton(label, list, item) {
     var x = el("button", "×", "btn"); x.type = "button"; x.setAttribute("aria-label", "Remove " + label);
     x.addEventListener("click", function () {
+      var pos = data[list].indexOf(item); if (pos < 0) return;
       if (!confirm("Remove " + label + "?")) return;
-      if (commit(function () { data[list].splice(data[list].indexOf(item), 1); })) paint();
+      if (commit(function () { data[list].splice(pos, 1); })) {
+        paint();
+        var btns = $(list === "meals" ? "meals" : "entries").querySelectorAll("li > button");
+        var next = btns.length ? btns[Math.min(pos, btns.length - 1)] : $(list === "meals" ? "mealName" : "hName");
+        if (next) next.focus();
+      }
     });
     return x;
   }
@@ -400,9 +406,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     paintLink();
     var code = typed(), mine = BARCODE.test(code) ? data.meals.filter(function (m) { return m.barcode === code; }) : [];
     if (!mine.length) return;
-    var m = mine[mine.length - 1];
-    $("mealName").value = m.name; $("kcal").value = m.kcal === null ? "" : m.kcal; $("protein").value = m.protein === null ? "" : m.protein;
-    say("Filled in from your own earlier entry. Check it before adding.");
+    var m = mine[mine.length - 1], filled = 0;
+    if (!$("mealName").value) { $("mealName").value = m.name; filled++; }
+    if (!$("kcal").value && m.kcal !== null) { $("kcal").value = m.kcal; filled++; }
+    if (!$("protein").value && m.protein !== null) { $("protein").value = m.protein; filled++; }
+    say(filled ? "Filled empty fields from your own earlier entry. Check it before adding."
+      : "Earlier entry for this barcode found; your typed fields are kept.");
   }
   function scan() {
     var file = $("scan").files[0]; if (!file) return;
@@ -478,7 +487,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   }
   function paint() { paintPlan(); paintFood(); paintHealth(); }
   function enter(ids, button) { ids.forEach(function (id) { $(id).addEventListener("keydown", function (e) { if (e.key === "Enter") $(button).click(); }); }); }
-  all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { say(""); show(b.getAttribute("data-tab")); }); });
+  all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { var t = b.getAttribute("data-tab"); say(""); show(t); try { history.replaceState(null, "", t === "run" ? location.pathname + location.search : "#" + t); } catch (e) {} }); });
   $("make").addEventListener("click", makePlan);
   $("goal").addEventListener("change", function () { $("before").textContent = GOALS[$("goal").value].before; });
   $("ics").addEventListener("click", calendar);
@@ -534,7 +543,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     ["start", "mealDate", "hDate"].forEach(function (id) { if ($(id).value === today) $(id).value = now; });
     today = now; paintFood();
   });
-  paintLook(); show("run"); $("start").value = $("mealDate").value = $("hDate").value = today; data = load(); paint();
+  paintLook(); var initTab = location.hash.slice(1); show(["run", "food", "health"].indexOf(initTab) >= 0 ? initTab : "run"); $("start").value = $("mealDate").value = $("hDate").value = today; data = load(); paint(); window.addEventListener("hashchange", function () { var h = location.hash.slice(1); if (["run", "food", "health"].indexOf(h) >= 0) show(h); });
 })();
 </script>
 </body>
