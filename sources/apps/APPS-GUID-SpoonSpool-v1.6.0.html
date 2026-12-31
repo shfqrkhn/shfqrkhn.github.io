@@ -621,8 +621,12 @@ body.cooking .step p{font-size:1.25rem}
 </dialog>
 
 <script>
+@@RESUME@@
+</script>
+<script>
 (function(){
 'use strict';
+if(window.OmnevumResume)OmnevumResume.attach('spoonspool');
 var APP_VERSION='1.6.0';
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};

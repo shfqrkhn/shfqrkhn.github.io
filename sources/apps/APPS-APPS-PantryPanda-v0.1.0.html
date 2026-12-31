@@ -74,7 +74,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
         <button class="btn main" type="button" id="itemAdd">Add item</button>
       </div>
       <label class="field">Flag "use soon" this many days ahead (0 to 60) <input id="soon" type="number" min="0" max="60" step="1" inputmode="numeric"></label>
-      <p class="note">Soonest date first. A date does not prove food is safe: check the package, and if in doubt throw it out.</p>
+      <p class="note" id="pantryProgress"></p><p class="note">Soonest date first. A date does not prove food is safe: check the package, and if in doubt throw it out.</p>
       <ul class="list" id="pantry"></ul>
       <details id="keeping">
         <summary>Freshness Fortune-Teller: how long does it keep?</summary>
@@ -178,8 +178,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   </main>
 </div>
 <script>
+@@RESUME@@
+</script>
+<script>
 (function () {
   "use strict";
+  if (window.OmnevumResume) OmnevumResume.attach("pantrypanda");
   var STORE = "omn.references.pantrypanda.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
   var PLACES = { cupboard: "Cupboard", fridge: "Fridge", freezer: "Freezer" }, KINDS = { useby: "Use by", best: "Best before" }, SIZES = { jar: 1, card: 1 };
   // id, name, grams per millilitre (typical)
@@ -345,6 +349,8 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       li.appendChild(d); li.appendChild(removeButton("pantry", item.name, data.items, item, paintPantry, "itemName")); box.appendChild(li);
     });
     if (!data.items.length) box.appendChild(el("li", "Nothing listed yet."));
+    var uc = data.items.filter(function (i) { return status(i)[0] === "Use soon"; }).length;
+    $("pantryProgress").textContent = data.items.length ? data.items.length + (data.items.length === 1 ? " item, " : " items, ") + uc + " use soon." : "No items yet.";
   }
   // The value of a date field: "" when empty, null (with a message) when not usable.
   function dateOf(id) {
