@@ -213,8 +213,10 @@ class BreatheBear(unittest.TestCase):
         self.assertFalse(meter.is_visible())
 
     def test_resume_saves_scroll_position(self):
-        self.page.evaluate("()=>{window.scrollTo(0, 1000000000); window.dispatchEvent(new Event('scroll'))}")
-        self.page.clock.fast_forward(300)
+        self.page.set_viewport_size({"width": 390, "height": 400})
+        self.page.evaluate("()=>window.scrollTo(0, 1000000000)")
+        self.assertGreater(self.page.evaluate("()=>window.scrollY"), 100)
+        self.page.evaluate("()=>window.dispatchEvent(new Event('pagehide'))")
         saved = self.page.evaluate("()=>JSON.parse(localStorage.getItem('omn.resume.breathebear.v1')||'null')")
         self.assertIsNotNone(saved)
         self.assertEqual(saved["schemaVersion"], 1)
