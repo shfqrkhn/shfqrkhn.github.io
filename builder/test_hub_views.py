@@ -33,11 +33,16 @@ class HubViews(OfflineFiles):
         page.go_back()
         self.wait(page, "()=>!document.getElementById('panel-apps').hidden")
 
-    def test_front_door_filter_focus_switches_to_apps(self):
+    def test_front_door_filter_focus_stays_on_today_until_typing(self):
         page = self.page()
         self.assertTrue(page.locator("#todayFilter").is_visible())
         page.focus("#todayFilter")
+        page.wait_for_timeout(120)
+        self.assertEqual(page.evaluate("()=>document.activeElement.id"), "todayFilter")
+        self.assertEqual(page.evaluate(OPEN), ["today"])
+        page.keyboard.type("tri")
         self.wait(page, "()=>!document.getElementById('panel-apps').hidden")
+        self.assertEqual(page.evaluate("()=>document.getElementById('appFilter').value"), "tri")
         self.assertEqual(page.evaluate("()=>document.activeElement.id"), "appFilter")
 
     def test_slash_key_opens_filter_from_today(self):
