@@ -84,8 +84,12 @@ input[type=file]{min-height:44px;width:100%;min-width:0}
   <div id="stopbar" hidden><button class="btn" type="button" id="stopall">Stop all sound</button></div>
 </div>
 <script>
+@@RESUME@@
+</script>
+<script>
 (function () {
   "use strict";
+  if (window.OmnevumResume) OmnevumResume.attach("retroreindeer");
   var STORE = "omn.apps.retroreindeer.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
   var CAP = 0.2;              // no sound is ever louder than this share of full scale
   var UP = 1, DOWN = 0.3;     // seconds to fade in and out

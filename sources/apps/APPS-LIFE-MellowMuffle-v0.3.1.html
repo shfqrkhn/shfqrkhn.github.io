@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-laAuaxbXhh+SziPvrCYth4VWOZpjsvX0lhANrWwmoFE=' 'sha256-lnjURSJhyG4siPDN57cSISFRlmbsTbkp3bqgrdKz+xs='; style-src 'sha256-dURYEFwcaQg05v0CloOJzLdwrmIzC0PHm7xPeOEU5Xo='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-laAuaxbXhh+SziPvrCYth4VWOZpjsvX0lhANrWwmoFE=' 'sha256-lnjURSJhyG4siPDN57cSISFRlmbsTbkp3bqgrdKz+xs='; style-src 'sha256-2/ZKj7U1wok04t4uoEANfqgLKTh1L+yUk3JG/sN5zS0='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <meta name="application-version" content="0.3.1">
@@ -50,7 +50,8 @@ ul.list>li .info{flex:1 1 200px;min-width:0}
 ul.list>li .name{font-weight:600;display:block}
 ul.list>li .meta{color:var(--muted);font-size:.9rem;display:block}
 ul.list>li .acts{display:flex;gap:6px;flex-wrap:wrap}
-ul.list>li.is-playing{border-color:var(--accent)}
+ul.list>li.is-playing{border-color:var(--accent);animation:mm-pulse 1.6s ease-in-out infinite}
+@keyframes mm-pulse{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 3px var(--accent)}}
 .form-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
 .field{display:flex;flex-direction:column;gap:4px;flex:1 1 160px;min-width:0}
 .field.small{flex:0 1 120px}
@@ -346,8 +347,12 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 @@BACKUP-CORE@@
 </script>
 <script>
+@@RESUME@@
+</script>
+<script>
 "use strict";
 (function () {
+if (window.OmnevumResume) OmnevumResume.attach("mellowmuffle-radio");
 const VERSION = "0.3.1";
 const SCHEMA = 3;
 const MAX_IMPORT_BYTES = 64 * 1024 * 1024;
