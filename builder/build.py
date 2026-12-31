@@ -720,28 +720,6 @@ for gid, gtitle, gtopics, gic in GROUPS:
             '<details class="sec grp" id="grp-%s" open data-s="%s"><summary><span class="sic" style="--h:%d">%s</span><h2>%s</h2>%s</summary><ul class="rows" role="list">%s</ul></details>'
             % (gid, gid, HUE[gic], tsvg(TMAP["groups"][gic]), E(gtitle), CHEV, rows_html)
         )
-def wtile(a):
-    hue = HUE[a["topic"]]
-    ico = tsvg(TMAP["apps"].get(a["id"], TMAP["ui"]["fallback"]))
-    nm = '<span class="nm">%s</span>' % E(a["title"].partition(" ")[0])
-    if a["form"] == "remote":
-        return ('<a class="wtile ext" href="%s" target="_blank" rel="noopener noreferrer" style="--h:%d" aria-label="%s" data-id="%s"><span class="ic">%s</span>%s</a>'
-                % (E(a["url"]), hue, E(a["title"] + " (opens another site)"), E(a["id"]), ico, nm))
-    return ('<a class="wtile" href="./%s/" style="--h:%d" data-id="%s"><span class="ic">%s</span>%s</a>'
-            % (a["dir"], hue, E(a["id"]), ico, nm))
-
-
-wall = []
-for gid, gtitle, gtopics, gic in GROUPS:
-    witems = sorted((a for a in apps if a["topic"] in gtopics and not a["archived"] and a["kind"] != "courses" and not a["sensitive"]), key=byname)
-    wtiles = "".join(wtile(a) for a in witems)
-    if gid == "learning" and courses_live:
-        wtiles += ('<a class="wtile" href="./library/" style="--h:%d" data-id="course-library"><span class="ic">%s</span>'
-                   '<span class="nm">Library</span></a>'
-                   % (HUE["learning"], tsvg(TMAP["apps"].get("course-library", TMAP["groups"]["learning"]))))
-    if wtiles:
-        wall.append('<section class="city-district" data-s="%s"><h2>%s</h2><div class="city-wall">%s</div></section>' % (gid, E(gtitle), wtiles))
-CITY = "\n".join(wall)
 arch_items = sorted((a for a in apps if a["archived"]), key=byname)
 ARCH_IC = UI("archive")
 archive = ('<details class="sec arch" data-s="archive"><summary><span class="sic" style="--h:220">%s</span><h2>Archive <span class="n">(%d)</span></h2>%s</summary><ul class="rows" role="list">%s</ul></details>'
@@ -841,17 +819,16 @@ a.tile:hover{border-color:var(--acc)}
 .omn-app-filter,.omn-front-filter{display:block;margin:0 0 var(--s2)}
 .omn-chips{display:flex;gap:var(--s1);flex-wrap:wrap;margin:0 0 var(--s2)}
 .omn-chips a{min-height:44px;display:flex;align-items:center;padding:6px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);text-decoration:none;font-weight:600}
-.city-scene{perspective:1200px}
-.city-district h2{font-size:1rem;margin:var(--s2) 0}
+.city-scene{perspective:1200px}.city-district h2{font-size:1rem;margin:var(--s2) 0}
 .city-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,11rem),1fr));gap:12px;transform:rotateX(14deg);transform-style:preserve-3d;margin:0 0 var(--s3)}
 .wtile{display:flex;flex-direction:column;gap:6px;min-height:92px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);text-decoration:none;transition:transform .18s ease-out}
-.wtile .ic{width:32px;height:32px;display:grid;place-items:center}
 .wtile:hover,.wtile:focus-visible{transform:translateZ(30px)}
 @media (prefers-reduced-motion: reduce){.city-wall{transform:none}.wtile{transition:none}.wtile:hover,.wtile:focus-visible{transform:none}}
 .omn-pointer{margin:var(--s3) 0 0}.omn-pointer[hidden]{display:none}.omn-pointer h4{margin:0 0 var(--s1);font-size:.95rem}.omn-pointer p{margin:0 0 var(--s1)}
 #omnOfflineRows{list-style:none;margin:0;padding:0}#omnOfflineRows li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px}#omnOfflineRows span{flex:1 1 12rem}#omnOfflineRows button{min-height:44px;min-width:44px;padding:0 12px}
 .omn-more{margin:0 0 var(--s2)}.omn-more p{margin:0;color:var(--mut,inherit)}.omn-more ul{list-style:none;margin:0;padding:0}.omn-more a{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 .omn-app-filter input,.omn-front-filter input{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit}
+.hub-globe-wrap{margin:0 0 var(--s2);border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:var(--s1) var(--s2)}.hub-globe-wrap canvas{width:100%;height:auto;max-height:300px;display:block}#hubGlobeLabel{margin:var(--s1) 0 0;font-weight:600}
 .omn-palette{position:fixed;inset:auto 12px auto 12px;top:12px;max-width:640px;margin:0 auto;background:var(--card);border:2px solid var(--fg);border-radius:var(--r);padding:var(--s1);z-index:60;color:var(--fg);box-shadow:6px 6px 0 rgba(0,0,0,.35)}
 .omn-palette input{width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit;font-size:1.05rem}
 #palList{display:grid;gap:4px;margin-top:var(--s1)}
@@ -1250,6 +1227,78 @@ document.addEventListener("keydown",function(e){
   });
   if(nav.childNodes.length)groupsEl.parentNode.insertBefore(nav,groupsEl);
  }
+ /* city wall: the same tiles in pseudo-3D, built once from the Apps tiles themselves */
+ var scene=document.getElementById("cityScene");
+ if(scene){
+  [].forEach.call(document.querySelectorAll("#panel-apps .groups details.sec"),function(sec){
+   var h=sec.querySelector("h2");if(!h)return;
+   var tiles=[].slice.call(sec.querySelectorAll("a.tile[href]"));
+   if(!tiles.length)return;
+   var dist=document.createElement("section");dist.className="city-district";dist.setAttribute("data-s",sec.getAttribute("data-s")||"");
+   var hh=document.createElement("h2");hh.textContent=h.textContent.trim().replace(/\s*\(\d+\)\s*$/,"");dist.appendChild(hh);
+   var wall=document.createElement("div");wall.className="city-wall";
+   tiles.forEach(function(a){
+    var c=a.cloneNode(true);c.className=c.className.replace(/\btile\b/,"wtile");
+    wall.appendChild(c);
+   });
+   dist.appendChild(wall);scene.appendChild(dist);
+  });
+ }
+})();
+/* globe hero: your saved place stays centred; unplaced globes turn slowly unless reduced motion */
+(function(){
+ var cv=document.getElementById("hubGlobe"), lab=document.getElementById("hubGlobeLabel");
+ if(!cv||!cv.getContext||!lab)return;
+ var place=null;
+ try{var s=JSON.parse(localStorage.getItem("hub.place.v1")||"null");
+  if(s&&s.schemaVersion===1&&typeof s.name==="string"&&s.name&&typeof s.lat==="number"&&typeof s.lon==="number"&&s.lat>=-90&&s.lat<=90&&s.lon>=-180&&s.lon<=180)place=s}catch(e){}
+ var LAND=[
+  [[-168,66],[-140,70],[-115,68],[-92,80],[-80,73],[-68,58],[-60,52],[-70,42],[-75,37],[-81,30],[-84,30],[-94,29],[-97,21],[-90,14],[-83,9],[-79,8],[-87,16],[-97,17],[-106,21],[-114,29],[-121,36],[-124,46],[-132,55],[-152,59]],
+  [[-79,9],[-68,11],[-55,6],[-44,-3],[-35,-8],[-40,-23],[-49,-30],[-58,-39],[-65,-45],[-68,-54],[-73,-46],[-72,-32],[-70,-18],[-75,-15],[-80,0],[-77,4]],
+  [[-17,15],[-10,31],[-5,35],[10,37],[20,32],[30,31],[34,28],[35,24],[38,20],[40,15],[43,12],[48,11],[51,12],[48,5],[42,-4],[40,-10],[38,-18],[35,-24],[32,-29],[27,-34],[20,-35],[18,-32],[15,-27],[13,-18],[12,-10],[9,-1],[9,4],[4,6],[-3,5],[-8,5],[-13,8]],
+  [[-9,37],[0,51],[8,57],[25,66],[45,68],[75,72],[105,77],[140,72],[170,66],[162,58],[142,50],[129,33],[110,20],[103,2],[98,10],[89,22],[80,15],[77,8],[68,23],[57,27],[48,30],[42,16],[48,14],[58,24],[44,24],[36,28],[27,37],[12,44],[3,43],[-2,37]],
+ ];
+ function inside(lon,lat,poly){var c=false;for(var i=0,j=poly.length-1;i<poly.length;j=i++){var xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];if(((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi)+xi))c=!c}return c}
+ var DOTS=[];
+ for(var la=-66;la<=80;la+=3)for(var lo=-180;lo<180;lo+=3){if(la<=-66){DOTS.push([lo,la]);continue}for(var pi=0;pi<LAND.length;pi++)if(inside(lo,la,LAND[pi])){DOTS.push([lo,la]);break}}
+ var ctx=cv.getContext("2d"), W=cv.width, H=cv.height, CX=W/2, CY=H/2, R=Math.min(W,H)/2-8, D2R=Math.PI/180;
+ var mq=window.matchMedia("(prefers-reduced-motion: reduce)");
+ var clon=place?place.lon:-30, clat=place?place.lat:22, raf=null;
+ function draw(){
+  ctx.clearRect(0,0,W,H);
+  var g=ctx.createRadialGradient(CX-R*.4,CY-R*.45,R*.1,CX,CY,R);
+  g.addColorStop(0,"#2e5a7d");g.addColorStop(.6,"#1d3d5a");g.addColorStop(1,"#0b1826");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.fill();
+  ctx.save();ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.clip();
+  ctx.fillStyle="#7fa184";
+  for(var di=0;di<DOTS.length;di++){var q=proj(DOTS[di][0],DOTS[di][1]);if(q){ctx.fillRect(q[0]-1.6,q[1]-1.6,3.2,3.2)}}
+  var tg=ctx.createLinearGradient(CX-R,0,CX+R,0);
+  tg.addColorStop(0,"rgba(0,0,0,.55)");tg.addColorStop(.45,"rgba(0,0,0,.12)");tg.addColorStop(.75,"rgba(0,0,0,0)");
+  ctx.fillStyle=tg;ctx.fillRect(CX-R,CY-R,R*2,R*2);
+  ctx.restore();
+  ctx.strokeStyle="#7dd3fc";ctx.globalAlpha=.5;ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.stroke();ctx.globalAlpha=1;
+  ctx.strokeStyle="#ffb454";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(CX,CY,26,0,7);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(CX-40,CY);ctx.lineTo(CX-32,CY);ctx.moveTo(CX+32,CY);ctx.lineTo(CX+40,CY);ctx.moveTo(CX,CY-40);ctx.lineTo(CX,CY-32);ctx.moveTo(CX,CY+32);ctx.lineTo(CX,CY+40);ctx.stroke();
+ }
+ function proj(lon,lat){
+  var dl=((lon-clon+540)%360-180)*D2R, ph=lat*D2R, pc=clat*D2R;
+  var z=Math.sin(ph)*Math.sin(pc)+Math.cos(ph)*Math.cos(pc)*Math.cos(dl);
+  if(z<=0.02)return null;
+  return [CX+R*Math.cos(ph)*Math.sin(dl), CY-R*(Math.sin(ph)*Math.cos(pc)-Math.cos(ph)*Math.sin(pc)*Math.cos(dl))];
+ }
+ function applyMode(){
+  var still=mq.matches||!!place;
+  cv.dataset.motion=still?"still":"spin";
+  if(raf){cancelAnimationFrame(raf);raf=null}
+  if(still){draw();return}
+  var step=function(){clon+=0.045;if(clon>180)clon-=360;draw();raf=requestAnimationFrame(step)};
+  raf=requestAnimationFrame(step);
+ }
+ if(place){lab.textContent=place.name+" — your place, centred";cv.dataset.place=place.name}
+ else lab.textContent="Set your place — optional, stays on this device";
+ if(mq.addEventListener)mq.addEventListener("change",applyMode);
+ applyMode();
 })();
 /* iPhone and iPad have no install prompt, so they get the steps; iPadOS says it is a Mac but has touch */
 var installed=navigator.standalone===true||!!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
@@ -1388,13 +1437,14 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<section class="omn-panel" id="panel-today">\n'
  '<label class="omn-front-filter" for="todayFilter"><span class="vh">Filter apps</span>'
  '<input id="todayFilter" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Filter apps — or press Ctrl+K" aria-controls="omnAppGroups"></label>\n'
+ '<section class="hub-globe-wrap" aria-label="Your place on Earth"><canvas id="hubGlobe" width="640" height="420" role="img" aria-label="Globe centred on your saved place"></canvas><p id="hubGlobeLabel">Set your place — optional, stays on this device</p></section>\n'
  '@@TODAY@@\n@@YOURS@@\n</section>\n'
  '<section class="omn-panel" id="panel-apps" hidden>\n'
  '<label class="omn-app-filter" for="appFilter"><span class="vh">Filter apps</span>'
  '<input id="appFilter" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Filter by name" aria-controls="omnAppGroups"></label>\n'
  '<div class="omn-more" id="omnMore" hidden></div>\n'
  '<div class="groups" id="omnAppGroups">%s</div>\n%s\n</section>\n'
- '<section class="omn-panel" id="panel-city" hidden>\n<h2 class="omn-title">City</h2>\n<div class="city-scene">@@CITY@@</div>\n</section>\n'
+ '<section class="omn-panel" id="panel-city" hidden>\n<h2 class="omn-title">City</h2>\n<div class="city-scene" id="cityScene"></div>\n</section>\n'
  '<section class="omn-panel" id="panel-settings" hidden>\n<h2 class="omn-title">Settings</h2>\n'
  '<div class="omn-settings-block" id="omnPointers"><h3 id="omnPointersTitle" tabindex="-1">Pocket Pointers</h3>\n'
  '<p>Install, keep and move what you do here.</p>\n'
@@ -1431,7 +1481,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
      "\n".join(main), archive, VERSION,
      cj, JS)
 present = [k for k in KINDS if any(a["kind"] == k[0] and not a["sensitive"] for a in apps)]
-page = (page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS).replace("@@CITY@@", CITY)
+page = (page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS)
         .replace("@@NAV@@", OMN_NAV_DESK).replace("@@TABS@@", OMN_TABS_MOBILE).replace("@@FRESH@@", fj))
 page = (page.replace("@@EXTRAS@@", hub_extras.settings_html(BRAND["site_url"])).replace("@@DIALOGS@@", hub_extras.DIALOGS))
 page = re.sub(r' data-k="[^"]*"', "", page)  # search is gone, so the tiles carry no search text
