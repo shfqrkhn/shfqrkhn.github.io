@@ -822,7 +822,7 @@ a.tile:hover{border-color:var(--acc)}
 #omnOfflineRows{list-style:none;margin:0;padding:0}#omnOfflineRows li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px}#omnOfflineRows span{flex:1 1 12rem}#omnOfflineRows button{min-height:44px;min-width:44px;padding:0 12px}
 .omn-more{margin:0 0 var(--s2)}.omn-more p{margin:0;color:var(--mut,inherit)}.omn-more ul{list-style:none;margin:0;padding:0}.omn-more a{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 .omn-app-filter input,.omn-front-filter input{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit}
-.hub-globe-wrap{margin:0 0 var(--s2);border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:var(--s1) var(--s2)}.hub-globe-wrap canvas{width:100%;height:auto;max-height:300px;display:block}.hub-globe-wrap canvas[hidden]{display:none}#hubGlobeLabel{margin:var(--s1) 0 0;font-weight:600}
+.hub-globe-wrap{margin:0 0 var(--s2);border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:var(--s1) var(--s2)}.hub-globe-wrap a{display:block;text-decoration:none;color:inherit}.hub-globe-wrap canvas{width:auto;height:auto;max-width:190px;max-height:150px;display:block;margin:0 auto}.hub-globe-wrap canvas[hidden]{display:none}#hubGlobeLabel{margin:var(--s1) 0 0;font-weight:600}
 :root[data-theme="phosphor-green"]{--bg:#141a0a;--card:#1a230f;--fg:#9fe870;--mut:#6fbf4e;--line:#4b5c33;--acc:#8dff57;--on-acc:#141a0a;color-scheme:dark}
 :root[data-theme="phosphor-amber"]{--bg:#1a1206;--card:#241809;--fg:#ffb454;--mut:#d98c3a;--line:#6b4d2a;--acc:#ffc46b;--on-acc:#1a1206;color-scheme:dark}
 .hub-status{padding:2px var(--s3) 6px;font-size:.85rem;color:var(--mut)}
@@ -1253,7 +1253,7 @@ document.addEventListener("keydown",function(e){
  ];
  function inside(a,b,p){var c=false;for(var i=0,j=p.length-1;i<p.length;j=i++){var u=p[i][0],v=p[i][1],x=p[j][0],y=p[j][1];if(((v>b)!==(y>b))&&(a<(x-u)*(b-v)/(y-v)+u))c=!c}return c}
  var DOTS=[];
- for(var la=-66;la<=80;la+=3)for(var lo=-180;lo<180;lo+=3){if(la<=-66){DOTS.push([lo,la]);continue}for(var q of LAND)if(inside(lo,la,q)){DOTS.push([lo,la]);break}}
+ for(var la=-66;la<=80;la+=2)for(var lo=-180;lo<180;lo+=2){if(la<=-66){DOTS.push([lo,la]);continue}for(var q of LAND)if(inside(lo,la,q)){DOTS.push([lo,la]);break}}
  var ctx=cv.getContext&&cv.getContext("2d"), W=cv.width, H=cv.height, CX=W/2, CY=H/2, R=Math.min(W,H)/2-8, D2R=Math.PI/180;
  var clon,clat;
  function draw(){
@@ -1468,7 +1468,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<section class="omn-panel" id="panel-today">\n'
  '<label class="omn-front-filter" for="todayFilter"><span class="vh">Filter apps</span>'
  '<input id="todayFilter" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Filter apps — or press Ctrl+K" aria-controls="omnAppGroups"></label>\n'
- '<section class="hub-globe-wrap" aria-label="Your place on Earth"><canvas id="hubGlobe" width="640" height="420" role="img" aria-labelledby="hubGlobeLabel"></canvas><p id="hubGlobeLabel">Your globe</p></section>\n'
+ '<section class="hub-globe-wrap" aria-label="Your place on Earth"><a href="./apps/drizzlediva-weather/"><canvas id="hubGlobe" width="640" height="420" role="img" aria-labelledby="hubGlobeLabel"></canvas><p id="hubGlobeLabel">Your globe</p></a></section>\n'
  '@@TODAY@@\n@@YOURS@@\n</section>\n'
  '<section class="omn-panel" id="panel-apps" hidden>\n'
  '<label class="omn-app-filter" for="appFilter"><span class="vh">Filter apps</span>'
@@ -1515,6 +1515,8 @@ present = [k for k in KINDS if any(a["kind"] == k[0] and not a["sensitive"] for 
 page = (page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS)
         .replace("@@NAV@@", OMN_NAV_DESK).replace("@@TABS@@", OMN_TABS_MOBILE).replace("@@FRESH@@", fj))
 page = (page.replace("@@EXTRAS@@", hub_extras.settings_html(BRAND["site_url"])).replace("@@DIALOGS@@", hub_extras.DIALOGS))
+if not any(a.get("id") == "drizzlediva-weather" for a in apps):
+    page = page.replace('<a href="./apps/drizzlediva-weather/">', '<a href="./">')  # minimal/isolated builds without the weather app
 page = re.sub(r' data-k="[^"]*"', "", page)  # search is gone, so the tiles carry no search text
 _btns = ('<button class="ib" id="look" type="button" aria-label="Look" title="Look">%s</button>'
          '<button class="ib" id="install" type="button" aria-label="Install" title="Install" hidden>%s</button>'

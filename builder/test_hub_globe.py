@@ -26,6 +26,15 @@ class HubGlobe(OfflineFiles):
         self.assertEqual(page.locator("#placeForm").count(), 0)
         self.assertIsNone(page.evaluate("()=>document.querySelector('#hubGlobe').dataset.place"))
 
+    def test_globe_is_compact_and_links_to_weather(self):
+        page = self.page()
+        self.wait(page, "()=>!!document.querySelector('#hubGlobe')")
+        link = page.locator(".hub-globe-wrap a[href='./apps/drizzlediva-weather/']")
+        self.assertEqual(link.count(), 1)
+        box = page.locator("#hubGlobe").bounding_box()
+        self.assertLessEqual(box["height"], 160)
+        self.assertLessEqual(box["width"], 200)
+
     def test_reduced_motion_globe_is_static(self):
         page = self.page(width=1280)
         page.emulate_media(reduced_motion="reduce")
