@@ -17,6 +17,9 @@ BAD = {
     "tiktok url": "See https://www.tiktok.com/@janedoe8 now",
     "copyright with a person's name": "Copyright 2026 Jane Doe. All rights reserved.",
     "coordinates in a note": "home location 43.6532, -79.3832",
+    "phone in prose": "Call me at 416-555-0134 tomorrow",
+    "coordinate-shaped digits without a geo key": "reference 152.4940033 logged",
+    "personal email in prose": "Write to jane.dev@sample.dev anytime",
     # built at run time, so this file holds no key-shaped literal for the secrets gate
     "standalone key": "the key is " + "AIza" + "Q" * 35 + " today",
 }
@@ -28,6 +31,12 @@ OK = {
     "npm scope": "import x from '@mantine/core'",
     "css": "@media (max-width: 4px) {}",
     "licence credit": "Copyright (c) 2021 The Example Project Authors",
+    "airport coordinates": '{"iata":"PADQ","lat":57.75,"lng":-152.4940033}',
+    "svg viewBox numbers": '<svg viewBox="0 85.333 512 341.333"><path d="M0 85.334h512v341.337H0z"/></svg>',
+    "shader keywords": "@binding @group @location @property @vertex @fragment @compute @workgroup_size",
+    "licence email": "Copyright (c) 2020 Jane Dev <jane.dev@sample.dev> Permission is hereby granted.",
+    "gpl credit": '"gpl":"Modified and developed by Jane Dev <jane.dev@sample.dev>"',
+    "fsf street": "Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110",
 }
 
 

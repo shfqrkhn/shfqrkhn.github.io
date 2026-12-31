@@ -143,7 +143,7 @@
     $('units-' + state.units).checked = true; $('warm-' + state.warmth).checked = true;
     show($('keep'), !!p && !demo && safariTab());
     drawPlaces(); if (!p) return;
-    show($('flights'), !!p.iata); if (p.iata) $('flights').href = 'https://shfqrkhn.github.io/planepeeper/?city=' + p.iata;
+    show($('flights'), !!p.iata); if (p.iata) $('flights').href = 'https://shfqrkhn.github.io/apps/planepeeper-flight-map/?city=' + p.iata;
     const usable = d.fc && !L.old(d.fc.taken, t), fc = usable ? d.fc.d : null, tz = (d.fc && d.fc.d.tz) || p.tz || Intl.DateTimeFormat().resolvedOptions().timeZone, en = ensOk(d) ? d.en.d : null, mo = d.mo && !L.old(d.mo.taken, t) ? d.mo.d : null, date = today(p, d);
     calm($('place'), demo ? 'Example: ' + p.name : p.name);
     const stamp = z => dayName(L.zoned(t, z).date) + ' ' + clockAt(t, z), there = stamp(tz) !== stamp(Intl.DateTimeFormat().resolvedOptions().timeZone) ? stamp(tz) + ' there. ' : '';

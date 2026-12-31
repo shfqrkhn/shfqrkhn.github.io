@@ -111,7 +111,7 @@ class Favicon(unittest.TestCase):
 
 def built_pages(archived):
     for p in REG:
-        if p.get("form", "single") == "remote" or p.get("sensitive") or bool(p.get("archived")) != archived:
+        if p.get("form", "single") == "remote" or p.get("sensitive") or bool(p.get("archived")) != archived or p.get("standalone_sha256"):
             continue
         path = os.path.join(OUT, p["kind"], p["slug"], "index.html")
         if os.path.exists(path):

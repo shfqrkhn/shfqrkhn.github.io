@@ -37,6 +37,8 @@ VENDOR_EXCEPTIONS = {
     "sources/nesteggninja/src/bundle/02-react-dom-18.3.1.js": {"innerHTML": 2},
     # Bootstrap 5 tooltip/popover template, which runs its sanitizer first (_maybeSanitize); app code has no sink.
     "sources/apps/APPS-LIFE-MusingMug-v1.8.1.html": {"innerHTML": 2},
+    # Sealed AGPL single-file build (digest-pinned in builder/registry.json): sinks are its bundled React DOM internals.
+    "sources/apps/APPS-APPS-PlanePeeper-single.5.html": {"innerHTML": 7},
 }
 
 # Legacy hub-era app baseline caps (rel_path -> {sink_kind: max_non_literal_count}).

@@ -576,9 +576,8 @@
    "title": "PlanePeeper Flight Map",
    "kind": "apps",
    "slug": "planepeeper-flight-map",
-   "form": "remote",
-   "url": "https://shfqrkhn.github.io/planepeeper/",
-   "host": "GitHub Pages",
+   "source": "apps/APPS-APPS-PlanePeeper-single.5.html",
+   "standalone_sha256": "503f6e720d242efeaab9f82e81c9f5138bb36c0f7b06e4553df1938ab974b1e9",
    "version": "0.9.0-single.5",
    "topic": "home",
    "blurb": "Watch live flights on a map. Unofficial single-file build of Aeris. Needs a network.",
@@ -586,9 +585,11 @@
    "icon": "planepeeper-flight-map",
    "tagline": "Live flight map",
    "hue": 220,
-   "new_app_justification": "Owner-approved app, hosted in its own repository under AGPL-3.0 and listed here as an external link. No current page shows live flights, so there is no host app to extend. It adds no page weight or storage here and duplicates no existing app.",
+   "new_app_justification": "The existing PlanePeeper entry serves its AGPL-3.0 single-file flight map directly inside Omnevum. No host app can show live flights, the distinct job is watching aircraft on a map, the 7.16 MB file stays lazy and out of automatic offline downloads, and no current page duplicates live flight positions.",
+   "big": true,
+   "lazy": true,
    "private": false,
-   "archived": true,
+   "archived": false,
    "license": "AGPL-3.0-only"
   }
  ]

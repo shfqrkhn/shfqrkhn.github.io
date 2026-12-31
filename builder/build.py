@@ -71,6 +71,9 @@ def check_registry():
         form = p.get("form", "single")
         if form not in FORMS: errs.append("%s: form must be one of %s" % (who, ", ".join(FORMS)))
         if form == "bundle" and not p.get("version"): errs.append("%s: a bundle needs a version" % who)
+        if "standalone_sha256" in p and (form != "single" or not isinstance(p["standalone_sha256"], str)
+                                             or not re.fullmatch(r"[0-9a-f]{64}", p["standalone_sha256"])):
+            errs.append("%s: standalone_sha256 must pin one single-file page with a lowercase SHA-256" % who)
         if form == "remote":
             if not str(p.get("url", "")).startswith("https://"): errs.append("%s: a remote page needs an https url" % who)
             for k in ("host", "license"):
@@ -387,7 +390,8 @@ for p in REG:
     form = p.get("form", "single")
     a = dict(id=p["id"], title=p["title"], folder=p["slug"], form=form, lazy=p.get("lazy", True), sensitive=p.get("private", False),
              own_pwa=bool(p.get("pwa")), license=p.get("license", "MIT"), url=p.get("url"), host=p.get("host"), wasm=bool(p.get("wasm")),
-             aliases=list(p.get("aliases", [])), hue=p.get("hue"), former_names=list(p.get("former_names", [])), tagline=p.get("tagline", ""), big=bool(p.get("big")))
+             aliases=list(p.get("aliases", [])), hue=p.get("hue"), former_names=list(p.get("former_names", [])), tagline=p.get("tagline", ""), big=bool(p.get("big")),
+             standalone_sha256=p.get("standalone_sha256"))
     if form == "single":
         a["path"] = resolve(p["source"]); m = re.search(r"-v(\d+\.\d+\.\d+)\.html$", os.path.basename(a["path"]))
         a["version"] = m.group(1) if m else p.get("version", "")
@@ -630,9 +634,15 @@ def add_link(a, body):
 for a in apps:
     a["kind"] = KIND[a["id"]]; a["dir"] = None if a["form"] == "remote" else a["kind"] + "/" + a["folder"]
     if a["form"] == "single":
-        # the apps link home with href="../"; one folder deeper in the site, home is "../../". Sources stay untouched (flat use in the sources).
-        body = framed(a, read_source(a["path"]))
-        body = add_link(a, body)
+        if a["standalone_sha256"]:
+            # Preserve the separately built entry point and its inline CSP hashes.
+            with open(a["path"], "rb") as source:
+                body = source.read()
+            if hashlib.sha256(body).hexdigest() != a["standalone_sha256"]:
+                fail(["standalone page digest mismatch: " + a["id"]])
+        else:
+            # Frame apps with the local hub chrome and a standalone download.
+            body = add_link(a, framed(a, read_source(a["path"])))
         a["bytes"] = body
         a["sha256"] = hashlib.sha256(a["bytes"]).hexdigest(); a["size"] = len(a["bytes"])
         a["cache"] = (a["version"] if a["version"] != "unversioned" else "20261030") + "-" + a["sha256"][:8]

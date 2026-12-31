@@ -19,6 +19,11 @@ _cm = (re.search(r'id="catalogData">(.*?)</script>', open(os.path.join(ROOT, "in
 if not _cm:
     print("FAIL the hub has no catalog (id=catalogData)"); sys.exit(1)
 catalog = json.loads(_cm.group(1).replace("<" + chr(92) + "/", "</"))
+_reg_path = os.path.join(ROOT, "..", "builder", "registry.json")
+STANDALONE_PINNED = set()
+if os.path.isfile(_reg_path):
+    _reg = json.load(open(_reg_path, encoding="utf-8"))
+    STANDALONE_PINNED = {p["id"] for p in _reg["pages"] if p.get("standalone_sha256")}
 TOKENS = ("--bg", "--fg", "--mut", "--card", "--line")
 errors = []
 warnings = []
@@ -54,6 +59,8 @@ if not AUTO_WRAP.search(css):
 for a in catalog["apps"]:
     if a.get("form", "single") != "single" or a.get("sensitive"):
         continue
+    if a.get("id") in STANDALONE_PINNED:
+        continue  # sealed pinned build (digest verified by builder/build.py); its own design language by construction
     rel = a["address"].strip("./")
     if rel.count("/") >= 1 and os.path.exists(os.path.join(ROOT, "content", rel.split("/")[0], rel.split("/")[1] + ".json")):
         continue  # generated from data with scripts/ui.css
