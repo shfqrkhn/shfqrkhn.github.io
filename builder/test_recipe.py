@@ -21,9 +21,9 @@ class Recipe(base.OfflineFiles):
         return page
 
     def keys(self, page):
-        # The platform's one-time migration marker is not a record of the person.
+        # The platform's one-time migration marker and the scroll-resume courtesy key are not records of the person.
         return page.evaluate("""()=>Object.fromEntries(Object.entries(localStorage)
-            .filter(([k])=>k!=='omnevum.vault.migrated.v1'))""")
+            .filter(([k])=>k!=='omnevum.vault.migrated.v1' && !k.startsWith('omn.resume.')))""")
 
     def text(self, page, name):
         return page.locator("#ing li", has_text=name).first.inner_text()
