@@ -134,6 +134,13 @@ class GrumbleGoose(unittest.TestCase):
             for part in (words, "A Writer", "Example Shop", "Z9", "It leaks.", "5 March 2026"):
                 self.assertIn(part, text, kind)
 
+    def test_letter_details_progress(self):
+        expect(self.page.locator("#let_progress")).to_have_text("Letter details: 0 of 4 filled.")
+        self.fill(let_name="A Writer", let_to="Example Shop")
+        expect(self.page.locator("#let_progress")).to_have_text("Letter details: 2 of 4 filled.")
+        self.page.reload()
+        expect(self.page.locator("#let_progress")).to_have_text("Letter details: 2 of 4 filled.")
+
     def test_canadian_delete_letter(self):
         self.assertFalse(self.page.locator("#let_eel").is_visible())
         self.fill(let_name="A Writer", let_to="Example Shop")

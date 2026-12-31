@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O4byr7DQXOYvFY74YjBfvEN6OMR2+DemiPKxZ36TTj8='; style-src 'sha256-p3ALKUBVBiID0KMCwzZHrWogfuZbSpUVMqrcwB3ZlEI='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QC3d2AIGpmpcFpPAZQt764psDwDCQlIqY1RQednIgA4='; style-src 'sha256-p3ALKUBVBiID0KMCwzZHrWogfuZbSpUVMqrcwB3ZlEI='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Test your keyboard, mouse, touch screen, game controller, screen and speakers.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -375,8 +375,23 @@ html:has(dialog[open]){scrollbar-gutter:auto;overflow:hidden}
   });
 
   // ----- tabs -----
+  function exercised(name) {
+    if (name === "keys") return +($("keyCount").textContent || 0) > 0;
+    if (name === "mouse") return counts.some(function (n) { return n > 0; }) || wheel.up + wheel.down + wheel.left + wheel.right > 0;
+    if (name === "touch") return most > 0;
+    if (name === "pad") return $("padList").childElementCount > 0;
+    if (name === "screen") return !!opener;
+    if (name === "sound") return /^Tone sent/.test($("soundState").textContent || "");
+    return false;
+  }
+  function markTested(name) {
+    var b = document.querySelector('[data-tab="' + name + '"]');
+    if (!b || b.getAttribute("data-tested") || !exercised(name)) return;
+    b.setAttribute("data-tested", "1"); b.title = "Tested";
+    var s = document.createElement("span"); s.setAttribute("aria-hidden", "true"); s.textContent = " \u2713"; b.appendChild(s);
+  }
   function show(name) {
-    tab = name;
+    markTested(tab); tab = name;
     if (name !== "keys") { setCapture(false); release(); }
     all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
     if (name === "touch") sizeCanvas();

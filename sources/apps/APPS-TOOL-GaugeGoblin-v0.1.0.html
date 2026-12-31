@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oRupOJErVztCzRVCVtWyAK7QrPwPPdpSM89ntgVl2jY='; style-src 'sha256-NKl89PcHnGsXN+vzifXd8PgHmbDfCSu6DWjpVURWMyA='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fV2xieWcVig4K2M5p+c328Xyj5p2UzP1TwYWiYGP4mA='; style-src 'sha256-NKl89PcHnGsXN+vzifXd8PgHmbDfCSu6DWjpVURWMyA='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Electrical, paint, tile and cut-list sums that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -69,6 +69,7 @@ textarea{min-height:100px;resize:vertical}
         </div>
         <label class="fl">Pieces in mm, one per line, like 600 x 3<textarea id="cut_list" maxlength="20000"></textarea></label>
         <p class="out" id="cut_out" aria-live="polite"></p>
+        <meter id="cut_meter" min="0" max="100" step="any" value="0" hidden aria-label="Board waste percent"></meter>
       </div>
     </details>
 
@@ -159,6 +160,7 @@ textarea{min-height:100px;resize:vertical}
     show("area_out", out.join("\n"));
   }
   function cut() {
+    $("cut_meter").hidden = true;
     var stock = num("cut_stock"), blade = $("cut_blade").value.trim() ? num("cut_blade") : 0, pieces = [], boards = [], EPS = 1e-9;
     var lines = $("cut_list").value.split("\n");
     for (var n = 0; n < lines.length; n++) {
@@ -181,6 +183,7 @@ textarea{min-height:100px;resize:vertical}
     var out = [boards.length + (boards.length === 1 ? " board" : " boards")];
     boards.forEach(function (bd, i) { out.push("Board " + (i + 1) + ": " + bd.parts.join(" + ") + " (left over " + fmt(Math.max(0, stock - bd.used - blade)) + " mm)"); });
     out.push("Total waste " + fmt(waste) + " mm (" + fmt(100 * waste / (boards.length * stock)) + "%), blade cuts included");
+    $("cut_meter").value = 100 * waste / (boards.length * stock); $("cut_meter").hidden = false;
     show("cut_out", out.join("\n"));
   }
   function sums() { ohm(); area(); cut(); }

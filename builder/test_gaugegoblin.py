@@ -99,6 +99,15 @@ class GaugeGoblin(unittest.TestCase):
         self.fill(cut_list="abc")
         self.has("#cut_out", "Line 1")
 
+    def test_cut_list_waste_meter(self):
+        self.fill(cut_stock=2400, cut_blade=3, cut_list="1000 x 2\n390")
+        meter = self.page.locator("#cut_meter")
+        self.assertTrue(meter.is_visible())
+        val = self.page.evaluate("()=>document.getElementById('cut_meter').value")
+        self.assertAlmostEqual(val, 10 / 2400 * 100, places=3)
+        self.fill(cut_list="abc")
+        self.assertFalse(meter.is_visible())
+
     def backup(self):
         with self.page.expect_download() as download:
             self.page.click("#export")

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WmKUxLf05tpwIVZUVzS/ak+08ddiEDsskxR5QRWIXPU='; style-src 'sha256-p8xR8N0LH1bCxHIXZnfVhCYHNX5ExnUZbMyAtxjFZXI='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5+Ebc+EWOxTyfz+kOSNZiWwx5opLore0vrL+lnZoDGk='; style-src 'sha256-p8xR8N0LH1bCxHIXZnfVhCYHNX5ExnUZbMyAtxjFZXI='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Letters, a rental condition report and a noise diary that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -75,6 +75,7 @@ ul#noise_list{list-style:none;margin:0;padding:0}
         <label class="fl">What you would like done (complaint)<input id="let_want" maxlength="500"></label>
         <label class="fl">Details in your own words<textarea id="let_detail" maxlength="4000"></textarea></label>
         <div class="btns"><button type="button" class="btn" id="let_make">Write the draft</button></div>
+        <p class="note" id="let_progress">Letter details: 0 of 4 filled.</p>
         <label class="fl">Your letter (you can edit it)<textarea id="let_text" maxlength="20000"></textarea></label>
         <div class="btns"><button type="button" class="btn" id="let_copy">Copy</button><button type="button" class="btn" id="let_download">Download .txt</button><button type="button" class="btn" id="let_print">Print letter</button></div>
         <p class="out" id="let_out" aria-live="polite"></p>
@@ -271,17 +272,18 @@ ul#noise_list{list-style:none;margin:0;padding:0}
   }
   function eel() { $("let_eel").hidden = $("let_type").value !== "delete-ca"; }
   $("let_type").addEventListener("change", eel);
+  function letProgress() { var n = ["let_name", "let_to", "let_what", "let_when"].filter(function (k) { return $(k).value.trim(); }).length; $("let_progress").textContent = "Letter details: " + n + " of 4 filled."; }
   function load() {
     INPUTS.forEach(function (k) { $(k).value = value(k); });
     if (!value("let_type")) $("let_type").value = "complaint";
     if (!value("let_date")) $("let_date").value = today();
-    eel(); rooms(); noise();
+    eel(); rooms(); noise(); letProgress();
   }
 
   function changed(e) {
     var t = e.target;
     if (INPUTS.indexOf(t.id) < 0 || data.fields[t.id] === t.value) return;
-    data.fields[t.id] = t.value; save();
+    data.fields[t.id] = t.value; save(); letProgress();
   }
   $("main").addEventListener("input", changed);
   $("main").addEventListener("change", changed);
