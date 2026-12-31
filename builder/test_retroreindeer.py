@@ -393,9 +393,9 @@ class MellowMuffleScenes(unittest.TestCase):
         self.assertAlmostEqual(saved["y"], before, delta=60)
         page.reload()
         page.wait_for_timeout(400)
-        after = page.evaluate("()=>window.scrollY")
-        self.assertGreater(after, 100)
-        self.assertAlmostEqual(after, before, delta=60)
+        restored = page.evaluate("()=>({y: window.scrollY, max: document.documentElement.scrollHeight - innerHeight})")
+        self.assertGreater(restored["y"], 100)
+        self.assertAlmostEqual(restored["y"], min(before, restored["max"]), delta=60)
 
     def test_playing_row_pulse_respects_reduced_motion(self):
         probe = """()=>{

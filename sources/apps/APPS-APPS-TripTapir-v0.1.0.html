@@ -63,7 +63,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
         <label>Weather <select id="weather"><option value="mild">Mild</option><option value="hot">Hot</option><option value="cold">Cold</option><option value="wet">Wet</option></select></label>
         <button class="btn main" type="button" id="make">Make list</button>
       </div>
-      <ul class="lines" id="packItems"></ul>
+      <ul class="lines" id="packItems"></ul><p class="note" id="packProgress"></p>
       <div class="row"><label>New item <input id="packNew" type="text" maxlength="200"></label><button class="btn" type="button" id="packAdd">Add item</button><button class="btn" type="button" id="untick">Untick all</button></div>
       <div class="row"><label>Name this list <input id="packName" type="text" maxlength="60"></label><button class="btn" type="button" id="packSave">Save list</button></div>
       <div class="row"><label>Saved lists <select id="packSaved"></select></label><button class="btn" type="button" id="packUse">Use list</button><button class="btn" type="button" id="packDrop">Delete list</button></div>
@@ -73,7 +73,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <h2>Break a task into steps</h2>
       <div class="row"><label>Task <input id="taskName" type="text" maxlength="200"></label></div>
       <div class="row"><label>Starter steps <select id="template"></select></label><button class="btn main" type="button" id="tplUse">Use steps</button><button class="btn" type="button" id="tplDrop">Delete template</button></div>
-      <ul class="lines" id="stepItems"></ul>
+      <ul class="lines" id="stepItems"></ul><p class="note" id="stepProgress"></p>
       <div class="row"><label>New step <input id="stepNew" type="text" maxlength="200"></label><button class="btn" type="button" id="stepAdd">Add step</button></div>
       <div class="row"><label>Template name <input id="tplName" type="text" maxlength="60"></label><button class="btn" type="button" id="tplSave">Save as template</button></div>
     </section>
@@ -113,8 +113,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   </main>
 </div>
 <script>
+@@RESUME@@
+</script>
+<script>
 (function () {
   "use strict";
+  if (window.OmnevumResume) OmnevumResume.attach("triptapir");
   var STORE = "omn.apps.triptapir.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
   // id, name, unit, amount per person per day, note
   var FOODS = [
@@ -210,18 +214,20 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   }
 
   // ----- tickable, editable lines (packing and steps) -----
+  function prog(box, list) { var dn = list.filter(function (x) { return x.done; }).length; if (box.id === "packItems") $("packProgress").textContent = dn + " of " + list.length + " packed."; if (box.id === "stepItems") $("stepProgress").textContent = dn + " of " + list.length + " steps done."; }
   function lines(box, list, word) {
     box.textContent = "";
     list.forEach(function (item, i) {
       var li = el("li", null, "line" + (item.done ? " done" : "")), lab = el("label", null, "tick"), c = el("input"), t = el("input"), x = el("button", "×", "btn");
       c.type = "checkbox"; c.checked = item.done; c.setAttribute("aria-label", "Done: " + word + " " + (i + 1));
-      c.addEventListener("change", function () { item.done = c.checked; li.classList.toggle("done", c.checked); save(); });
+      c.addEventListener("change", function () { item.done = c.checked; li.classList.toggle("done", c.checked); save(); prog(box, list); });
       t.type = "text"; t.maxLength = 200; t.value = item.t; t.setAttribute("aria-label", word + " " + (i + 1));
       t.addEventListener("input", function () { item.t = t.value; save(); });
       x.type = "button"; x.setAttribute("aria-label", "Remove " + word + " " + (i + 1));
       x.addEventListener("click", function () { list.splice(i, 1); save(); lines(box, list, word); });
       lab.appendChild(c); li.appendChild(lab); li.appendChild(t); li.appendChild(x); box.appendChild(li);
     });
+    prog(box, list);
   }
   function options(select, pairs, keep) {
     select.textContent = "";

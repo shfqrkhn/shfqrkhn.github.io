@@ -145,6 +145,27 @@ class NestNewt(unittest.TestCase):
         self.assertEqual(self.page.locator("[data-tab]").all_inner_texts(), list(TABS))
         self.assertNotIn("media-src", text)
 
+    def test_jobs_progress_counts_overdue(self):
+        self.assertEqual(self.text("#jobsProgress"), "No jobs yet.")
+        self.job("Old filters", due=day(-2))
+        self.job("Clean gutters", due=day(3))
+        self.assertEqual(self.text("#jobsProgress"), "2 jobs, 1 overdue.")
+
+    def test_resume_restores_scroll_after_reload(self):
+        self.page.evaluate("()=>window.scrollTo(0, 1000000000)")
+        self.page.wait_for_timeout(450)
+        before = self.page.evaluate("()=>window.scrollY")
+        self.assertGreater(before, 100)
+        saved = self.page.evaluate("()=>JSON.parse(localStorage.getItem('omn.resume.nestnewt.v1')||'null')")
+        self.assertIsNotNone(saved)
+        self.assertEqual(saved["schemaVersion"], 1)
+        self.assertAlmostEqual(saved["y"], before, delta=60)
+        self.page.reload()
+        self.page.wait_for_timeout(400)
+        after = self.page.evaluate("()=>window.scrollY")
+        self.assertGreater(after, 100)
+        self.assertAlmostEqual(after, before, delta=60)
+
     def test_jobs_overdue_first_and_done(self):
         self.job("Later job", due=day(30))
         self.job("Old job", "3", "weeks", day(-5))

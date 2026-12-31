@@ -117,6 +117,26 @@ class FolderFlamingo(unittest.TestCase):
         self.click("Add paper")
         self.page.locator("#list-papers input").first.fill(what)
 
+    def test_filed_progress_counts_every_list(self):
+        self.assertEqual(self.page.inner_text("#listsProgress"), "0 items filed.")
+        self.add_paper()
+        self.assertEqual(self.page.inner_text("#listsProgress"), "1 item filed.")
+
+    def test_resume_restores_scroll_after_reload(self):
+        self.page.evaluate("()=>window.scrollTo(0, 1000000000)")
+        self.page.wait_for_timeout(450)
+        before = self.page.evaluate("()=>window.scrollY")
+        self.assertGreater(before, 100)
+        saved = self.page.evaluate("()=>JSON.parse(localStorage.getItem('omn.resume.folderflamingo.v1')||'null')")
+        self.assertIsNotNone(saved)
+        self.assertEqual(saved["schemaVersion"], 1)
+        self.assertAlmostEqual(saved["y"], before, delta=60)
+        self.page.reload()
+        self.page.wait_for_timeout(400)
+        after = self.page.evaluate("()=>window.scrollY")
+        self.assertGreater(after, 100)
+        self.assertAlmostEqual(after, before, delta=60)
+
     def test_home_link_and_policy(self):
         text = SOURCE.read_text("utf8")
         self.assertEqual(text.count('href="../"'), 1)
@@ -124,7 +144,7 @@ class FolderFlamingo(unittest.TestCase):
         self.assert_pins(expand_source(SOURCE))
         self.assertNotIn("innerHTML", text)
         self.assertNotRegex(text, r"\bKEY\s*=")
-        ats = set(re.findall(r"@([A-Za-z]+)", re.sub(r"(?m)^@@(QRGEN|QRSCAN)@@$|/\* @@KIT-CSS:[A-Za-z]+@@ \*/", "", text)))
+        ats = set(re.findall(r"@([A-Za-z]+)", re.sub(r"(?m)^@@(QRGEN|QRSCAN|RESUME)@@$|/\* @@KIT-CSS:[A-Za-z]+@@ \*/", "", text)))
         self.assertLessEqual(ats, {"media", "keyframes"})  # CSS at-rules only
         self.assertEqual(self.page.title(), "FolderFlamingo")
 

@@ -199,6 +199,29 @@ class BreatheBear(unittest.TestCase):
         self.assertEqual(self.page.input_value("#pattern"), "custom")
         self.assertEqual(self.page.input_value("#cout"), "3")
 
+    def test_session_progress_meter_tracks_elapsed(self):
+        self.freeze()
+        meter = self.page.locator("#sessionMeter")
+        self.assertFalse(meter.is_visible())
+        self.session("1")
+        self.run_for(30)
+        self.assertTrue(meter.is_visible())
+        val = self.page.evaluate("()=>document.getElementById('sessionMeter').value")
+        self.assertGreater(val, 40)
+        self.assertLess(val, 60)
+        self.click("Stop")
+        self.assertFalse(meter.is_visible())
+
+    def test_resume_saves_scroll_position(self):
+        self.page.set_viewport_size({"width": 390, "height": 400})
+        self.page.evaluate("()=>window.scrollTo(0, 1000000000)")
+        self.assertGreater(self.page.evaluate("()=>window.scrollY"), 100)
+        self.page.evaluate("()=>window.dispatchEvent(new Event('pagehide'))")
+        saved = self.page.evaluate("()=>JSON.parse(localStorage.getItem('omn.resume.breathebear.v1')||'null')")
+        self.assertIsNotNone(saved)
+        self.assertEqual(saved["schemaVersion"], 1)
+        self.assertGreater(saved["y"], 100)
+
     def test_bad_length_is_refused(self):
         for bad in ("0", "61", ""):
             self.session(bad)

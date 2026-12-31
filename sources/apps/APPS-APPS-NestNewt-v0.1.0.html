@@ -65,7 +65,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
         </div>
         <div class="row"><button class="btn main" type="submit" id="jobs-save">Add job</button><button class="btn" type="button" id="jobs-cancel" hidden>Cancel change</button></div>
       </form>
-      <ul class="list" id="jobs-list"></ul>
+      <ul class="list" id="jobs-list"></ul><p class="note" id="jobsProgress"></p>
       <button class="btn" type="button" id="ics">Download calendar file</button>
       <p class="note">The file holds the next due date of each job. Download it again after dates change.</p>
     </section>
@@ -151,8 +151,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   </main>
 </div>
 <script>
+@@RESUME@@
+</script>
+<script>
 (function () {
   "use strict";
+  if (window.OmnevumResume) OmnevumResume.attach("nestnewt");
   var STORE = "omn.apps.nestnewt.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
   var MAX = 500;
   // Fields per list: id, kind, longest text. Kinds: name (needed text), text, every, unit, count, due (needed date), date (may be empty).
@@ -350,6 +354,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       }));
       li.appendChild(row); box.appendChild(li);
     });
+    if (list === "jobs") { var od = items.filter(function (i) { return i.due < today(); }).length; $("jobsProgress").textContent = items.length ? items.length + (items.length === 1 ? " job, " : " jobs, ") + od + " overdue." : "No jobs yet."; }
     if (!shown.length) box.appendChild(el("li", items.length ? "Nothing matches." : "Nothing here yet.", "note"));
   }
   function markDone(item) {

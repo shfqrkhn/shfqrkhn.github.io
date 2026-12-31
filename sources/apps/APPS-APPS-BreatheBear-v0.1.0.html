@@ -54,7 +54,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <svg id="circle" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><circle id="ring" cx="100" cy="100" r="92"/><circle id="ball" cx="100" cy="100" r="60"/></svg>
       <p id="cue" aria-live="polite">Ready</p>
       <p id="count"></p>
-      <p id="left" class="note"></p>
+      <p id="left" class="note"></p><meter id="sessionMeter" min="0" max="100" step="any" value="0" hidden aria-label="Session progress"></meter>
       <div class="row"><button class="btn main" type="button" id="start">Start</button><button class="btn" type="button" id="pause" disabled>Pause</button><button class="btn" type="button" id="stop" disabled>Stop</button></div>
     </section>
 
@@ -96,8 +96,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   </main>
 </div>
 <script>
+@@RESUME@@
+</script>
+<script>
 (function () {
   "use strict";
+  if (window.OmnevumResume) OmnevumResume.attach("breathebear");
   var STORE = "omn.apps.breathebear.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
   var PRESETS = { box: [4, 4, 4, 4], "478": [4, 7, 8, 0], coherent: [5, 0, 5, 0] };
   var NAMES = { box: "Box 4-4-4-4", "478": "4-7-8", coherent: "Coherent 5-5", custom: "Custom" };
@@ -218,7 +222,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     var key = Math.floor(ms / cycle) * 4 + p, part = into / run.phases[p];
     if (key !== run.key) { run.key = key; $("cue").textContent = CUES[p]; cueSound(p); }
     $("count").textContent = Math.ceil((run.phases[p] - into) / 1000);
-    $("left").textContent = clock((run.total - ms) / 1000) + " left";
+    $("left").textContent = clock((run.total - ms) / 1000) + " left"; $("sessionMeter").hidden = false; $("sessionMeter").value = ms / run.total * 100;
     size(calm && calm.matches ? 60 : [30 + 60 * part, 90, 90 - 60 * part, 30][p]);
   }
   function running(on) {
@@ -230,7 +234,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     var seconds = done ? run.total / 1000 : Math.min(Math.floor(elapsed() / 1000), run.total / 1000);  // a clock jump never makes an unreadable entry
     var entry = { at: run.began, pattern: run.pattern, seconds: seconds, done: done };
     run = null; clearInterval(timer); running(false); size(60);
-    $("cue").textContent = done ? "Done" : "Stopped"; $("count").textContent = ""; $("left").textContent = "";
+    $("cue").textContent = done ? "Done" : "Stopped"; $("count").textContent = ""; $("left").textContent = ""; $("sessionMeter").hidden = true;
     if (done) cueSound(0);
     if (done || seconds >= SHORT) update(function (d) { d.log = d.log.concat([entry]).slice(-MAXLOG); });
   }

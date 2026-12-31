@@ -73,7 +73,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     <section class="card" id="tab-folder" hidden>
       <h2>If something happens to me</h2>
       <p class="warn">Do not put passwords or PINs here. Everything is stored unencrypted on this device, and printouts and the normal saved copy are not encrypted either. Anyone who can open them can read them. Only the locked copy below is encrypted.</p>
-      <h3>Papers</h3><ul class="list" id="list-papers"></ul><button class="btn" type="button" data-add="papers">Add paper</button>
+      <p class="note" id="listsProgress"></p><h3>Papers</h3><ul class="list" id="list-papers"></ul><button class="btn" type="button" data-add="papers">Add paper</button>
       <h3>Bills</h3><ul class="list" id="list-bills"></ul><button class="btn" type="button" data-add="bills">Add bill</button>
       <h3>Contacts</h3><ul class="list" id="list-contacts"></ul><button class="btn" type="button" data-add="contacts">Add contact</button>
       <h3>Where things are</h3><ul class="list" id="list-things"></ul><button class="btn" type="button" data-add="things">Add thing</button>
@@ -160,8 +160,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 @@QRSCAN@@
 </script>
 <script>
+@@RESUME@@
+</script>
+<script>
 (function () {
   "use strict";
+  if (window.OmnevumResume) OmnevumResume.attach("folderflamingo");
   var STORE = "omn.apps.folderflamingo.v1", HUB = "hub.prefs.v1", root = document.documentElement;
   var MAX = 200;
   var SHEETS = {
@@ -329,6 +333,8 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       });
       li.appendChild(x); box.appendChild(li);
     });
+    var total = Object.keys(LISTS).reduce(function (a, k) { return a + ((data.lists[k] || []).length); }, 0);
+    $("listsProgress").textContent = total + (total === 1 ? " item" : " items") + " filed.";
   }
   function paintSheet() {
     var kind = $("kind").value, box = $("sheet"), sheet = data.sitter[kind];
