@@ -34,6 +34,10 @@ sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
 start = sw.index("const PAGES = ") + len("const PAGES = ")
 PAGES = json.loads(sw[start:sw.index(";" + chr(10) + "const KEEP", start)])
 singles = [k for k, v in PAGES.items() if "files" not in v]
+_reg = os.path.join(ROOT, "..", "builder", "registry.json")
+if os.path.isfile(_reg):
+    _pinned = {"%s/%s" % (p["kind"], p["slug"]) for p in json.load(open(_reg, encoding="utf-8"))["pages"] if p.get("standalone_sha256")}
+    singles = [s for s in singles if s not in _pinned]  # sealed pinned builds keep their own look/navigation
 
 
 def check(out, name, ok, info=""):
