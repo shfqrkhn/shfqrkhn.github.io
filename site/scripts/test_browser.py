@@ -93,6 +93,11 @@ def run_suite():
     else:
         visit = [p for p in all_pages if p[0] in kind_set]
 
+    _reg_path = os.path.join(ROOT, "..", "builder", "registry.json")
+    PINNED = set()
+    if os.path.isfile(_reg_path):
+        PINNED = {"%s/%s" % (p["kind"], p["slug"]) for p in json.load(open(_reg_path, encoding="utf-8"))["pages"] if p.get("standalone_sha256")}
+
     def visit_pages(ctx, label, pageset):
         bad = []
         for k, rel, slug in pageset:
@@ -105,8 +110,11 @@ def run_suite():
                 q.wait_for_load_state("networkidle", timeout=3000)
             except Exception:
                 pass
-            if not r or r.status != 200 or e or q.locator('a[href="../../"]').count() < 1:
-                bad.append(rel)
+            if rel in PINNED:
+                e = [x for x in e if not any(t in x for t in ("Failed to load resource", "net::", "CORS policy", "Refused to connect", "ERR_", "Access to fetch at", "Access to XMLHttpRequest at", "Access to script at"))]
+            ok_visit = bool(r) and r.status == 200 and not e and (rel in PINNED or q.locator('a[href="../../"]').count() >= 1)
+            if not ok_visit:
+                bad.append("%s (status=%s, errs=%s)" % (rel, r.status if r else None, e[:3]))
             q.close()
         ok(label + " (%s)" % (", ".join(bad) or "all good"), not bad)
 

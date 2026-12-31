@@ -70,6 +70,10 @@ def check_unit():
     check("OMNEVUM_STORAGE_MAP" in out, "unit: the storage map is not carried")
     order = [out.find(marker) for marker in ("<script>var a = 1;", "Omnevum vault.", "Shared factory reset.")]
     check(-1 not in order and order == sorted(order), "unit: the deferred frame chain must run after the app")
+    blob_page = ('<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; connect-src data: blob: https://api.example.com"></head><body></body></html>')
+    check(not any("connect-src" in g for g in csp_gaps(blob_page)), "unit: data/blob connect-src is not a network allowance")
+    wild_page = blob_page.replace("data: blob: https://api.example.com", "https:")
+    check(any("connect-src" in g for g in csp_gaps(wild_page)), "unit: https: connect-src is still flagged")
 
 
 def check_built():

@@ -60,12 +60,15 @@ class SiteFeatures(OfflineFiles):
                                   "return [Math.round(n.getBoundingClientRect().height),getComputedStyle(n).boxShadow]})")
         self.assertEqual(pin, card)
 
-    def test_an_outside_app_can_be_pinned_and_still_opens_outside(self):
+    def test_a_pinned_tile_keeps_its_destination_in_yours(self):
         page = self.page("#apps")
-        page.locator('#panel-apps details[data-s="archive"] > summary').click()
-        page.locator('#panel-apps button.pin[data-id="planepeeper-flight-map"]').click()
-        link = page.locator('#yoursRows a.tile[data-id="planepeeper-flight-map"]')
-        self.assertEqual(link.get_attribute("target"), "_blank")
+        pin = page.locator('#panel-apps .groups button.pin[data-id]:visible').first
+        app_id = pin.get_attribute("data-id")
+        pin.click()
+        tile = page.locator(f'#yoursRows a.tile[data-id="{app_id}"]')
+        self.assertEqual(tile.count(), 1)
+        src = page.evaluate("(id)=>{const a=document.querySelector('#panel-apps a.tile[data-id=\"'+id+'\"]');return [a.getAttribute('href'),a.getAttribute('target')]}", app_id)
+        self.assertEqual([tile.get_attribute("href"), tile.get_attribute("target")], src)
 
     def test_today_has_one_rule_between_blocks(self):
         page = self.pinned("dicedigest-board-game-guides")

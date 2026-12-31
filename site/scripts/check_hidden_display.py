@@ -187,9 +187,23 @@ def format_warn(issue):
     return "WARN %s | %s: %s" % (issue["file"], issue["kind"], issue["detail"])
 
 
+def _standalone_pinned_sources():
+    """Source paths of digest-pinned standalone builds (sealed third-party files, published byte for byte)."""
+    import json
+
+    reg_path = os.path.join(HOME, "builder", "registry.json")
+    if not os.path.isfile(reg_path):
+        return set()
+    reg = json.load(open(reg_path, encoding="utf-8"))
+    return {"sources/" + p["source"] for p in reg["pages"] if p.get("standalone_sha256") and p.get("source")}
+
+
 def collect_issues():
     items = []
+    pinned = _standalone_pinned_sources()
     for label, kind, path in iter_targets():
+        if label in pinned:
+            continue
         if kind == "css":
             css = open(path, encoding="utf-8", errors="replace").read()
             items.extend(scan_css_sheet(label, css))

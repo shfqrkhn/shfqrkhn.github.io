@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const F = window.DDFeeds, A = window.DDApi, $ = id => document.getElementById(id), HOUR = 3600e3;
-  const VIEWS = ['weather', 'nearby', 'country', 'world', 'skies'], PEEPER = 'https://shfqrkhn.github.io/planepeeper/';
+  const VIEWS = ['weather', 'nearby', 'country', 'world', 'skies'], PEEPER = 'https://shfqrkhn.github.io/apps/planepeeper-flight-map/';
   const mk = (referrer, limit) => A.client({ timeout: limit, fetch: (u, o) => fetch(u, Object.assign({}, o, { referrerPolicy: referrer })) });
   const quiet = mk('no-referrer', 25000), named = mk('origin', 15000);      // OpenStreetMap's search asks callers to say which site they are
   const WHY = { offline: 'No connection.', slow: 'No answer in time.', busy: 'The service is busy. Try again in a minute.', server: 'The service had a problem.', bad: 'The answer could not be read.' };

@@ -1,7 +1,7 @@
 """Portals (hub qqz item 79, hardened by item-80 review): hub-side dive then plain navigation;
 Back/remount return restores panel, filter text and focus from Apps and Today; a real
 Back during the dive cancels it (dummy history entry) and cleans state; reduced motion cuts
-instantly; remote _blank tiles (PlanePeeper) keep native new-tab behaviour. Built site, Chromium."""
+instantly; remote _blank tiles keep native new-tab behaviour. Built site, Chromium."""
 import unittest
 
 from builder.browser_harness import ORIGIN, OfflineFiles
@@ -65,8 +65,11 @@ class HubPortals(OfflineFiles):
     def test_remote_blank_tile_keeps_new_tab_behaviour(self):
         page = self.page()
         result = page.evaluate("""()=>{
-          const a=[...document.querySelectorAll('a.tile[href],a.wtile[href]')].find(t=>(t.getAttribute('href')||'').includes('planepeeper'));
-          if(!a) return null;
+          const a=document.createElement('a');
+          a.className='tile ext';
+          a.href='/test-remote-tile/';
+          a.target='_blank';
+          document.body.appendChild(a);
           const target=a.target;
           a.click();
           return [target, document.documentElement.dataset.portal || null, sessionStorage.getItem('hub.portal.v1')];

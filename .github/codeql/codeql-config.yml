@@ -1,0 +1,6 @@
+# Sealed third-party single-file builds published byte for byte under a
+# registry SHA-256 pin (builder/registry.json standalone_sha256). Their
+# minified library internals are upstream code, reviewed at pin time;
+# any byte change requires a new pin and a fresh review.
+paths-ignore:
+  - sources/apps/APPS-APPS-PlanePeeper-single.5.html

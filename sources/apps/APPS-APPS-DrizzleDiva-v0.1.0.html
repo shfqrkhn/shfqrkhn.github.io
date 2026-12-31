@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-3nfWblB7NaMIM/EtNTJnLNKWTURssAX5DgHq2l+o5G0=' 'sha256-uf7MpCuvAIK+lsIRSz0POcMZEbAcK4hudA+Kmka8XeQ=' 'sha256-i8iWm+EOtLzOfaH30k4F1ECnLBFZrItmqlncUGpV+5I=' 'sha256-qop6Dmj7modIR4Hh51Ur8YFi3Qky6YFUEVuEsMVOVsk=' 'sha256-jG3bkPBc4Oodj6/sjfBKhHfi2CUkIE/VxG+i8G2zaEQ=' 'sha256-mGtG4EHTNhp417lyHTPzHUt2prwRz+XSTCEfQYVTTa0=' 'sha256-C0krUXhGOZSXstmRuuIT8v2bm/FrIneHklqW4LkCxqc='; style-src 'sha256-miMQrnj2U13WYgjrj3Wh43r6DyBaDJfzlUYsSqidM0E='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no https://data.weather.gov.hk https://nominatim.openstreetmap.org https://overpass-api.de https://en.wikipedia.org https://query.wikidata.org https://date.nager.at https://api.frankfurter.dev https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://services.swpc.noaa.gov https://ll.thespacedevs.com https://api.wikimedia.org https://api.wheretheiss.at; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-3nfWblB7NaMIM/EtNTJnLNKWTURssAX5DgHq2l+o5G0=' 'sha256-uf7MpCuvAIK+lsIRSz0POcMZEbAcK4hudA+Kmka8XeQ=' 'sha256-i8iWm+EOtLzOfaH30k4F1ECnLBFZrItmqlncUGpV+5I=' 'sha256-qop6Dmj7modIR4Hh51Ur8YFi3Qky6YFUEVuEsMVOVsk=' 'sha256-jG3bkPBc4Oodj6/sjfBKhHfi2CUkIE/VxG+i8G2zaEQ=' 'sha256-ZPL+WXusfx633IwduM1XHEdeiclZ7vKQ8nDQCj2dWmQ=' 'sha256-tQJTdrGPaHBfa//wgHHTpiQCKHpgSWggb4TU00d+Yu0='; style-src 'sha256-miMQrnj2U13WYgjrj3Wh43r6DyBaDJfzlUYsSqidM0E='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no https://data.weather.gov.hk https://nominatim.openstreetmap.org https://overpass-api.de https://en.wikipedia.org https://query.wikidata.org https://date.nager.at https://api.frankfurter.dev https://earthquake.usgs.gov https://eonet.gsfc.nasa.gov https://services.swpc.noaa.gov https://ll.thespacedevs.com https://api.wikimedia.org https://api.wheretheiss.at; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#faf8f4">
 <meta name="description" content="Your weather, what is nearby, your country, the world and the sky above, from free public sources.">
@@ -1341,7 +1341,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 (function () {
   'use strict';
   const F = window.DDFeeds, A = window.DDApi, $ = id => document.getElementById(id), HOUR = 3600e3;
-  const VIEWS = ['weather', 'nearby', 'country', 'world', 'skies'], PEEPER = 'https://shfqrkhn.github.io/planepeeper/';
+  const VIEWS = ['weather', 'nearby', 'country', 'world', 'skies'], PEEPER = 'https://shfqrkhn.github.io/apps/planepeeper-flight-map/';
   const mk = (referrer, limit) => A.client({ timeout: limit, fetch: (u, o) => fetch(u, Object.assign({}, o, { referrerPolicy: referrer })) });
   const quiet = mk('no-referrer', 25000), named = mk('origin', 15000);      // OpenStreetMap's search asks callers to say which site they are
   const WHY = { offline: 'No connection.', slow: 'No answer in time.', busy: 'The service is busy. Try again in a minute.', server: 'The service had a problem.', bad: 'The answer could not be read.' };
@@ -1646,7 +1646,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     $('units-' + state.units).checked = true; $('warm-' + state.warmth).checked = true;
     show($('keep'), !!p && !demo && safariTab());
     drawPlaces(); if (!p) return;
-    show($('flights'), !!p.iata); if (p.iata) $('flights').href = 'https://shfqrkhn.github.io/planepeeper/?city=' + p.iata;
+    show($('flights'), !!p.iata); if (p.iata) $('flights').href = 'https://shfqrkhn.github.io/apps/planepeeper-flight-map/?city=' + p.iata;
     const usable = d.fc && !L.old(d.fc.taken, t), fc = usable ? d.fc.d : null, tz = (d.fc && d.fc.d.tz) || p.tz || Intl.DateTimeFormat().resolvedOptions().timeZone, en = ensOk(d) ? d.en.d : null, mo = d.mo && !L.old(d.mo.taken, t) ? d.mo.d : null, date = today(p, d);
     calm($('place'), demo ? 'Example: ' + p.name : p.name);
     const stamp = z => dayName(L.zoned(t, z).date) + ' ' + clockAt(t, z), there = stamp(tz) !== stamp(Intl.DateTimeFormat().resolvedOptions().timeZone) ? stamp(tz) + ' there. ' : '';

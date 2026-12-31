@@ -59,7 +59,7 @@ def main():
     warns = []
     checked = 0
     for page in REG:
-        if page.get("form", "single") == "remote" or page.get("sensitive") or page.get("archived"):
+        if page.get("form", "single") == "remote" or page.get("sensitive") or page.get("archived") or page.get("standalone_sha256"):
             continue
         pid = page["id"]
         kind = KIND[pid]

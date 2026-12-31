@@ -20,6 +20,11 @@ m = re.search(r'id="catalogData">(.*?)</script>', page, re.S)
 if not m:
     print("FAIL the hub has no catalog (id=catalogData)"); sys.exit(1)
 catalog = json.loads(m.group(1).replace("<\\/", "</"))
+_reg_path = os.path.join(ROOT, "..", "builder", "registry.json")
+STANDALONE_PINNED = set()
+if os.path.isfile(_reg_path):
+    _reg = json.load(open(_reg_path, encoding="utf-8"))
+    STANDALONE_PINNED = {p["id"] for p in _reg["pages"] if p.get("standalone_sha256")}  # sealed byte-pinned builds keep their own navigation
 sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
 _start = sw.index("const PAGES = ") + len("const PAGES = ")
 _end = sw.index(";\nconst KEEP", _start)
@@ -95,7 +100,7 @@ for a in catalog["apps"]:
             fail(rel + " has extra files: " + ", ".join(sorted(extra)))
     if not a.get("own_pwa") and rel not in sw_keys:
         fail("not in sw.js: " + rel)
-    if b'href="../../"' not in data:
+    if b'href="../../"' not in data and a.get("id") not in STANDALONE_PINNED:
         fail("no home link two levels up: " + rel)
 
 total = 0

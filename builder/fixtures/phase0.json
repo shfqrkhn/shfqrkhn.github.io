@@ -167,7 +167,7 @@
   ],
   "planepeeper-flight-map": [
     "apps/planepeeper-flight-map",
-    true,
+    false,
     [],
     []
   ],

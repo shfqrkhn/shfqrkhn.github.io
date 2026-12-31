@@ -13,7 +13,8 @@ import unittest
 from builder.browser_harness import OfflineFiles, SITE
 from builder.paths import OM
 
-PAGES = [p for p in json.load(open(OM + "/registry.json", encoding="utf-8"))["pages"] if not p.get("archived") and p.get("form") != "remote"]
+PAGES = [p for p in json.load(open(OM + "/registry.json", encoding="utf-8"))["pages"]
+         if not p.get("archived") and p.get("form") != "remote" and not p.get("standalone_sha256")]
 WIDTHS = (390, 360)
 # Active pages whose bar has no Help control because the page has no help content to open (reported, not invented).
 NO_HELP = {"sourcesifter-github-catalogue", "mellowmuffle-radio", "riffready-music-practice",

@@ -324,7 +324,7 @@ def skip_hit(kind, hit, text, mstart, rel):
         "@annually", "@daily", "@hourly", "@monthly", "@reboot", "@weekly", "@yearly",
     )
     if kind == "handle" and (
-        hit.lower() in ("@context", "@type", "@id", "@graph", "@value", "@language", "@list", "@set", "@vocab", "@base", "@reverse", "@index", "@container", "@nest", "@version", "@protected", "@direction", "@included", "@json", "@none", "@prefix", "@propagate", "@import")
+        hit.lower() in ("@context", "@type", "@id", "@graph", "@value", "@language", "@list", "@set", "@vocab", "@base", "@reverse", "@index", "@container", "@nest", "@version", "@protected", "@direction", "@included", "@json", "@none", "@prefix", "@propagate", "@import", "@binding", "@group", "@location", "@property", "@builtin", "@vertex", "@fragment", "@compute", "@workgroup_size", "@interpolate", "@must_use", "@children")
         or hit.lower() == "@shfqrkhn"
         or r.endswith("CODEOWNERS")
         or r.startswith("builder/") and r.endswith(".py")
@@ -340,6 +340,8 @@ def skip_hit(kind, hit, text, mstart, rel):
         return True
     if kind == "handle" and _userscript_key(text, mstart):
         return True
+    if kind == "handle" and re.search(r"copyright|licen[cs]e", window):
+        return True
     if kind == "name-mark" and (ROLE.search(hit) or "omnevum" in low or re.search(r"\d{4}\s*,?\s*the\s|\bthe\s+[a-z]+$|platforms|licen[cs]e|\bmit\b|\bofl\b|apache|\bsil\b|\(c\)", low + " " + window)
                                or re.search(r"\bcontributors\b", window)
                                or r.endswith(("LICENSE", "LICENSES.md", "THIRD-PARTY-NOTICES.md", "LICENSE.txt")) or "/bundle/" in r):
@@ -347,6 +349,22 @@ def skip_hit(kind, hit, text, mstart, rel):
     if kind == "geo" and (r.endswith((".html", ".js", ".css", ".svg")) or not re.search(r"\b(?:lat|lng|lon|gps|coord|location|geo|home|address)", window)):
         return True
     if kind == "social-url" and re.match(r"https?://(?:www\.)?github\.com/", hit, re.I):
+        return True
+    # Public airport coordinates in bundled data: the digits right after a lat/lng/lon key are a place, not a phone.
+    if kind == "phone" and re.search(r"\b(?:lat|lng|lon|latitude|longitude)[\"']?\s*:\s*-?\s*$", text[max(0, mstart - 24):mstart].lower()):
+        return True
+    # Number runs inside SVG geometry attributes (viewBox / path data) are drawing coordinates, not government ids.
+    if kind == "gov-id" and re.search(r'\b(?:viewBox|d)\s*=\s*"[^"]*$', text[max(0, mstart - 200):mstart]):
+        return True
+    # Attribution addresses in bundled licence texts are public credits, not private correspondence.
+    if kind == "email" and re.search(r"copyright|licen[cs]e|permission is hereby|developed by", window):
+        return True
+    if kind == "street" and "free software foundation" in window:
+        return True
+    if kind == "credit-line" and re.search(r"licen[cs]e|\bgpl\b|permission|signature", window):
+        return True
+    # A backslash run right after '[' is a regex character class, not a local path.
+    if kind == "local-path" and "[" in text[max(0, mstart - 4):mstart] and "]" not in text[max(0, mstart - 4):mstart]:
         return True
     return False
 

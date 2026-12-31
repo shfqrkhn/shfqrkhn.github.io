@@ -16,7 +16,9 @@ from html_tools import parse_html
 from paths import OUT, V
 
 # id -> reason. A page listed here gets no download and no link.
-NO_DOWNLOAD: dict[str, str] = {}
+NO_DOWNLOAD: dict[str, str] = {
+    "planepeeper-flight-map": "The hosted entry point is already the single-file build.",
+}
 
 NOTE = ("Downloaded copy: data saved on the site is not visible here, and the site does not see data saved here. "
         "Move data with this app's own export and import. Network features may not work.")
