@@ -1515,6 +1515,8 @@ present = [k for k in KINDS if any(a["kind"] == k[0] and not a["sensitive"] for 
 page = (page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS)
         .replace("@@NAV@@", OMN_NAV_DESK).replace("@@TABS@@", OMN_TABS_MOBILE).replace("@@FRESH@@", fj))
 page = (page.replace("@@EXTRAS@@", hub_extras.settings_html(BRAND["site_url"])).replace("@@DIALOGS@@", hub_extras.DIALOGS))
+if not any(a.get("id") == "drizzlediva-weather" for a in apps):
+    page = page.replace('<a href="./apps/drizzlediva-weather/">', '<a href="./">')  # minimal/isolated builds without the weather app
 page = re.sub(r' data-k="[^"]*"', "", page)  # search is gone, so the tiles carry no search text
 _btns = ('<button class="ib" id="look" type="button" aria-label="Look" title="Look">%s</button>'
          '<button class="ib" id="install" type="button" aria-label="Install" title="Install" hidden>%s</button>'
