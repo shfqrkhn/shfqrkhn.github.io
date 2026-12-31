@@ -2,18 +2,20 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-31: Owner removed the hub Today globe and duplicate City panel. Tabs are Today, Apps, Settings. Today opens on search, daily content and the local DrizzleDiva weather line.
+
 - 2026-12-30: Hub qqz: group jump chips, pinned apps first in quick find; slop gate gains hub radius rule (UNSLOP-05); kit tile radius 12px→8px, CSP pins repaired. City panel: pseudo-3D Apps wall; Today opens on a globe hero centred on saved place (manual; still under reduced-motion). Resume restores scroll (YarnYeti pilot); hub prunes dead recents, repairs Yours.
 - 2026-12-30: Hub front door: Today carries the Apps filter (focus or `/` lands in it); Ctrl+K palette over the same tiles. Shell budget 150,000.
 - 2026-12-30: CastCrumbs data refreshed (packed core +1.4 KB). Privacy gate allows key-shaped substrings in pack data; refresh attaches artifact first.
 - 2026-12-30: CI: browser/page-tests use the Playwright cache (deps only on hit, 10-min caps); page-tests limit 22 min after a slow install on PR #71.
 - 2026-12-30: CastCrumbs Atlas 0.2.0: titles/casts from Wikidata (CC0), not TMDB/IMDb; monthly read-only refresh. No billing order; few casts.
-- 2026-12-30: SourceSifter 5.1.0 raises the minimum for listing a project from 100 to 1,000 stars: current list 497 to 321. Archived entries stay in the data.
-- 2026-12-30: SourceSifter 5.0.0 is one screen (search, groups, licence filter, show archived, details on tap), rest under "More"; agent file agents.txt in llms.txt. Removed setup-manual buttons, intro cards, Build/Explore, try queue, compare, plan builder, CSV/Markdown/bookmark exports; old notes stay saved but unshown. All records stay.
-- 2026-12-29: SourceSifter 4.14.0 adds 10 repositories from public GitHub metadata, licence files and READMEs; none installed or run. Tooscut (Elastic License 2.0, not open source) and StemStudio go straight to the historical archive behind Shotcut and Godot; OpenScreen takes over screen recording from Rust Studio.
-- 2026-12-29: SourceSifter 4.16.0 raises the minimum for listing a project from 10 to 100 stars.
+- 2026-12-30: SourceSifter 5.1.0 sets the listing minimum from 100 to 1,000 stars (497 to 321 current). Archived entries stay.
+- 2026-12-30: SourceSifter 5.0.0 is one screen (search, groups, licence filter, show archived, details on tap), rest under "More"; agent file agents.txt in llms.txt. Removed manual buttons, intro cards, Build/Explore, try queue, compare, plan builder and exports; old notes and records stay saved.
+- 2026-12-29: SourceSifter 4.14.0 adds 10 repositories from GitHub metadata, licences and READMEs, none run. Tooscut (Elastic License 2.0, not open source) and StemStudio go straight to the historical archive behind Shotcut and Godot; OpenScreen takes over screen recording from Rust Studio.
+- 2026-12-29: SourceSifter 4.16.0 sets the listing minimum from 10 to 100 stars.
 - 2026-12-29: SourceSifter 4.15.0 keeps one project per job over wider jobs, lists only projects with at least 10 stars, and archives empty, demo or discontinued ones (640 current, was 1,132; all 3,201 records stay), sorted into 91 groups. `--recheck` is the way back from the archive. Judgements rest on README openings and one-line summaries; nothing installed or run.
 - 2026-12-29: Resetting a retired app no longer offers to erase data that MullMatrix or DiceDigest still use; the YarnYeti and PuzzlePlatypus reset dialogs say which board games go with which.
-- 2026-12-29: Deleted files nothing builds or runs any more: 13 old app pages, their checks, committed test screenshots, a one-off recovery script and a closed audit report. Their old addresses still forward.
+- 2026-12-29: Deleted 13 unused app pages and their checks, test screenshots and audit files. Old addresses still forward.
 - 2026-12-29: Removed Taster Tray, the home page's ready-made text starters (including the "Body atlas" sheet), and its `#do=try` link.
 - 2026-12-29: SourceSifter 4.13.0 groups projects that do the same job and keeps one per group (1,125 current, 2,066 archived, 318 before). Nothing is removed; archived entries stay searchable. The groups were labelled by AI agents and only sample-checked.
 - 2026-12-29: Removed or reworded claims in six apps that no source backed (the PIPEDA erasure sentence, unattributed cable and storage wording, camera-label and similar text); the element finder no longer calls every lower-rows element f-block, and an unsourced HDMI remark was removed.
