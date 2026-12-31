@@ -123,8 +123,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   </main>
 </div>
 <script>
+@@RESUME@@
+</script>
+<script>
 (function () {
   "use strict";
+  if (window.OmnevumResume) OmnevumResume.attach("squatsquirrel");
   var STORE = "omn.apps.squatsquirrel.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
   var SVG = "http://www.w3.org/2000/svg";
   // weeks, sessions a week, first week minutes, weekly cap, longest session cap, taper shares of the peak week

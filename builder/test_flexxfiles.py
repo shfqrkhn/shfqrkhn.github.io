@@ -66,6 +66,21 @@ class Live(Page):
     def send(self, uuid, bytes_):
         self.page.evaluate("a => __bt.send(a[0], a[1])", [uuid, bytes_])
 
+    def test_resume_restores_scroll_after_reload(self):
+        self.page.evaluate("()=>{window.scrollTo(0, 1000000000); window.dispatchEvent(new Event('scroll'))}")
+        self.page.clock.fast_forward(300)
+        before = self.page.evaluate("()=>window.scrollY")
+        self.assertGreater(before, 100)
+        saved = self.page.evaluate("()=>JSON.parse(localStorage.getItem('omn.resume.flexxfiles.v1')||'null')")
+        self.assertIsNotNone(saved)
+        self.assertEqual(saved["schemaVersion"], 1)
+        self.assertAlmostEqual(saved["y"], before, delta=60)
+        self.page.reload()
+        self.page.clock.run_for(800)
+        after = self.page.evaluate("()=>window.scrollY")
+        self.assertGreater(after, 100)
+        self.assertAlmostEqual(after, before, delta=60)
+
     def test_heart_rate_formats_contact_and_disconnect(self):
         card = self.page.locator("#pulse-card")
         expect(card).to_contain_text("Pulse Pelican")
