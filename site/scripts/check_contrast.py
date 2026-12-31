@@ -155,7 +155,10 @@ for name, t in LOOKS.items():
             got = ratio(fg, hsl(h, pct(t["--ic-bg-s"]), pct(bgl))); checked += 1
             if got < 3.0:
                 fails.append("%s: %s at hue %d is %.2f:1 (needs 3.0)" % (name, tag, h, got))
-bsrc = open(os.path.join(os.path.dirname(ROOT), "builder", "build.py"), encoding="utf-8").read()
+_bfile = os.path.join(os.environ.get("OMNEVUM_BUILDER") or os.path.join(os.path.dirname(ROOT), "builder"), "build.py")
+bsrc = open(_bfile, encoding="utf-8").read() if os.path.isfile(_bfile) else ""
+if not bsrc:
+    raise SystemExit("contrast gate: builder/build.py not found for phosphor tokens: " + _bfile)
 for _tname in ("phosphor-green", "phosphor-amber"):
     _m = re.search(re.escape(':root[data-theme="%s"]' % _tname) + r"\{([^}]*)\}", bsrc)
     if not _m:

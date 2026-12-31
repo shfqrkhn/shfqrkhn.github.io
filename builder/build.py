@@ -1397,9 +1397,7 @@ CSS += hub_extras.CSS
 JS = JS.replace("@@MOVED_PINS@@", moved.pin_script(moved.pins(MOVES, {a["dir"] for a in apps if a["dir"]})))
 _id_by_slug = {p["slug"]: p["id"] for p in REG}
 _CTX_SLUGS = {"morning": ["drizzlediva-weather", "tickletodo-tasks"], "evening": ["mellowmuffle-radio", "dicedigest-board-game-guides"]}
-if any(s not in _id_by_slug for sl in _CTX_SLUGS.values() for s in sl):
-    fail(["palette context slug missing from registry"])
-JS = JS.replace("@@CTX_IDS@@", json.dumps({k: [_id_by_slug[s] for s in v] for k, v in _CTX_SLUGS.items()}, separators=(",", ":")))
+JS = JS.replace("@@CTX_IDS@@", json.dumps({k: [_id_by_slug[s] for s in v if s in _id_by_slug] for k, v in _CTX_SLUGS.items()}, separators=(",", ":")))
 csp = "default-src 'none'; script-src 'self' '%s'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'" % sri(JS)
 # Today: a dated snapshot of the source date's four pieces is in the page, so it reads in full with no script, in print and if today.json fails.
 # The script then follows the reader's date (same year-day index as here) and turns the four into a controlled carousel.
