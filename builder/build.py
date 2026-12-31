@@ -823,6 +823,8 @@ a.tile:hover{border-color:var(--acc)}
 .city-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,11rem),1fr));gap:12px;transform:rotateX(14deg);transform-style:preserve-3d;margin:0 0 var(--s3)}
 .wtile{position:relative;display:flex;flex-direction:column;gap:6px;min-height:92px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);text-decoration:none;transition:transform .18s ease-out}
 .wtile:hover,.wtile:focus-visible{transform:translateZ(30px)}
+.wtile.city-target{outline:2px solid var(--acc)}.city-wall{transform-origin:var(--city-origin,50%) center}
+#appPeek{max-width:min(32rem,calc(100% - 2rem));background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:var(--r)}
 @media (prefers-reduced-motion: reduce){.city-wall{transform:none}.wtile{transition:none}.wtile:hover,.wtile:focus-visible{transform:none}}
 .omn-pointer{margin:var(--s3) 0 0}.omn-pointer[hidden]{display:none}.omn-pointer h4{margin:0 0 var(--s1);font-size:.95rem}.omn-pointer p{margin:0 0 var(--s1)}
 #omnOfflineRows{list-style:none;margin:0;padding:0}#omnOfflineRows li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px}#omnOfflineRows span{flex:1 1 12rem}#omnOfflineRows button{min-height:44px;min-width:44px;padding:0 12px}
@@ -1181,11 +1183,14 @@ document.addEventListener("keydown",function(e){
    plist.appendChild(b);
   });
   pempty.hidden=rows.length>0;
+  markSel(sel);
  }
  function markSel(i){
+  $("palPeek").disabled=!rows.length;
   if(!rows.length)return;
   sel=((i%rows.length)+rows.length)%rows.length;
   [].forEach.call(plist.querySelectorAll("button"),function(b,j){b.className=j===sel?"sel":"";b.setAttribute("aria-selected",j===sel?"true":"false")});
+  targetCity(rows[sel].a);
  }
  function openPal(){
   opener=document.activeElement;savedQ=inp.value||"";
@@ -1237,6 +1242,33 @@ document.addEventListener("keydown",function(e){
  }
  /* city wall from the Apps tiles */
  var scene=document.getElementById("cityScene");
+ var towers=new Map(), selected=null, peek=$("appPeek"), peekOpener=null;
+ function targetCity(link){
+  var tower=towers.get(link.dataset.id);
+  if(!tower||tower===selected)return;
+  if(selected){selected.classList.remove("city-target");selected.parentElement.style.removeProperty("--city-origin")}
+  selected=tower;tower.classList.add("city-target");
+  var wall=tower.parentElement, position=[].indexOf.call(wall.children,tower);
+  wall.style.setProperty("--city-origin",(100*(position+.5)/wall.children.length)+"%");
+ }
+ function openPeek(link,opener){
+  if(!link||!peek.showModal||peek.open)return;
+  peekOpener=opener;
+  $("peekTitle").textContent=link.querySelector(".nm").textContent;
+  $("peekBlurb").textContent=link.title;
+  var list=$("peekModes"), prefix=link.getAttribute("href").slice(2);
+  list.textContent="";
+  if(link.target!=="_blank"){
+   JSON.parse($("catalogData").textContent).modes.forEach(function(route){
+    if(!route.startsWith(prefix))return;
+    var li=document.createElement("li"), a=document.createElement("a");
+    a.href="./"+route+"/";
+    var name=route.split("/").pop().replace(/-/g," ");
+    a.textContent=name.charAt(0).toUpperCase()+name.slice(1);li.appendChild(a);list.appendChild(li);
+   });
+  }
+  peek.showModal();
+ }
  if(scene){
   [].forEach.call(document.querySelectorAll("#panel-apps .groups details.sec"),function(sec){
    var h=sec.querySelector("h2");if(!h)return;
@@ -1247,11 +1279,24 @@ document.addEventListener("keydown",function(e){
    var wall=document.createElement("div");wall.className="city-wall";
    tiles.forEach(function(a){
     var c=a.cloneNode(true);c.className=c.className.replace(/\btile\b/,"wtile");
-    wall.appendChild(c);
+    wall.appendChild(c);towers.set(c.dataset.id,c);
    });
    dist.appendChild(wall);scene.appendChild(dist);
   });
+  if(towers.size)targetCity(towers.values().next().value);
  }
+ $("cityPeek").addEventListener("click",function(){openPeek(selected,this)});
+ $("palPeek").addEventListener("click",function(){openPeek(rows[sel]&&rows[sel].a,this)});
+ $("closePeek").addEventListener("click",function(){peek.close()});
+ peek.addEventListener("close",function(){if(peekOpener)peekOpener.focus()});
+ document.addEventListener("focusin",function(e){
+  var link=e.target.closest&&e.target.closest("a.tile[data-id],a.wtile[data-id]");
+  if(link)targetCity(link);
+ });
+ document.addEventListener("keydown",function(e){
+  var link=e.target.closest&&e.target.closest("a.tile[data-id],a.wtile[data-id]");
+  if(link&&e.key==="ArrowRight"&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();openPeek(link,link)}
+ });
 })();
 /* globe hero */
 (function(){
@@ -1499,7 +1544,8 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<input id="appFilter" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Filter by name" aria-controls="omnAppGroups"></label>\n'
  '<div class="omn-more" id="omnMore" hidden></div>\n'
  '<div class="groups" id="omnAppGroups">%s</div>\n%s\n</section>\n'
- '<section class="omn-panel" id="panel-city" hidden>\n<h2 class="omn-title">City</h2>\n<div class="city-scene" id="cityScene"></div>\n</section>\n'
+ '<section class="omn-panel" id="panel-city" hidden>\n<h2 class="omn-title">City</h2>\n<button type="button" class="omn-theme-btn" id="cityPeek">Selected app details</button><div class="city-scene" id="cityScene"></div>\n</section>\n'
+ '<dialog id="appPeek" aria-labelledby="peekTitle"><h2 id="peekTitle"></h2><p id="peekBlurb"></p><ul id="peekModes"></ul><button type="button" class="omn-theme-btn" id="closePeek" autofocus>Close</button></dialog>\n'
  '<section class="omn-panel" id="panel-settings" hidden>\n<h2 class="omn-title">Settings</h2>\n'
  '<div class="omn-settings-block" id="omnPointers"><h3 id="omnPointersTitle" tabindex="-1">Pocket Pointers</h3>\n'
  '<p>Install, keep and move what you do here.</p>\n'
@@ -1520,6 +1566,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<input id="palInput" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Apps, modes and Library — try trim or radio">'
  '<div id="palList" role="listbox" aria-label="Matching apps"></div>'
  '<p id="palEmpty" role="status" hidden>No apps match — clear search</p>'
+ '<button type="button" class="omn-theme-btn" id="palPeek">Selected app details</button>'
  '<p class="pal-hint">↑↓ move · ↵ open · esc close · everything stays on this device</p>'
  '</div>\n'
  '</main>\n'

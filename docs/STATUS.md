@@ -2,7 +2,9 @@
 
 Public snapshot only. No private names, handover text, or chat context (O-09, V-01). Refresh when substantive app, builder, or workflow land, or when durable gaps change.
 
-**Updated:** 2026-12-29 (consolidation). **Default branch:** `main`. **Ship path:** squash PR with neutral title and empty or neutral body (V-08, M-11).
+**Updated:** 2026-12-31. **Default branch:** `main`. **Ship path:** squash PR with neutral title and empty or neutral body (V-08, M-11).
+
+The hub keeps its globe and cached weather line in sync with the saved place. City highlights the app selected in quick find, with details and mode links available from either view. RootRoutine can use a matching saved weather place as its initial frost-calendar selection. IntelInsight requires both coordinate fields before saving a map point.
 
 **Open PRs:** use `gh pr list` (O-09). This file does not mirror the queue.
 
