@@ -821,7 +821,7 @@ a.tile:hover{border-color:var(--acc)}
 .omn-chips a{min-height:44px;display:flex;align-items:center;padding:6px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);text-decoration:none;font-weight:600}
 .city-scene{perspective:1200px}.city-district h2{font-size:1rem;margin:var(--s2) 0}
 .city-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,11rem),1fr));gap:12px;transform:rotateX(14deg);transform-style:preserve-3d;margin:0 0 var(--s3)}
-.wtile{display:flex;flex-direction:column;gap:6px;min-height:92px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);text-decoration:none;transition:transform .18s ease-out}
+.wtile{position:relative;display:flex;flex-direction:column;gap:6px;min-height:92px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);text-decoration:none;transition:transform .18s ease-out}
 .wtile:hover,.wtile:focus-visible{transform:translateZ(30px)}
 @media (prefers-reduced-motion: reduce){.city-wall{transform:none}.wtile{transition:none}.wtile:hover,.wtile:focus-visible{transform:none}}
 .omn-pointer{margin:var(--s3) 0 0}.omn-pointer[hidden]{display:none}.omn-pointer h4{margin:0 0 var(--s1);font-size:.95rem}.omn-pointer p{margin:0 0 var(--s1)}
@@ -832,7 +832,8 @@ a.tile:hover{border-color:var(--acc)}
 :root[data-theme="phosphor-green"]{--bg:#141a0a;--card:#1a230f;--fg:#9fe870;--mut:#6fbf4e;--line:#4b5c33}
 :root[data-theme="phosphor-amber"]{--bg:#1a1206;--card:#241809;--fg:#ffb454;--mut:#d98c3a;--line:#6b4d2a}
 .hub-status{padding:2px var(--s3) 6px;font-size:.85rem;color:var(--mut)}
-.omn-theme-btn{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit;font-weight:600}
+.omn-shell{transition:transform .45s ease-in,opacity .45s ease-in}.portal-dive .omn-shell{transform:scale(1.03);opacity:.5}.wtile.beam-on::after{content:"";position:absolute;left:50%;top:-14px;width:3px;height:14px;background:var(--acc)}a.tile.beam-on,.wtile.beam-on{outline:3px solid var(--acc);outline-offset:2px}@media (prefers-reduced-motion: reduce){.omn-shell{transition:none}}
+.omn-theme-btn{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit}
 .omn-palette{position:fixed;inset:auto 12px auto 12px;top:12px;max-width:640px;margin:0 auto;background:var(--card);border:2px solid var(--fg);border-radius:var(--r);padding:var(--s1);z-index:60;color:var(--fg);box-shadow:6px 6px 0 rgba(0,0,0,.35)}.omn-palette input{width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit;font-size:1.05rem}#palList{display:grid;gap:4px;margin-top:var(--s1)}#palList button{display:flex;align-items:center;gap:var(--s1);min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit;text-align:left;width:100%}#palList button.sel{background:var(--fg);color:var(--card)}.pal-hint{font-size:.85rem;color:var(--mut,inherit);margin:var(--s1) 0 0}
 #palEmpty{margin:var(--s1) 0 0}
 .pal-group{font-weight:700;font-size:.85rem;margin-top:var(--s1)}
@@ -1226,7 +1227,7 @@ document.addEventListener("keydown",function(e){
   });
   if(nav.childNodes.length)groupsEl.parentNode.insertBefore(nav,groupsEl);
  }
- /* city wall: the same tiles in pseudo-3D, built once from the Apps tiles themselves */
+ /* city wall from the Apps tiles */
  var scene=document.getElementById("cityScene");
  if(scene){
   [].forEach.call(document.querySelectorAll("#panel-apps .groups details.sec"),function(sec){
@@ -1244,7 +1245,7 @@ document.addEventListener("keydown",function(e){
   });
  }
 })();
-/* globe hero: saved place centred; static for everyone */
+/* globe hero */
 (function(){
  var cv=$("hubGlobe"), lab=$("hubGlobeLabel");
  if(!cv||!cv.getContext||!lab)return;
@@ -1252,24 +1253,22 @@ document.addEventListener("keydown",function(e){
  try{var s=JSON.parse(localStorage.getItem("hub.place.v1")||"null");
   if(s&&s.schemaVersion===1&&typeof s.name==="string"&&s.name&&typeof s.lat==="number"&&typeof s.lon==="number"&&s.lat>=-90&&s.lat<=90&&s.lon>=-180&&s.lon<=180)place=s}catch(e){}
  var LAND=[
-  [[-168,66],[-140,70],[-115,68],[-92,80],[-80,73],[-68,58],[-75,37],[-81,30],[-94,29],[-97,21],[-90,14],[-83,9],[-106,21],[-117,33],[-124,46],[-152,59]],
-  [[-79,9],[-68,11],[-55,6],[-44,-3],[-35,-8],[-40,-23],[-49,-30],[-58,-39],[-65,-45],[-68,-54],[-73,-46],[-70,-18],[-80,0]],
+  [[-168,66],[-140,70],[-92,80],[-80,73],[-68,58],[-75,37],[-81,30],[-97,21],[-90,14],[-106,21],[-117,33],[-124,46],[-152,59]],
+  [[-79,9],[-68,11],[-55,6],[-44,-3],[-35,-8],[-40,-23],[-49,-30],[-58,-39],[-65,-45],[-68,-54],[-73,-46],[-80,0]],
   [[-9,37],[0,51],[8,57],[45,68],[105,77],[170,66],[142,50],[122,31],[103,2],[98,10],[80,15],[68,23],[48,30],[36,28],[12,44],[-2,37]],
  ];
- function inside(lon,lat,poly){var c=false;for(var i=0,j=poly.length-1;i<poly.length;j=i++){var xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];if(((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi)+xi))c=!c}return c}
+ function inside(a,b,p){var c=false;for(var i=0,j=p.length-1;i<p.length;j=i++){var u=p[i][0],v=p[i][1],x=p[j][0],y=p[j][1];if(((v>b)!==(y>b))&&(a<(x-u)*(b-v)/(y-v)+u))c=!c}return c}
  var DOTS=[];
- for(var la=-66;la<=80;la+=3)for(var lo=-180;lo<180;lo+=3){if(la<=-66){DOTS.push([lo,la]);continue}for(var pi=0;pi<LAND.length;pi++)if(inside(lo,la,LAND[pi])){DOTS.push([lo,la]);break}}
+ for(var la=-66;la<=80;la+=3)for(var lo=-180;lo<180;lo+=3){if(la<=-66){DOTS.push([lo,la]);continue}for(var q of LAND)if(inside(lo,la,q)){DOTS.push([lo,la]);break}}
  var ctx=cv.getContext("2d"), W=cv.width, H=cv.height, CX=W/2, CY=H/2, R=Math.min(W,H)/2-8, D2R=Math.PI/180;
  var clon=place?place.lon:-30, clat=place?place.lat:22;
  function draw(){
   ctx.clearRect(0,0,W,H);
-  var g=ctx.createRadialGradient(CX-R*.4,CY-R*.45,R*.1,CX,CY,R);
-  g.addColorStop(0,"#2e5a7d");g.addColorStop(.6,"#1d3d5a");g.addColorStop(1,"#0b1826");
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.fill();
+  ctx.fillStyle="#1d3d5a";ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.fill();
   ctx.save();ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.clip();
   ctx.fillStyle="#7fa184";
   for(var di=0;di<DOTS.length;di++){var q=proj(DOTS[di][0],DOTS[di][1]);if(q){ctx.fillRect(q[0]-1.6,q[1]-1.6,3.2,3.2)}}
-  ctx.fillStyle="rgba(0,0,0,.20)";ctx.fillRect(CX-R,CY-R,R,R*2);
+  
   ctx.restore();
   ctx.strokeStyle="#ffb454";ctx.lineWidth=2;
   ctx.beginPath();ctx.arc(CX,CY,26,0,7);ctx.stroke();
@@ -1285,7 +1284,7 @@ document.addEventListener("keydown",function(e){
  else lab.textContent="Set your place";
  cv.dataset.motion="still"; draw();
 })();
-/* phosphor theme + status strip (text, never hue alone) */
+/* phosphor + status */
 (function(){
  var strip=$("hubStatus"), tog=$("themeToggle");
  var TH=["","phosphor-green","phosphor-amber"], LB=["Phosphor: off","Phosphor: green","Phosphor: amber"], ci=0;
@@ -1302,6 +1301,33 @@ document.addEventListener("keydown",function(e){
   }
   paint(); setInterval(paint,60000);
  }
+})();
+/* portals */
+(function(){
+ var K="hub.portal.v1",tm=null;
+ document.addEventListener("click",function(e){
+  var a=e.target.closest?e.target.closest("a.tile[href]"):null;
+  if(!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();document.documentElement.dataset.portal="dive";
+  var p=a.closest(".omn-panel");
+  try{sessionStorage.setItem(K,JSON.stringify({href:a.getAttribute("href"),panel:p?p.id.replace("panel-",""):"",q:($("appFilter")||{}).value||"",t:($("todayFilter")||{}).value||"",y:scrollY}))}catch(x){}
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){location.href=a.href;return}
+  document.body.classList.add("portal-dive");tm=setTimeout(function(){location.href=a.href},450);
+ },true);
+ addEventListener("popstate",function(){if(tm){clearTimeout(tm);tm=null;document.body.classList.remove("portal-dive")}});
+ document.addEventListener("focusin",function(e){var w=e.target.closest?e.target.closest(".wtile"):null;if(!w)return;var o=document.querySelector(".wtile.beam-on");if(o)o.classList.remove("beam-on");w.classList.add("beam-on")});
+ addEventListener("pageshow",function(){
+  document.body.classList.remove("portal-dive");var s=null;
+  try{s=JSON.parse(sessionStorage.getItem(K)||"null")}catch(x){}
+  if(!s||typeof s.href!=="string")return;
+  try{sessionStorage.removeItem(K)}catch(x){}
+  document.documentElement.dataset.portal="return";
+  [["todayFilter",s.t],["appFilter",s.q]].forEach(function(pr){var inp=$(pr[0]);if(inp&&pr[1]&&inp.value!==pr[1]){inp.value=pr[1];inp.dispatchEvent(new Event("input",{bubbles:true}))}});
+  if(s.panel)showPanel(s.panel);
+  if(typeof s.y==="number")scrollTo(0,s.y);
+  var h=s.href.replace(/"/g,""),a=document.querySelector('#panel-apps a.tile[href="'+h+'"]')||document.querySelector('a.tile[href="'+h+'"]');
+  if(a){a.focus({preventScroll:true});a.classList.add("beam-on")}
+ });
 })();
 /* iPhone and iPad have no install prompt, so they get the steps; iPadOS says it is a Mac but has touch */
 var installed=navigator.standalone===true||!!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
