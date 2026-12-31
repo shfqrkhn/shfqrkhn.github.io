@@ -339,6 +339,7 @@ class TestLibraryPilot(unittest.TestCase):
                 pg.click('.omn-nav [data-omn-panel-target="apps"]')
                 self.assertEqual(pg.locator('.groups a.tile[data-id="course-library"] .nm').inner_text().strip(), "Library")
                 pg.click('.groups a.tile[data-id="course-library"]')
+                pg.wait_for_url("**/library/**")
                 pg.wait_for_load_state("load")
                 self.assertTrue(pg.url.endswith("/library/"), pg.url)
                 self.assertEqual(pg.locator("h1").inner_text().strip(), "Library")

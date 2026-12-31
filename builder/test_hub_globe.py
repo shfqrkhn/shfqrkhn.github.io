@@ -28,6 +28,20 @@ class HubGlobe(OfflineFiles):
         page.emulate_media(reduced_motion="reduce")
         self.wait(page, "()=>{const c=document.querySelector('#hubGlobe'); return c && c.dataset.motion==='still'}")
 
+    def test_place_picker_saves_and_centres(self):
+        page = self.page()
+        self.wait(page, "()=>!!document.getElementById('placeForm')")
+        page.fill("#placeName", "Oslo")
+        page.fill("#placeLat", "59.91")
+        page.fill("#placeLon", "10.75")
+        page.click("#placeForm button[type='submit']")
+        self.wait(page, "()=>document.querySelector('#hubGlobe').dataset.place==='Oslo'")
+        saved = page.evaluate("()=>localStorage.getItem('hub.place.v1')")
+        self.assertIn("Oslo", saved or "")
+        self.assertTrue(page.locator("#hubGlobeLabel").inner_text().startswith("Oslo"))
+        page.reload()
+        self.wait(page, "()=>document.querySelector('#hubGlobe').dataset.place==='Oslo'")
+
     def test_globe_makes_no_external_requests(self):
         page = self.tab(hub=True)
         seen = []

@@ -31,10 +31,17 @@ class HubTheme(OfflineFiles):
         self.assertGreaterEqual(ratio, 7.0, ratio)
         page.reload()
         self.wait(page, "()=>document.documentElement.dataset.theme==='phosphor-green'")
+        page.click("#themeToggle")
+        self.wait(page, "()=>document.documentElement.dataset.theme==='phosphor-amber'")
+        self.assertIn("amber", page.evaluate("()=>localStorage.getItem('hub.theme.v1')") or "")
+        ratio = page.evaluate(LUM, "#panel-settings")
+        self.assertGreaterEqual(ratio, 7.0, ratio)
+        acc = page.evaluate("()=>getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()")
+        self.assertTrue(acc)
 
     def test_status_strip_on_every_panel(self):
         page = self.page()
-        for fragment in ("", "#apps", "#settings"):
+        for fragment in ("", "#apps", "#city", "#settings"):
             with self.subTest(fragment=fragment):
                 page.goto(ORIGIN + "/" + fragment)
                 self.wait(page, "()=>{const s=document.getElementById('hubStatus'); return s && !s.hidden}")

@@ -800,7 +800,7 @@ CSS += """
 .upd-toast{position:fixed;left:50%;bottom:calc(var(--s4) + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:var(--s3);align-items:center;padding:var(--s2) var(--s3);border-radius:var(--r);background:var(--fg);color:var(--bg);font-size:.9rem;z-index:50;box-shadow:0 4px 16px color-mix(in srgb,var(--fg) 25%,transparent)}
 .upd-toast[hidden]{display:none}
 .sw-fail{margin:0 0 var(--s3);font-size:.85rem;color:var(--mut)}
-/* Hub: compact paper layout, hairlines, no shadow; existing kit tokens. */
+
 header.bar{padding-top:var(--s2);padding-bottom:var(--s1)}
 .brand b{font-weight:400;letter-spacing:.14em;text-transform:lowercase;white-space:nowrap}
 header.bar .top{flex-wrap:nowrap;gap:var(--s2);align-items:center}
@@ -812,7 +812,7 @@ main.wrap{padding-top:var(--s1)}
 .tile,.card,.omn-today{box-shadow:none;border-color:color-mix(in srgb,var(--line) 70%,transparent)}
 a.tile:hover{border-color:var(--acc)}
 .sec{margin:var(--s1) 0}
-/* Full-width dense layout: zero wasted side gutters on wide screens, 3 balanced top groups, compact multi-column Yours/Learning/Archive grids. */
+
 .wrap{max-width:none;padding-inline:clamp(12px,2vw,28px)}
 .omn-today{max-width:none;margin:0 0 var(--s1);padding:var(--s1) var(--s3)}
 .omn-today .wx{margin:0}.omn-today .wx[hidden]{display:none}.omn-today .wx a{display:flex;align-items:center;min-height:44px;color:inherit;overflow-wrap:anywhere}
@@ -821,7 +821,7 @@ a.tile:hover{border-color:var(--acc)}
 .omn-chips a{min-height:44px;display:flex;align-items:center;padding:6px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);text-decoration:none;font-weight:600}
 .city-scene{perspective:1200px}.city-district h2{font-size:1rem;margin:var(--s2) 0}
 .city-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,11rem),1fr));gap:12px;transform:rotateX(14deg);transform-style:preserve-3d;margin:0 0 var(--s3)}
-.wtile{display:flex;flex-direction:column;gap:6px;min-height:92px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);text-decoration:none;transition:transform .18s ease-out}
+.wtile{position:relative;display:flex;flex-direction:column;gap:6px;min-height:92px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);text-decoration:none;transition:transform .18s ease-out}
 .wtile:hover,.wtile:focus-visible{transform:translateZ(30px)}
 @media (prefers-reduced-motion: reduce){.city-wall{transform:none}.wtile{transition:none}.wtile:hover,.wtile:focus-visible{transform:none}}
 .omn-pointer{margin:var(--s3) 0 0}.omn-pointer[hidden]{display:none}.omn-pointer h4{margin:0 0 var(--s1);font-size:.95rem}.omn-pointer p{margin:0 0 var(--s1)}
@@ -829,10 +829,11 @@ a.tile:hover{border-color:var(--acc)}
 .omn-more{margin:0 0 var(--s2)}.omn-more p{margin:0;color:var(--mut,inherit)}.omn-more ul{list-style:none;margin:0;padding:0}.omn-more a{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 .omn-app-filter input,.omn-front-filter input{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit}
 .hub-globe-wrap{margin:0 0 var(--s2);border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:var(--s1) var(--s2)}.hub-globe-wrap canvas{width:100%;height:auto;max-height:300px;display:block}#hubGlobeLabel{margin:var(--s1) 0 0;font-weight:600}
-:root[data-theme="phosphor-green"]{--bg:#141a0a;--card:#1a230f;--fg:#9fe870;--mut:#6fbf4e;--line:#4b5c33}
-:root[data-theme="phosphor-amber"]{--bg:#1a1206;--card:#241809;--fg:#ffb454;--mut:#d98c3a;--line:#6b4d2a}
+:root[data-theme="phosphor-green"]{--bg:#141a0a;--card:#1a230f;--fg:#9fe870;--mut:#6fbf4e;--line:#4b5c33;--acc:#8dff57;--on-acc:#141a0a;color-scheme:dark}
+:root[data-theme="phosphor-amber"]{--bg:#1a1206;--card:#241809;--fg:#ffb454;--mut:#d98c3a;--line:#6b4d2a;--acc:#ffc46b;--on-acc:#1a1206;color-scheme:dark}
 .hub-status{padding:2px var(--s3) 6px;font-size:.85rem;color:var(--mut)}
-.omn-theme-btn{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit;font-weight:600}
+.omn-shell{transition:transform .45s ease-in,opacity .45s ease-in}.portal-dive .omn-shell{transform:scale(1.03);opacity:.5}.wtile.beam-on::after{content:"";position:absolute;left:50%;top:-14px;width:3px;height:14px;background:var(--acc)}a.tile.beam-on,.wtile.beam-on{outline:3px solid var(--acc);outline-offset:2px}@media (prefers-reduced-motion: reduce){.omn-shell{transition:none}}
+.omn-theme-btn{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit}
 .omn-palette{position:fixed;inset:auto 12px auto 12px;top:12px;max-width:640px;margin:0 auto;background:var(--card);border:2px solid var(--fg);border-radius:var(--r);padding:var(--s1);z-index:60;color:var(--fg);box-shadow:6px 6px 0 rgba(0,0,0,.35)}.omn-palette input{width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit;font-size:1.05rem}#palList{display:grid;gap:4px;margin-top:var(--s1)}#palList button{display:flex;align-items:center;gap:var(--s1);min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit;text-align:left;width:100%}#palList button.sel{background:var(--fg);color:var(--card)}.pal-hint{font-size:.85rem;color:var(--mut,inherit);margin:var(--s1) 0 0}
 #palEmpty{margin:var(--s1) 0 0}
 .pal-group{font-weight:700;font-size:.85rem;margin-top:var(--s1)}
@@ -850,9 +851,9 @@ main.wrap .pin{margin:0;align-self:stretch;height:auto}
 .groups>[data-s=ai-tools] .rows,.groups>[data-s=learning] .rows,.arch .rows,#yoursRows{grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))}}
 @media(min-width:62em){.groups{grid-template-columns:repeat(3,minmax(0,1fr))}
 .groups>[data-s=ai-tools]{grid-column:auto}.groups>[data-s=ai-tools] .rows{grid-template-columns:1fr}}
-/* No decorative movement on the launcher; preserve focus, pressed state and Today slides. */
+
 main.wrap a.tile,main.wrap .ib,main.wrap .slides>.nudge{transition:none!important}
-/* Marketing motion (gated): hub Today date crossfade on day change; prev/next disabled opacity only. */
+
 @media (prefers-reduced-motion:no-preference){
 html:not([data-look=ink]) .omn-today .dt{transition:opacity .22s ease}
 html:not([data-look=ink]) .omn-today .dt.omn-dt-fade{opacity:.4}
@@ -896,7 +897,7 @@ body{padding-bottom:calc(4.75rem + env(safe-area-inset-bottom))}}
 .omn-tabs{display:none!important}}
 .omn-panel[hidden]{display:none!important}
 main.omn-main{min-width:0;margin:0;width:100%}
-/* desktop: header, menu, content and footer share one centred column */
+
 @media(min-width:1000px){.wrap:not(main),:root[data-omn-theme] .omn-desk{max-width:80rem;margin-inline:auto}:root[data-omn-theme] main.omn-main{padding-right:0}}
 """
 
@@ -904,7 +905,7 @@ JS = r'''(function(){"use strict";
 var $=function(i){return document.getElementById(i)},root=document.documentElement,KEY="hub.prefs.v1",LOOKS=["paper","charcoal"],THEME="precision-slab";
 var P={schemaVersion:1,look:"paper",theme:THEME,over:false};
 function dark(){return !!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
-/* Writes merge look on top of what is stored; un-overridden state follows system dark/light. */
+
 function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||"null");P.look="paper";if(dark())P.look="charcoal";P.theme=THEME;P.over=false;if(s&&typeof s==="object"&&!Array.isArray(s)){var l=s.look==="light"?"paper":s.look==="dark"?"charcoal":s.look;if(LOOKS.indexOf(l)>=0||l==="black"||l==="ink"){P.look=l;P.over=true}}}catch(e){}}
 load();
 function save(ch){try{var raw=JSON.parse(localStorage.getItem(KEY)||"null");var c=(raw&&typeof raw==="object"&&!Array.isArray(raw))?raw:{schemaVersion:1};c.schemaVersion=1;c.theme=THEME;c.hue=null;c.size=null;if(ch&&"look"in ch)c.look=ch.look;localStorage.setItem(KEY,JSON.stringify(c));load();return true}catch(e){return false}}
@@ -927,7 +928,7 @@ try{var mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(mq&&
 var say=$("say");
 if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=false;say.addEventListener("click",function(){
  var u=new SpeechSynthesisUtterance("om nee vee um");u.lang="en";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)})}
-/* today: dated snapshot of all four pieces; day browsing only (no single-piece rotation). */
+
 (function(){var tdy=$("today"),sl=[].slice.call(tdy.querySelectorAll(".slides>.nudge")),
  TY=["quotes","reflections","meditations","biases"],F=[["qt","qa"],["rt","rb"],["mt","mb"],["bt","bb"]],
  T=null,shown=sod(new Date()),follow=true,mid=0,fmt;
@@ -958,7 +959,7 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
  fetch("./today.json").then(function(r){return r.ok?r.json():Promise.reject()}).then(function(d){
   if(!valid(d))throw 0;T=d;reconcile();armMid();bindTodayNav()}).catch(function(){fileTodayHint("Could not load day data; today's built-in snapshot below still works.")})})();
 
-/* freshness: a quiet label on a row for 14 UTC calendar days from a published event (age 0 to 13); a future date waits. Checked on load and when the tab returns. */
+
 (function(){var F;try{F=JSON.parse($("freshData").textContent)}catch(e){return}if(!Array.isArray(F)||!F.length)return;
  var L={content:"New content",course:"New course",software:"Updated"};
  function mark(){var n=new Date(),t=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()),best={};
@@ -966,7 +967,7 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
   [].forEach.call(document.querySelectorAll("a.tile[data-id]"),function(r){var e=best[r.getAttribute("data-id")],f=r.querySelector(".fr");
    if(!e){if(f)f.parentNode.removeChild(f);return}if(!f){f=document.createElement("span");f.className="fr";r.querySelector(".tx").appendChild(f)}f.textContent=L[e[1]];f.title=e[3]})}
  mark();document.addEventListener("visibilitychange",function(){if(!document.hidden)mark()})})();
-/* weather: DrizzleDiva's own saved forecast for its chosen place, shown only while under three hours old; nothing is fetched */
+
 (function(){var p=$("wx");if(!p||typeof localStorage==="undefined")return;
  function show(){var line="";try{var s=JSON.parse(localStorage.getItem("omn.apps.drizzlediva-weather.v1")),at=s.places.filter(function(x){return x.id===s.activeId})[0],
    fc=s.cache[at.id].fc,age=Date.now()-fc.taken,day=new Intl.DateTimeFormat("en-CA",{timeZone:fc.d.tz}).format(new Date()),
@@ -976,9 +977,9 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
   if(line){var a=p.firstChild||p.appendChild(document.createElement("a"));a.href="./apps/drizzlediva-weather/";a.textContent=line}p.hidden=!line}
  show();document.addEventListener("visibilitychange",function(){if(!document.hidden)show()});window.addEventListener("pageshow",show)})();
 @@MOVED_PINS@@
-/* yours: pins and recent opens stay on this device; the full catalogue always stays below */
+
 (function(){var YK="hub.yours.v1",MAX=12,sec=$("yours"),rows=$("yoursRows");if(!sec||!rows||typeof localStorage==="undefined")return;
- function qpin(id){return document.querySelector('button.pin[data-id="'+id+'"]')}
+ function qpin(id){return document.querySelector('button.pin[data-id="'+String(id).replace(/"/g,"")+'"]')}
  function read(){try{var s=JSON.parse(localStorage.getItem(YK)||"null");if(!s||s.schemaVersion!==1)return{pins:[],recent:[]};
   return{pins:Array.isArray(s.pins)?s.pins.filter(function(x){return typeof x==="string"}):[],recent:Array.isArray(s.recent)?s.recent.filter(function(r){return r&&typeof r.id==="string"}):[]}}catch(e){return{pins:[],recent:[]}}}
  function write(st){try{localStorage.setItem(YK,JSON.stringify({schemaVersion:1,pins:st.pins,recent:st.recent}))}catch(e){}}
@@ -1009,7 +1010,7 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
   if(i>=0)st.pins.splice(i,1);else st.pins.push(id);write(st);syncPins();paint()}
  function note(id){if(!id||!qpin(id))return;var st=read();st.recent=st.recent.filter(function(r){return r.id!==id});st.recent.unshift({id:id,at:new Date().toISOString()});
   if(st.recent.length>48)st.recent.length=48;write(st);paint()}
- document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.tile[data-id]");if(a&&a.closest("main")&&!e.target.closest("button.pin")&&!a.classList.contains("ext"))note(a.getAttribute("data-id"))},true);
+ document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.tile[data-id],a.wtile[data-id]");if(a&&a.closest("main")&&!e.target.closest("button.pin")&&!a.classList.contains("ext"))note(a.getAttribute("data-id"))},true);
  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button.pin[data-id]");if(!b||!b.closest("main"))return;tog({preventDefault:function(){},stopPropagation:function(){},currentTarget:b})});
  function clearYours(e){if(e){e.preventDefault();e.stopPropagation()}write({pins:[],recent:[]});syncPins();paint();toast("Cleared Yours")}
  var cb=$("clearYours");if(cb)cb.addEventListener("click",clearYours);
@@ -1020,8 +1021,8 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
    st.pins=(Array.isArray(st.pins)?st.pins:[]).filter(function(id){return typeof id==="string"&&!!qpin(id)});
    st.recent=(Array.isArray(st.recent)?st.recent:[]).filter(function(r){return r&&typeof r.id==="string"&&!!qpin(r.id)});
    if(JSON.stringify(st)!==before)write(st)}
- maintain();syncPins();paint();window.addEventListener("storage",function(e){if(e.key===YK){syncPins();paint()}})})();
-/* hub panels: mobile tabs + desktop nav (Today, Apps, Settings) */
+ try{maintain()}catch(e){}syncPins();paint();window.addEventListener("storage",function(e){if(e.key===YK){syncPins();paint()}})})();
+
 var panelMain="today";
 var panelMobile="today";
 var mqDesk=window.matchMedia("(min-width: 1000px)");
@@ -1058,7 +1059,7 @@ addEventListener("resize",onDeskChange);
  if(!el||!hiddenDesc)return;
  Object.defineProperty(el,"hidden",{get:function(){syncDeskIfNeeded();return hiddenDesc.get.call(this)},set:function(v){hiddenDesc.set.call(this,v)},configurable:true,enumerable:true});
 });
-/* each view has an address: Today is the plain one, the others are #apps and #settings. Other fragments (#main) are left alone. */
+
 function fromHash(){var h=location.hash.slice(1);if(h==="pointers")return "settings";return ["today","apps","city","settings"].indexOf(h)<0?(h?null:"today"):h}
 function toPointers(){if(location.hash==="#pointers")$("omnPointersTitle").focus()}
 function onHash(){var n=fromHash();if(n)showPanel(n);toPointers()}
@@ -1087,7 +1088,7 @@ document.addEventListener("keydown",function(e){
   var q=(inp.value||"").trim().toLowerCase();
   [].forEach.call(apps.querySelectorAll("li.launch"),function(li){
    var tile=li.querySelector(".tile"), nm=tile&&tile.querySelector(".nm"), tg=tile&&tile.querySelector(".tg");
-   var hay=((nm&&nm.textContent)||"")+" "+((tg&&tg.textContent)||"")+" "+((tile&&tile.getAttribute("title"))||"");
+   var hay=((nm&&nm.textContent)||"")+" "+((tg&&tg.textContent)||"")+" "+((tile&&tile.getAttribute("title"))||"")+" "+((tile&&tile.getAttribute("href"))||"");
    li.hidden=!!q&&hay.toLowerCase().indexOf(q)<0;
   });
   [].forEach.call(apps.querySelectorAll(".groups section, .groups details"),function(sec){
@@ -1097,7 +1098,7 @@ document.addEventListener("keydown",function(e){
  }
  inp.addEventListener("input",apply);
  inp.addEventListener("search",apply);
- /* what the tiles cannot show: former names and Library items. Read on the first search; without the files the tiles filter as before. */
+ 
  var box=document.getElementById("omnMore"), ready=null, idx=null, turn=0;
  function load(){
   if(!ready)ready=new Promise(function(ok,no){var s=document.createElement("script");s.src="./library/search.js";s.onload=ok;s.onerror=function(){s.remove();no()};document.head.appendChild(s)})
@@ -1120,7 +1121,7 @@ document.addEventListener("keydown",function(e){
  }
  inp.addEventListener("input",more);
  inp.addEventListener("search",more);
- /* Back returns to the same search, place and link. It is kept on this history entry only, never in storage. */
+ 
  apps.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;
   try{history.replaceState({omnFind:{q:inp.value,y:window.scrollY,href:a.getAttribute("href")}},"")}catch(x){}});
  var was=history.state&&history.state.omnFind;
@@ -1129,7 +1130,7 @@ document.addEventListener("keydown",function(e){
   more().then(function(){window.scrollTo(0,+was.y||0);var a=[].filter.call(apps.querySelectorAll("a[href]"),function(x){return x.getAttribute("href")===was.href})[0];if(a)a.focus({preventScroll:true})});
  }
 })();
-/* front door: the Today-panel filter is the same filter as Apps, one tap closer; / or Ctrl-K anywhere opens quick find */
+
 (function(){
  var front=document.getElementById("todayFilter"), inp=document.getElementById("appFilter");
  var pal=document.getElementById("omnPalette"), pin=document.getElementById("palInput"), plist=document.getElementById("palList"), pempty=document.getElementById("palEmpty");
@@ -1142,7 +1143,7 @@ document.addEventListener("keydown",function(e){
  front.addEventListener("focus",function(){syncToApps(true)});
  front.addEventListener("input",function(){if(inp.value!==front.value)inp.value=front.value;inp.dispatchEvent(new Event("input",{bubbles:true}))});
  inp.addEventListener("input",function(){if(front.value!==inp.value)front.value=inp.value});
- var opener=null, rows=[], sel=0;
+ var opener=null, rows=[], sel=0, savedQ="";
   function palRender(q){
   var apps=document.getElementById("panel-apps");
    if(inp.value!==q){inp.value=q;inp.dispatchEvent(new Event("input",{bubbles:true}))}
@@ -1180,12 +1181,13 @@ document.addEventListener("keydown",function(e){
   [].forEach.call(plist.querySelectorAll("button"),function(b,j){b.className=j===sel?"sel":"";b.setAttribute("aria-selected",j===sel?"true":"false")});
  }
  function openPal(){
-  opener=document.activeElement;
+  opener=document.activeElement;savedQ=inp.value||"";
   pal.hidden=false; pin.value=inp.value||""; palRender(pin.value);
   pin.focus(); try{pin.setSelectionRange(pin.value.length,pin.value.length)}catch(e){}
  }
- function closePal(){
+ function closePal(restore){
   pal.hidden=true;
+  if(restore&&inp.value!==savedQ){inp.value=savedQ;inp.dispatchEvent(new Event("input",{bubbles:true}))}
   if(opener&&document.contains(opener))opener.focus();
  }
  pin.addEventListener("input",function(){palRender(pin.value)});
@@ -1193,7 +1195,7 @@ document.addEventListener("keydown",function(e){
   if(e.key==="ArrowDown"){e.preventDefault();markSel(sel+1)}
   else if(e.key==="ArrowUp"){e.preventDefault();markSel(sel-1)}
   else if(e.key==="Enter"){e.preventDefault();var b=plist.querySelectorAll("button")[sel];if(b)b.click()}
-  else if(e.key==="Escape"){e.preventDefault();closePal()}
+  else if(e.key==="Escape"){e.preventDefault();closePal(true)}
   else if(e.key==="Tab"){e.preventDefault();
    var bs=[].slice.call(plist.querySelectorAll("button"));
    if(document.activeElement===pin){if(bs[sel])bs[sel].focus()}
@@ -1206,12 +1208,12 @@ document.addEventListener("keydown",function(e){
   if(e.key!=="/"||e.ctrlKey||e.metaKey||e.altKey||typing)return;
   e.preventDefault(); syncToApps(true);
  });
- /* idle flag for the spatial layer: set after 30s without input, cleared by any input */
+ 
  var idleT=null;
  function idleArm(){clearTimeout(idleT);document.body.dataset.idle="";idleT=setTimeout(function(){document.body.dataset.idle="true"},30000)}
  ["pointerdown","keydown","scroll","input"].forEach(function(ev){document.addEventListener(ev,idleArm,{passive:true})});
  idleArm();
- /* group jump chips: built from the groups themselves, one tap to a section */
+ 
  var groupsEl=document.getElementById("omnAppGroups");
  if(groupsEl){
   var nav=document.createElement("nav");nav.className="omn-chips";nav.setAttribute("aria-label","Jump to group");
@@ -1226,7 +1228,7 @@ document.addEventListener("keydown",function(e){
   });
   if(nav.childNodes.length)groupsEl.parentNode.insertBefore(nav,groupsEl);
  }
- /* city wall: the same tiles in pseudo-3D, built once from the Apps tiles themselves */
+ /* city wall from the Apps tiles */
  var scene=document.getElementById("cityScene");
  if(scene){
   [].forEach.call(document.querySelectorAll("#panel-apps .groups details.sec"),function(sec){
@@ -1244,7 +1246,7 @@ document.addEventListener("keydown",function(e){
   });
  }
 })();
-/* globe hero: saved place centred; static for everyone */
+/* globe hero */
 (function(){
  var cv=$("hubGlobe"), lab=$("hubGlobeLabel");
  if(!cv||!cv.getContext||!lab)return;
@@ -1252,27 +1254,24 @@ document.addEventListener("keydown",function(e){
  try{var s=JSON.parse(localStorage.getItem("hub.place.v1")||"null");
   if(s&&s.schemaVersion===1&&typeof s.name==="string"&&s.name&&typeof s.lat==="number"&&typeof s.lon==="number"&&s.lat>=-90&&s.lat<=90&&s.lon>=-180&&s.lon<=180)place=s}catch(e){}
  var LAND=[
-  [[-168,66],[-140,70],[-115,68],[-92,80],[-80,73],[-68,58],[-75,37],[-81,30],[-94,29],[-97,21],[-90,14],[-83,9],[-106,21],[-117,33],[-124,46],[-152,59]],
-  [[-79,9],[-68,11],[-55,6],[-44,-3],[-35,-8],[-40,-23],[-49,-30],[-58,-39],[-65,-45],[-68,-54],[-73,-46],[-70,-18],[-80,0]],
+  [[-168,66],[-140,70],[-92,80],[-80,73],[-68,58],[-75,37],[-81,30],[-97,21],[-90,14],[-106,21],[-117,33],[-124,46],[-152,59]],
+  [[-79,9],[-68,11],[-55,6],[-44,-3],[-35,-8],[-40,-23],[-49,-30],[-58,-39],[-65,-45],[-68,-54],[-73,-46],[-80,0]],
   [[-9,37],[0,51],[8,57],[45,68],[105,77],[170,66],[142,50],[122,31],[103,2],[98,10],[80,15],[68,23],[48,30],[36,28],[12,44],[-2,37]],
  ];
- function inside(lon,lat,poly){var c=false;for(var i=0,j=poly.length-1;i<poly.length;j=i++){var xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];if(((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi)+xi))c=!c}return c}
+ function inside(a,b,p){var c=false;for(var i=0,j=p.length-1;i<p.length;j=i++){var u=p[i][0],v=p[i][1],x=p[j][0],y=p[j][1];if(((v>b)!==(y>b))&&(a<(x-u)*(b-v)/(y-v)+u))c=!c}return c}
  var DOTS=[];
- for(var la=-66;la<=80;la+=3)for(var lo=-180;lo<180;lo+=3){if(la<=-66){DOTS.push([lo,la]);continue}for(var pi=0;pi<LAND.length;pi++)if(inside(lo,la,LAND[pi])){DOTS.push([lo,la]);break}}
+ for(var la=-66;la<=80;la+=3)for(var lo=-180;lo<180;lo+=3){if(la<=-66){DOTS.push([lo,la]);continue}for(var q of LAND)if(inside(lo,la,q)){DOTS.push([lo,la]);break}}
  var ctx=cv.getContext("2d"), W=cv.width, H=cv.height, CX=W/2, CY=H/2, R=Math.min(W,H)/2-8, D2R=Math.PI/180;
  var clon=place?place.lon:-30, clat=place?place.lat:22;
  function draw(){
   ctx.clearRect(0,0,W,H);
-  var g=ctx.createRadialGradient(CX-R*.4,CY-R*.45,R*.1,CX,CY,R);
-  g.addColorStop(0,"#2e5a7d");g.addColorStop(.6,"#1d3d5a");g.addColorStop(1,"#0b1826");
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.fill();
+  ctx.fillStyle="#1d3d5a";ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.fill();
   ctx.save();ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.clip();
   ctx.fillStyle="#7fa184";
   for(var di=0;di<DOTS.length;di++){var q=proj(DOTS[di][0],DOTS[di][1]);if(q){ctx.fillRect(q[0]-1.6,q[1]-1.6,3.2,3.2)}}
-  ctx.fillStyle="rgba(0,0,0,.20)";ctx.fillRect(CX-R,CY-R,R,R*2);
+  
   ctx.restore();
-  ctx.strokeStyle="#ffb454";ctx.lineWidth=2;
-  ctx.beginPath();ctx.arc(CX,CY,26,0,7);ctx.stroke();
+  if(place){ctx.strokeStyle="#ffb454";ctx.lineWidth=2;ctx.beginPath();ctx.arc(CX,CY,26,0,7);ctx.stroke()}
   
  }
  function proj(lon,lat){
@@ -1282,10 +1281,11 @@ document.addEventListener("keydown",function(e){
   return [CX+R*Math.cos(ph)*Math.sin(dl), CY-R*(Math.sin(ph)*Math.cos(pc)-Math.cos(ph)*Math.sin(pc)*Math.cos(dl))];
  }
  if(place){lab.textContent=place.name+" — your place, centred";cv.dataset.place=place.name}
+ var pf=$("placeForm");if(pf)pf.addEventListener("submit",function(e){e.preventDefault();var n=$("placeName").value.trim(),la=parseFloat($("placeLat").value),lo=parseFloat($("placeLon").value);if(!n||!(la>=-90&&la<=90)||!(lo>=-180&&lo<=180))return;place={schemaVersion:1,name:n,lat:la,lon:lo};clon=lo;clat=la;lab.textContent=n+" — your place, centred";cv.dataset.place=n;try{localStorage.setItem("hub.place.v1",JSON.stringify(place))}catch(x){}draw()});
  else lab.textContent="Set your place";
  cv.dataset.motion="still"; draw();
 })();
-/* phosphor theme + status strip (text, never hue alone) */
+/* phosphor + status */
 (function(){
  var strip=$("hubStatus"), tog=$("themeToggle");
  var TH=["","phosphor-green","phosphor-amber"], LB=["Phosphor: off","Phosphor: green","Phosphor: amber"], ci=0;
@@ -1303,14 +1303,42 @@ document.addEventListener("keydown",function(e){
   paint(); setInterval(paint,60000);
  }
 })();
-/* iPhone and iPad have no install prompt, so they get the steps; iPadOS says it is a Mac but has touch */
+/* portals */
+(function(){
+ var K="hub.portal.v1",tm=null;
+ document.addEventListener("click",function(e){
+  var a=e.target.closest?e.target.closest("a.tile[href],a.wtile[href]"):null;
+  if(!a||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==="_blank")return;
+  e.preventDefault();document.documentElement.dataset.portal="dive";try{history.pushState({portal:1},"")}catch(x){}
+  var p=a.closest(".omn-panel");
+  try{sessionStorage.setItem(K,JSON.stringify({href:a.getAttribute("href"),panel:p?p.id.replace("panel-",""):"",q:($("appFilter")||{}).value||"",t:($("todayFilter")||{}).value||"",y:scrollY}))}catch(x){}
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){location.href=a.href;return}
+  document.body.classList.add("portal-dive");clearTimeout(tm);tm=setTimeout(function(){location.href=a.href},650);
+ },true);
+ addEventListener("popstate",function(){if(tm){clearTimeout(tm);tm=null;document.body.classList.remove("portal-dive");delete document.documentElement.dataset.portal;try{sessionStorage.removeItem(K)}catch(x){}}});
+ document.addEventListener("focusin",function(e){var w=e.target.closest?e.target.closest(".wtile"):null;if(!w)return;var o=document.querySelector(".wtile.beam-on");if(o)o.classList.remove("beam-on");w.classList.add("beam-on")});
+ document.addEventListener("focusout",function(e){if(e.target.classList)e.target.classList.remove("beam-on")});
+ addEventListener("pageshow",function(){
+  document.body.classList.remove("portal-dive");var s=null;
+  try{s=JSON.parse(sessionStorage.getItem(K)||"null")}catch(x){}
+  if(!s||typeof s.href!=="string")return;
+  try{sessionStorage.removeItem(K)}catch(x){}
+  document.documentElement.dataset.portal="return";
+  [["todayFilter",s.t],["appFilter",s.q]].forEach(function(pr){var inp=$(pr[0]);if(inp&&pr[1]&&inp.value!==pr[1]){inp.value=pr[1];inp.dispatchEvent(new Event("input",{bubbles:true}))}});
+  if(s.panel)showPanel(s.panel);
+  if(typeof s.y==="number")scrollTo(0,s.y);
+  var h=s.href.replace(/"/g,""),a=(s.panel?document.querySelector('#panel-'+s.panel+' [href="'+h+'"]'):null)||document.querySelector('#panel-apps a.tile[href="'+h+'"]')||document.querySelector('a.tile[href="'+h+'"]');
+  if(a){a.focus({preventScroll:true});a.classList.add("beam-on")}
+ });
+})();
+
 var installed=navigator.standalone===true||!!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
 if(installed)$("omnInstall").hidden=true;
 var ios=(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))&&!installed;
 if(ios){$("omnInstallElse").hidden=true;$("omnIosInstall").hidden=false;$("install").hidden=false;$("install").addEventListener("click",function(){showPanel("settings");$("omnIosInstallTitle").focus()})}
 function setWaitingBadge(waiting){try{if(waiting&&navigator.setAppBadge)navigator.setAppBadge(1).catch(function(){});else if(!waiting&&navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){})}catch(e){}}
 window.setWaitingBadge=setWaitingBadge;
-/* offline readiness: the worker saves every page in the background; large pages wait for a tap */
+
 var off=$("off"),ins=$("install"),dip=null,done=0,total=0,big=0,bad=0,run=null,err=false,persisted=false,waited=false,start=function(){};
 function sd(){return !!(navigator.connection&&navigator.connection.saveData)}
 function show(){var st,t,pend=total-done;
@@ -1323,12 +1351,12 @@ function show(){var st,t,pend=total-done;
  else{st="busy";t="Checking offline status"}
  off.setAttribute("data-s",st);off.title=t;off.setAttribute("aria-label",t);$("offTxt").textContent=t;off.querySelector(".cnt").textContent=st==="busy"&&total?done+"/"+total:"";marks()}
 function num(v){return Number.isFinite(v)&&v>=0?v:0}
-/* per-tile mark: while offline, a ring on each page that is not saved */
+
 var miss={},full=false;function marks(){
- [].forEach.call(document.querySelectorAll("a.tile[href^='./']"),function(a){var k=a.getAttribute("href").slice(2).replace(/\/$/,""),n=a.querySelector(".nos"),want=!navigator.onLine&&miss[k];
+ [].forEach.call(document.querySelectorAll("a.tile[href^='./'],a.wtile[href^='./']"),function(a){var k=a.getAttribute("href").slice(2).replace(/\/$/,""),n=a.querySelector(".nos"),want=!navigator.onLine&&miss[k];
   if(want&&!n){n=document.createElement("span");n.className="nos";n.title="Not saved for offline yet";var v=document.createElement("span");v.className="vh";v.textContent=" (not saved for offline yet)";n.appendChild(v);a.appendChild(n)}
   else if(!want&&n)n.remove()})}
-/* Settings, Offline: save or remove by collection. Sizes are the files as stored. Removing never touches saved records. */
+
 function size(n){return n<1e6?Math.max(1,Math.round(n/1e3))+" KB":(n/1e6).toFixed(1)+" MB"}
 var rowsByKind={},send=function(){};
 function row(kind,name){
@@ -1363,16 +1391,16 @@ if(window.OmnevumSwUpdate){
 if("serviceWorker" in navigator){
  var sw=navigator.serviceWorker;
  setTimeout(function(){waited=true;show()},6000);
- /* busy only while the worker says a download is running (run); an older worker that does not say keeps the old rule (run null) */
+ 
  send=post;
  function post(m){if(sw.controller)sw.controller.postMessage(m);else sw.ready.then(function(r){if(r.active)r.active.postMessage(m)})}
- /* Save-Data on: no download by itself; a tap is the owner's choice and downloads anyway */
+ 
  start=function(tap){if(navigator.onLine&&(tap||!sd()))post({type:"precache",big:false});post({type:"status"})};
  sw.addEventListener("message",function(e){var m=e.data;if(!m||m.type!=="offline")return;
   if(m.error){err=true;run=m.running===true}else{err=false;done=num(m.done);total=num(m.total);big=num(m.bigPending);bad=num(m.failed);run=typeof m.running==="boolean"?m.running:null;full=m.quota===true;if(Array.isArray(m.missing)){miss={};m.missing.forEach(function(k){if(typeof k==="string")miss[k]=1})}if(Array.isArray(m.packs))packs(m.packs,run===true)}show()});
  off.hidden=false;show();start();sw.ready.then(function(){start()});
  window.addEventListener("online",function(){start();show()});window.addEventListener("offline",show);
- /* the tap opens the Offline settings; while it cannot (no status or offline) it only asks for the state */
+ 
  off.addEventListener("click",function(){if(!total||err){start(true);return}post({type:"status"});if(!navigator.onLine)return;
   showPanel("settings");$("omnOfflineTitle").focus()});
  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dip=e;ins.hidden=false});
@@ -1433,7 +1461,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<button class="ib sm" id="say" type="button" aria-label="Hear it" title="Hear it" hidden>%s</button></span></div>'
  '<span class="hdr-tools" id="hdrTools"></span></div>'
  '</div></header>\n'
- '<div class="hub-status" id="hubStatus" role="status"></div>\n'
+ '<div class="hub-status" id="hubStatus" role="status" aria-live="off"></div>\n'
  '@@TABS@@\n'
  '<div class="omn-shell omn-desk" data-omn-design="1">\n'
  '@@NAV@@\n'
@@ -1441,7 +1469,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<section class="omn-panel" id="panel-today">\n'
  '<label class="omn-front-filter" for="todayFilter"><span class="vh">Filter apps</span>'
  '<input id="todayFilter" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Filter apps — or press Ctrl+K" aria-controls="omnAppGroups"></label>\n'
- '<section class="hub-globe-wrap" aria-label="Your place on Earth"><canvas id="hubGlobe" width="640" height="420" role="img" aria-label="Globe centred on your saved place"></canvas><p id="hubGlobeLabel">Set your place</p></section>\n'
+ '<section class="hub-globe-wrap" aria-label="Your place on Earth"><canvas id="hubGlobe" width="640" height="420" role="img" aria-label="Globe centred on your saved place"></canvas><p id="hubGlobeLabel">Set your place</p><form id="placeForm"><label>Your place <input id="placeName" type="text" placeholder="Name" autocomplete="off"></label> <label>Lat <input id="placeLat" type="number" step="0.01" placeholder="0"></label> <label>Lon <input id="placeLon" type="number" step="0.01" placeholder="0"></label> <button type="submit" class="omn-theme-btn">Centre globe</button></form></section>\n'
  '@@TODAY@@\n@@YOURS@@\n</section>\n'
  '<section class="omn-panel" id="panel-apps" hidden>\n'
  '<label class="omn-app-filter" for="appFilter"><span class="vh">Filter apps</span>'

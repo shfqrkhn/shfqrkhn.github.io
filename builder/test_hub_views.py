@@ -1,7 +1,7 @@
 """Owner rule: each page in an app has a URL. The hub's Today, Apps and Settings views, on the built site. Chromium."""
 from builder.browser_harness import ORIGIN, OfflineFiles
 
-OPEN = "()=>['today','apps','settings'].filter(n=>!document.getElementById('panel-'+n).hidden)"
+OPEN = "()=>['today','apps','city','settings'].filter(n=>!document.getElementById('panel-'+n).hidden)"
 
 
 class HubViews(OfflineFiles):
@@ -16,7 +16,7 @@ class HubViews(OfflineFiles):
 
     def test_each_address_opens_its_view(self):
         for width in (390, 1280):
-            for fragment, view in (("", "today"), ("#apps", "apps"), ("#settings", "settings"), ("#nonsense", "today")):
+            for fragment, view in (("", "today"), ("#apps", "apps"), ("#city", "city"), ("#settings", "settings"), ("#nonsense", "today")):
                 with self.subTest(width=width, fragment=fragment):
                     self.assertEqual(self.page(fragment, width).evaluate(OPEN), [view])
 
@@ -78,6 +78,23 @@ class HubViews(OfflineFiles):
         page.keyboard.press("Escape")
         self.wait(page, "()=>document.getElementById('omnPalette').hidden")
         self.assertEqual(page.evaluate("()=>document.activeElement.getAttribute('data-omn-panel-target')"), "apps")
+
+    def test_quick_find_matches_slug_and_escape_restores_filter(self):
+        page = self.page("#apps")
+        page.keyboard.press("Control+k")
+        self.wait(page, "()=>document.activeElement.id==='palInput'")
+        page.keyboard.type("drizzlediva-weather")
+        self.wait(page, "()=>[...document.querySelectorAll('#palList button')].some(b=>b.textContent.toLowerCase().includes('drizzle') || b.textContent.toLowerCase().includes('weather'))")
+        page.keyboard.press("Escape")
+        self.wait(page, "()=>document.getElementById('omnPalette').hidden")
+        self.assertEqual(page.evaluate("()=>document.getElementById('appFilter').value"), "")
+        page.fill("#appFilter", "abc")
+        page.keyboard.press("Control+k")
+        self.wait(page, "()=>document.activeElement.id==='palInput' && document.getElementById('palInput').value==='abc'")
+        page.keyboard.press("Control+a")
+        page.keyboard.type("x")
+        page.keyboard.press("Escape")
+        self.assertEqual(page.evaluate("()=>document.getElementById('appFilter').value"), "abc")
 
     def test_hub_shell_size_budget(self):
         from pathlib import Path
