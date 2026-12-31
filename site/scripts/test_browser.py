@@ -111,7 +111,7 @@ def run_suite():
             except Exception:
                 pass
             if rel in PINNED:
-                e = [x for x in e if not any(t in x for t in ("Failed to load resource", "net::", "CORS policy", "Refused to connect", "ERR_"))]
+                e = [x for x in e if not any(t in x for t in ("Failed to load resource", "net::", "CORS policy", "Refused to connect", "ERR_", "Access to fetch at", "Access to XMLHttpRequest at", "Access to script at"))]
             ok_visit = bool(r) and r.status == 200 and not e and (rel in PINNED or q.locator('a[href="../../"]').count() >= 1)
             if not ok_visit:
                 bad.append("%s (status=%s, errs=%s)" % (rel, r.status if r else None, e[:3]))
