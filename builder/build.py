@@ -822,7 +822,6 @@ a.tile:hover{border-color:var(--acc)}
 #omnOfflineRows{list-style:none;margin:0;padding:0}#omnOfflineRows li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px}#omnOfflineRows span{flex:1 1 12rem}#omnOfflineRows button{min-height:44px;min-width:44px;padding:0 12px}
 .omn-more{margin:0 0 var(--s2)}.omn-more p{margin:0;color:var(--mut,inherit)}.omn-more ul{list-style:none;margin:0;padding:0}.omn-more a{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 .omn-app-filter input,.omn-front-filter input{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit}
-.hub-globe-wrap{margin:0 0 var(--s2);border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:var(--s1) var(--s2)}.hub-globe-wrap a{display:block;text-decoration:none;color:inherit}.hub-globe-wrap canvas{width:auto;height:auto;max-width:190px;max-height:150px;display:block;margin:0 auto}.hub-globe-wrap canvas[hidden]{display:none}#hubGlobeLabel{margin:var(--s1) 0 0;font-weight:600}
 :root[data-theme="phosphor-green"]{--bg:#141a0a;--card:#1a230f;--fg:#9fe870;--mut:#6fbf4e;--line:#4b5c33;--acc:#8dff57;--on-acc:#141a0a;color-scheme:dark}
 :root[data-theme="phosphor-amber"]{--bg:#1a1206;--card:#241809;--fg:#ffb454;--mut:#d98c3a;--line:#6b4d2a;--acc:#ffc46b;--on-acc:#1a1206;color-scheme:dark}
 .hub-status{padding:2px var(--s3) 6px;font-size:.85rem;color:var(--mut)}
@@ -1230,61 +1229,6 @@ document.addEventListener("keydown",function(e){
   if(nav.childNodes.length)groupsEl.parentNode.insertBefore(nav,groupsEl);
  }
 })();
-/* globe hero */
-(function(){
- var cv=$("hubGlobe"), lab=$("hubGlobeLabel");
- if(!cv||!lab)return;
- var PLACE_KEY="hub.place.v1";
- function validPlace(p){
-  return p&&typeof p.name==="string"&&p.name.trim()&&Number.isFinite(p.lat)&&Math.abs(p.lat)<=90&&Number.isFinite(p.lon)&&Math.abs(p.lon)<=180;
- }
- function resolvePlace(){
-  try{var s=JSON.parse(localStorage.getItem(PLACE_KEY));
-   if(validPlace(s)&&s.schemaVersion===1)return s}catch(e){}
-  try{var at=weatherPlace(JSON.parse(localStorage.getItem(WEATHER_KEY)));
-   if(validPlace(at))return at}catch(e){}
-  return null;
- }
- var place;
- var LAND=[
-  [[-168,66],[-140,70],[-92,80],[-80,73],[-68,58],[-75,37],[-81,30],[-97,21],[-90,14],[-106,21],[-117,33],[-124,46],[-152,59]],
-  [[-79,9],[-68,11],[-55,6],[-44,-3],[-35,-8],[-40,-23],[-49,-30],[-58,-39],[-65,-45],[-68,-54],[-73,-46],[-80,0]],
-  [[-9,37],[0,51],[8,57],[45,68],[105,77],[170,66],[142,50],[122,31],[103,2],[98,10],[80,15],[68,23],[48,30],[36,28],[12,44],[-2,37]],
- ];
- function inside(a,b,p){var c=false;for(var i=0,j=p.length-1;i<p.length;j=i++){var u=p[i][0],v=p[i][1],x=p[j][0],y=p[j][1];if(((v>b)!==(y>b))&&(a<(x-u)*(b-v)/(y-v)+u))c=!c}return c}
- var DOTS=[];
- for(var la=-66;la<=80;la+=2)for(var lo=-180;lo<180;lo+=2){if(la<=-66){DOTS.push([lo,la]);continue}for(var q of LAND)if(inside(lo,la,q)){DOTS.push([lo,la]);break}}
- var ctx=cv.getContext&&cv.getContext("2d"), W=cv.width, H=cv.height, CX=W/2, CY=H/2, R=Math.min(W,H)/2-8, D2R=Math.PI/180;
- var clon,clat;
- function draw(){
-  if(!ctx)return;
-  ctx.clearRect(0,0,W,H);
-  ctx.fillStyle="#1d3d5a";ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.fill();
-  ctx.save();ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.clip();
-  ctx.fillStyle="#7fa184";
-  for(var di=0;di<DOTS.length;di++){var q=proj(DOTS[di][0],DOTS[di][1]);if(q){ctx.fillRect(q[0]-1.6,q[1]-1.6,3.2,3.2)}}
-  
-  ctx.restore();
-  if(place){ctx.strokeStyle="#ffb454";ctx.lineWidth=2;ctx.beginPath();ctx.arc(CX,CY,26,0,7);ctx.stroke()}
-  
- }
- function proj(lon,lat){
-  var dl=((lon-clon+540)%360-180)*D2R, ph=lat*D2R, pc=clat*D2R;
-  var z=Math.sin(ph)*Math.sin(pc)+Math.cos(ph)*Math.cos(pc)*Math.cos(dl);
-  if(z<=0.02)return null;
-  return [CX+R*Math.cos(ph)*Math.sin(dl), CY-R*(Math.sin(ph)*Math.cos(pc)-Math.cos(ph)*Math.sin(pc)*Math.cos(dl))];
- }
- function refresh(){
-  var next=resolvePlace();
-  if(next===place||next&&place&&next.name===place.name&&next.lat===place.lat&&next.lon===place.lon)return;
-  place=next;clon=place?place.lon:-30;clat=place?place.lat:22;
-  lab.textContent=place?place.name+(ctx?" — your place, centred":""):"Your globe";
-  if(place)cv.dataset.place=place.name;else delete cv.dataset.place;
-  draw();
- }
- if(!ctx)cv.hidden=true;
- cv.dataset.motion="still";refresh();refreshOnReturn(refresh,[PLACE_KEY,WEATHER_KEY]);
-})();
 /* phosphor + status */
 (function(){
  var strip=$("hubStatus"), tog=$("themeToggle");
@@ -1468,7 +1412,6 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<section class="omn-panel" id="panel-today">\n'
  '<label class="omn-front-filter" for="todayFilter"><span class="vh">Filter apps</span>'
  '<input id="todayFilter" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Filter apps — or press Ctrl+K" aria-controls="omnAppGroups"></label>\n'
- '<section class="hub-globe-wrap" aria-label="Your place on Earth"><a href="./apps/drizzlediva-weather/"><canvas id="hubGlobe" width="640" height="420" role="img" aria-labelledby="hubGlobeLabel"></canvas><p id="hubGlobeLabel">Your globe</p></a></section>\n'
  '@@TODAY@@\n@@YOURS@@\n</section>\n'
  '<section class="omn-panel" id="panel-apps" hidden>\n'
  '<label class="omn-app-filter" for="appFilter"><span class="vh">Filter apps</span>'
