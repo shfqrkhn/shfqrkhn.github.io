@@ -97,6 +97,13 @@ class FlexxHostUx(OfflineFiles):
         p.wait_for_timeout(80)
         action = p.evaluate("()=>document.activeElement && document.activeElement.getAttribute('data-action')")
         self.assertEqual(action, "close-modal", "Destructive confirm must initially focus Cancel, not Confirm")
+        p.keyboard.press("Escape")
+        p.evaluate("()=>confirmModal('Reset app data?', 'Erases all data.', function(){}, 'RESET')")
+        p.wait_for_selector("#modal.show")
+        p.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+        p.wait_for_timeout(80)
+        word_focus = p.evaluate("()=>document.activeElement && document.activeElement.id")
+        self.assertEqual(word_focus, "confirm-word", "Typed-word confirm must keep initial focus on the word input (no extra tap to type)")
 
     def test_toggle_clock_label_in_name_matches_visible_text(self):
         p = self.page()
