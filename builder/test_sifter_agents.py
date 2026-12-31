@@ -28,6 +28,25 @@ class AgentFile(unittest.TestCase):
             self.assertTrue(all(row), row)
             self.assertNotIn("screened as an alternative", row[4])
 
+    def test_title_fallback_and_word_boundary_cut(self):
+        from builder.sifter_agents import DATA
+        text = page()
+        d = data(text)
+        cur = [r for r in d["repositories"] if r["assessment"]["stance"] != "historical_archive"][:2]
+        cur[0]["assessment"]["why"] = "screened as an alternative, not selected"
+        cur[0]["assessment"]["github_description"] = ""
+        cur[0]["organization"]["summary"] = ""
+        cur[0]["title"] = cur[0]["slug"] + " — Name with spaces"
+        cur[1]["assessment"]["why"] = "screened as an alternative, not selected"
+        cur[1]["assessment"]["github_description"] = ("word " * 40).strip()
+        html = DATA.sub(lambda m: '<script id="omniData" type="application/json">' + json.dumps(d).replace("<", "\\u003c") + "</script>", text, count=1)
+        rows = {r.split("\t")[0]: r.split("\t")[4] for r in agents_text(html).splitlines() if not r.startswith("#")}
+        self.assertIn("Name with spaces", rows[cur[0]["slug"]])
+        w = rows[cur[1]["slug"]]
+        self.assertTrue(w.endswith("..."), w)
+        self.assertTrue(w[:-3].split(" ")[-1] == "word", w)
+        self.assertLessEqual(len(w), 160)
+
     def test_header_names_the_version_columns_and_warning(self):
         text = page()
         head = [line for line in agents_text(text).splitlines() if line.startswith("#")]

@@ -21,7 +21,9 @@ def agents_text(page):
             continue
         why = one_line(a.get("why"))
         if not why or EMPTY_REASON in why:
-            why = one_line(a.get("github_description") or r["organization"].get("summary")) or "No description recorded."
+            why = one_line(a.get("github_description") or r["organization"].get("summary") or r.get("title")) or "No description recorded."
+        if len(why) > 160:
+            why = (why[:157].rsplit(" ", 1)[0] or why[:157]) + "..."
         rows.append((r["organization"].get("shelf", "").replace("|", " > ") or "Ungrouped", a.get("cluster") or "unsorted",
                      a.get("github_stars_snapshot") or 0, r["slug"], why[:160]))
     rows.sort(key=lambda row: (row[0], row[1], -row[2], row[3].lower()))
