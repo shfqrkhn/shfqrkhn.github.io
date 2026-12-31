@@ -109,6 +109,29 @@ class BudgetBuffalo(unittest.TestCase):
         value = page.input_value("#link")
         return value[value.index("#"):]
 
+    def test_costs_progress_line(self):
+        page = self.open()
+        self.assertEqual(page.inner_text("#budgetProgress"), "No costs yet.")
+        self.restore(page, backup(["amy", "bo"], [("amy", 1000, {"amy": 1, "bo": 1})]))
+        self.assertEqual(page.inner_text("#budgetProgress"), "1 cost totalling 10.00.")
+
+    def test_resume_restores_scroll_after_reload(self):
+        page = self.open()
+        page.set_viewport_size({"width": 390, "height": 400})
+        page.evaluate("()=>window.scrollTo(0, 1000000000)")
+        page.wait_for_timeout(450)
+        before = page.evaluate("()=>window.scrollY")
+        self.assertGreater(before, 100)
+        saved = page.evaluate("()=>JSON.parse(localStorage.getItem('omn.resume.budgetbuffalo.v1')||'null')")
+        self.assertIsNotNone(saved)
+        self.assertEqual(saved["schemaVersion"], 1)
+        self.assertAlmostEqual(saved["y"], before, delta=60)
+        page.reload()
+        page.wait_for_timeout(400)
+        restored = page.evaluate("()=>({y: window.scrollY, max: document.documentElement.scrollHeight - innerHeight})")
+        self.assertGreater(restored["y"], 100)
+        self.assertAlmostEqual(restored["y"], min(before, restored["max"]), delta=60)
+
     def test_equal_split_loses_no_cent(self):
         page = self.open()
         self.people(page, "Ant", "Bee", "Cat")
