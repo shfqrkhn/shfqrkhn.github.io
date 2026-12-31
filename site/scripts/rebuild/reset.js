@@ -25,6 +25,7 @@
 
   function nsForKey(map, key) {
     if (map.exactKeys && Object.prototype.hasOwnProperty.call(map.exactKeys, key)) return map.exactKeys[key];
+    if (typeof key === "string" && key.slice(-7) === ".unread") return nsForKey(map, key.slice(0, -7));
     if (map.prefixRules) {
       for (var i = 0; i < map.prefixRules.length; i++) {
         if (key.indexOf(map.prefixRules[i].prefix) === 0) return map.prefixRules[i].namespace;

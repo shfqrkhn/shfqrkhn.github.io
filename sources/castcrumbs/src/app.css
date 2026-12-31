@@ -78,7 +78,7 @@ input,select{
 .links a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 var(--s3)}
 #status{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);background:var(--map);color:var(--card);padding:8px 12px;border-radius:0;font-size:.8rem;opacity:0;pointer-events:none;transition:opacity var(--motion-fast);border:1px solid var(--line)}
 #status.show{opacity:1}
-footer{margin:var(--s5) var(--s4);color:var(--mut);font-size:.75rem;max-width:var(--shell-max)}
+#foot{margin:var(--s5) var(--s4);color:var(--mut);font-size:.75rem;max-width:var(--shell-max)}
 .conn-svg{display:block;width:100%;height:auto;max-height:82vh;background:var(--map);border-radius:0;border:1px solid var(--line);touch-action:manipulation}
 .conn-svg text{paint-order:stroke;stroke:var(--map);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
 .conn-svg .ring{fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:3 6;opacity:.7}

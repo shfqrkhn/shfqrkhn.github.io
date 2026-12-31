@@ -424,7 +424,7 @@ jobs:
             fi
             if [ "$status" -ne 0 ]; then failed=1; fi
           }
-          for module in test_ballotbadger test_breathebear test_budgetbuffalo test_buzzerbeaver test_chatterchips test_cluecaboodle test_dicedigest test_ditherdodo test_doodledandy test_drilldingo test_filefalcon test_flexxfiles test_folderflamingo test_frost_table test_gaugegoblin test_gizmogecko test_grumblegoose test_html_tools test_memoirmarmot test_nestnewt test_pageparrot test_pantrypanda test_puzzleplatypus test_refundrhino test_retroreindeer test_squatsquirrel test_triptapir test_tuneturtle test_week_timer_bill test_yarnyeti test_sifter_discovery test_site_features test_sourcesifter_add test_sifter_agents test_csp_connect_favicon test_backup_completeness test_hub_ios_install test_library_items test_sidecar_csp test_lobby_scope test_vendor_versions test_exercise_pictures test_hub_external test_riffready_practice test_spoonspool_timing test_stashsensei_tax test_trimtuck_tools test_flexx_3d test_flexx_ux_t02 test_font_claims test_design_slop test_spatial_shell test_hub_globe test_hub_theme test_hub_portals test_hub_ux_a11y test_course_progress test_ci_coverage; do
+          for module in test_ballotbadger test_breathebear test_budgetbuffalo test_buzzerbeaver test_chatterchips test_cluecaboodle test_dicedigest test_ditherdodo test_doodledandy test_drilldingo test_filefalcon test_flexxfiles test_folderflamingo test_frost_table test_gaugegoblin test_gizmogecko test_grumblegoose test_html_tools test_memoirmarmot test_mellowmuffle_t03 test_nestnewt test_pageparrot test_pantrypanda test_puzzleplatypus test_refundrhino test_retroreindeer test_squatsquirrel test_triptapir test_tuneturtle test_week_timer_bill test_yarnyeti test_sifter_discovery test_site_features test_sourcesifter_add test_sifter_agents test_csp_connect_favicon test_backup_completeness test_hub_ios_install test_library_items test_sidecar_csp test_lobby_scope test_vendor_versions test_exercise_pictures test_hub_external test_riffready_practice test_spoonspool_timing test_stashsensei_tax test_trimtuck_tools test_flexx_3d test_flexx_ux_t02 test_font_claims test_design_slop test_spatial_shell test_hub_globe test_hub_theme test_hub_portals test_hub_ux_a11y test_course_progress test_ci_coverage; do
             echo "== builder.$module"
             check python -m unittest "builder.$module"
           done
@@ -433,6 +433,16 @@ jobs:
             check python "builder/$script.py"
           done
           exit "$failed"
+      - name: MellowMuffle spec, P10 and smoke browser suites
+        timeout-minutes: 10
+        env:
+          PYTHONUNBUFFERED: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python sources/mellowmuffle/tests/run_tests.py --file site/apps/mellowmuffle-radio/index.html
+          python converge/tests/MellowMuffle/test_p10_mellowmuffle.py
+          python converge/tests/MellowMuffle/smoke_mellowmuffle_p2.py
   personalize:
     if: github.event_name == 'pull_request' && needs.scope.outputs.run_playwright_extras == 'true'
     needs: [site, scope]
