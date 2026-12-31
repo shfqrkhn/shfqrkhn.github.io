@@ -110,6 +110,8 @@ def run_suite():
                 q.wait_for_load_state("networkidle", timeout=3000)
             except Exception:
                 pass
+            if rel in PINNED:
+                e = [x for x in e if "Failed to load resource" not in x and "net::" not in x]  # live feeds/tiles unreachable offline is expected
             if not r or r.status != 200 or e or (rel not in PINNED and q.locator('a[href="../../"]').count() < 1):
                 bad.append(rel)
             q.close()
