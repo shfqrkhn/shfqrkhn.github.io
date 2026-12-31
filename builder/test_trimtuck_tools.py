@@ -152,6 +152,22 @@ class TrimTuckTools(unittest.TestCase):
             return [form.getTextField('name').getText(), form.getCheckBox('agree').isChecked(), form.getDropdown('colour').getSelected()]; }""",
                                   base64.b64encode(data).decode())
 
+    def test_resume_restores_scroll_after_reload(self):
+        self.page.set_viewport_size({"width": 390, "height": 400})
+        self.page.evaluate("()=>window.scrollTo(0, 1000000000)")
+        self.page.wait_for_timeout(450)
+        before = self.page.evaluate("()=>window.scrollY")
+        self.assertGreater(before, 100)
+        saved = self.page.evaluate("()=>JSON.parse(localStorage.getItem('omn.resume.trimtuck.v1')||'null')")
+        self.assertIsNotNone(saved)
+        self.assertEqual(saved["schemaVersion"], 1)
+        self.assertAlmostEqual(saved["y"], before, delta=60)
+        self.page.reload()
+        self.page.wait_for_timeout(400)
+        restored = self.page.evaluate("()=>({y: window.scrollY, max: document.documentElement.scrollHeight - innerHeight})")
+        self.assertGreater(restored["y"], 100)
+        self.assertAlmostEqual(restored["y"], min(before, restored["max"]), delta=60)
+
     def test_fill_a_pdf_form(self):
         self.page.click("#tab-pdf")
         self.page.set_input_files("#pdfFiles", {"name": "f.pdf", "mimeType": "application/pdf", "buffer": self.form_pdf()})
@@ -353,6 +369,49 @@ class TrimTuckTools(unittest.TestCase):
             bare = self.page.evaluate("""s => [...document.querySelectorAll(s + ' input, ' + s + ' select, ' + s + ' textarea')]
               .filter(e => !e.labels.length).map(e => e.id)""", section)
             self.assertEqual(bare, [])
+
+
+class IntelInsightResume(unittest.TestCase):
+    """IntelInsight (TrimTuck's evidence workbench) adopts the shared resume kit."""
+
+    @classmethod
+    def setUpClass(cls):
+        folder = tempfile.mkdtemp()
+        cls.addClassCleanup(shutil.rmtree, folder)
+        source = Path(__file__).resolve().parents[1] / "sources/apps/APPS-TOOL-IntelInsight-v1.2.0.html"
+        (Path(folder) / "index.html").write_bytes(expand_source(source).encode("utf-8"))
+        server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=folder))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        cls.addClassCleanup(server.server_close)
+        cls.addClassCleanup(server.shutdown)
+        cls.url = "http://127.0.0.1:%d/" % server.server_address[1]
+        pw = sync_playwright().start()
+        cls.addClassCleanup(pw.stop)
+        cls.browser = pw.chromium.launch()
+        cls.addClassCleanup(cls.browser.close)
+
+    def test_resume_restores_scroll_after_reload(self):
+        ctx = self.browser.new_context(viewport={"width": 390, "height": 400})
+        self.addCleanup(ctx.close)
+        page = ctx.new_page()
+        page.set_default_timeout(10000)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(self.url)
+        page.evaluate("()=>window.scrollTo(0, 1000000000)")
+        page.wait_for_timeout(450)
+        before = page.evaluate("()=>window.scrollY")
+        self.assertGreater(before, 100)
+        saved = page.evaluate("()=>JSON.parse(localStorage.getItem('omn.resume.intelinsight.v1')||'null')")
+        self.assertIsNotNone(saved)
+        self.assertEqual(saved["schemaVersion"], 1)
+        self.assertAlmostEqual(saved["y"], before, delta=60)
+        page.reload()
+        page.wait_for_timeout(400)
+        restored = page.evaluate("()=>({y: window.scrollY, max: document.documentElement.scrollHeight - innerHeight})")
+        self.assertGreater(restored["y"], 100)
+        self.assertAlmostEqual(restored["y"], min(before, restored["max"]), delta=60)
+        self.assertEqual(errors, [])
 
 
 if __name__ == "__main__":

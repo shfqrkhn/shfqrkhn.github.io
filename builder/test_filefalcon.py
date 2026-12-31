@@ -229,6 +229,22 @@ class FileFalcon(unittest.TestCase):
             self.page.get_by_role("button", name="Save a tidy copy", exact=True).press("Enter")
         return download.value.suggested_filename, Path(download.value.path()).read_bytes()
 
+    def test_resume_restores_scroll_after_reload(self):
+        self.page.set_viewport_size({"width": 390, "height": 400})
+        self.page.evaluate("()=>window.scrollTo(0, 1000000000)")
+        self.page.wait_for_timeout(450)
+        before = self.page.evaluate("()=>window.scrollY")
+        self.assertGreater(before, 100)
+        saved = self.page.evaluate("()=>JSON.parse(localStorage.getItem('omn.resume.filefalcon.v1')||'null')")
+        self.assertIsNotNone(saved)
+        self.assertEqual(saved["schemaVersion"], 1)
+        self.assertAlmostEqual(saved["y"], before, delta=60)
+        self.page.reload()
+        self.page.wait_for_timeout(400)
+        restored = self.page.evaluate("()=>({y: window.scrollY, max: document.documentElement.scrollHeight - innerHeight})")
+        self.assertGreater(restored["y"], 100)
+        self.assertAlmostEqual(restored["y"], min(before, restored["max"]), delta=60)
+
     def test_home_link_and_policy(self):
         text = SOURCE.read_text("utf8")
         built = expand_source(str(SOURCE)).replace("\r\n", "\n")  # pins are checked on what the build ships
@@ -715,7 +731,7 @@ class FileFalcon(unittest.TestCase):
         words = [t.text for t in parts["ppt/slides/slide1.xml"].iter("{http://schemas.openxmlformats.org/drawingml/2006/main}t")]
         self.assertEqual(words, ["Trip <plan> & \"notes\"", "Pack bags", "Buy snacks"])
         self.assertIn("2 slides", self.text("#deckNote"))
-        self.assertEqual(self.page.evaluate("() => Object.keys(localStorage)"), [])
+        self.assertEqual([k for k in self.page.evaluate("() => Object.keys(localStorage)") if not k.startswith("omn.resume.")], [])
 
     def test_fits_narrow_screen_in_light_and_dark(self):
         wide = ",".join("column%d" % n for n in range(30))
