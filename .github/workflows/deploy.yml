@@ -14,7 +14,7 @@ concurrency:
 jobs:
   scope:
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 3
     outputs:
       full_suite: ${{ steps.sc.outputs.full_suite }}
@@ -35,7 +35,7 @@ jobs:
           git fetch origin "$BASE_REF"
           python builder/ci_pr_scope.py --base "origin/${BASE_REF}"
   secrets:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       PRIVACY_NAMES: ${{ secrets.PRIVACY_NAMES }}
@@ -120,7 +120,7 @@ jobs:
           GITHUB_SHA: ${{ github.sha }}
         run: python site/scripts/check_commit_privacy.py
   protected-path:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Record job start (rule 7)
@@ -173,7 +173,7 @@ jobs:
         if: always() && github.event_name == 'pull_request'
         run: python3 builder/ci_shard_budget_report.py --job protected-path --start-epoch "${{ env.CI_JOB_START_EPOCH }}"
   site:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: ${{ github.event_name == 'push' && 12 || 22 }}
     env:
       PRIVACY_NAMES: ${{ secrets.PRIVACY_NAMES }}
@@ -230,7 +230,7 @@ jobs:
   selftest:
     if: github.event_name == 'pull_request'
     needs: site
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 22
     strategy:
       fail-fast: true
@@ -272,7 +272,7 @@ jobs:
   browser:
     if: github.event_name == 'pull_request'
     needs: [site, scope]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 22
     strategy:
       fail-fast: true
@@ -374,7 +374,7 @@ jobs:
   page-tests:
     if: github.event_name == 'pull_request'
     needs: site
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -436,7 +436,7 @@ jobs:
   personalize:
     if: github.event_name == 'pull_request' && needs.scope.outputs.run_playwright_extras == 'true'
     needs: [site, scope]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -472,7 +472,7 @@ jobs:
   rehearsal:
     if: github.event_name == 'pull_request' && needs.scope.outputs.run_playwright_extras == 'true'
     needs: [site, scope]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -510,7 +510,7 @@ jobs:
       - personalize
       - rehearsal
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     permissions:
       contents: read
@@ -569,7 +569,7 @@ jobs:
   deploy:
     if: always() && needs.build.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 6
     permissions:
       pages: write
@@ -583,7 +583,7 @@ jobs:
   live-smoke:
     if: always() && needs.deploy.result == 'success' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: deploy
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -597,7 +597,7 @@ jobs:
   post-selftest:
     if: always() && needs.site.result == 'success' && needs.deploy.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [site, deploy]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 14
     env:
       PRIVACY_NAMES: ${{ secrets.PRIVACY_NAMES }}
@@ -626,7 +626,7 @@ jobs:
   post-browser:
     if: always() && needs.site.result == 'success' && needs.deploy.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [site, deploy]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 14
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -662,7 +662,7 @@ jobs:
   post-personalize:
     if: always() && needs.site.result == 'success' && needs.deploy.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [site, deploy]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -694,7 +694,7 @@ jobs:
   post-rehearsal:
     if: always() && needs.site.result == 'success' && needs.deploy.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [site, deploy]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
