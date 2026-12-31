@@ -153,6 +153,27 @@ class HubViews(OfflineFiles):
         repaired = page.evaluate("()=>JSON.parse(localStorage.getItem('hub.yours.v1'))")
         self.assertEqual(repaired, {"schemaVersion": 1, "pins": [], "recent": []})
 
+    def test_morning_context_ranks_weather_first(self):
+        page = self.page()
+        page.clock.install(time="2026-12-30T08:00:00")
+        page.keyboard.press("Control+k")
+        self.wait(page, "()=>!document.getElementById('omnPalette').hidden")
+        page.keyboard.type("t")
+        self.wait(page, "()=>document.querySelectorAll('#palList button').length > 3")
+        labels = [b.inner_text().lower() for b in page.locator("#palList button").all()]
+        weather = next(i for i, t in enumerate(labels) if "drizzlediva" in t)
+        flexx = next(i for i, t in enumerate(labels) if "flexxfiles" in t)
+        self.assertLess(weather, flexx)
+
+    def test_idle_flag_after_30s_and_clears_on_input(self):
+        page = self.page()
+        page.clock.install(time="2026-12-30T08:00:00")
+        page.keyboard.press("a")  # re-arms the idle timer under the mocked clock
+        page.clock.fast_forward(31000)
+        self.assertEqual(page.evaluate("()=>document.body.dataset.idle || ''"), "true")
+        page.keyboard.press("b")
+        self.wait(page, "()=>!document.body.dataset.idle")
+
     def test_typed_address_change_switches_the_view(self):
         page = self.page()
         page.evaluate("location.hash='settings'")
