@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-im6MuUrjn/YVahPtPkViNOmDJsVNZD9yPaMtkgf1iUg='; style-src 'sha256-Kht2KN5+g0FhM2uaJ0O93LA9NHmZayAtPED8lqxOq+Y='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZmPoM1Tq/69G3vNeNCRCZv5q3rNdGJLf/yDIEl2Hdlw='; style-src 'sha256-Kht2KN5+g0FhM2uaJ0O93LA9NHmZayAtPED8lqxOq+Y='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Unit prices, return dates and a price book that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -184,7 +184,7 @@ main summary{display:flex;align-items:center;min-height:44px;cursor:pointer}
       <ul id="deadlines" class="items"></ul>
     </section>
     <section class="card" aria-labelledby="h-price">
-      <h2 id="h-price">Grocery price book</h2>
+      <h2 id="h-price">Grocery price book</h2><p class="note" id="bookProgress"></p>
       <form id="price-form" class="fields" novalidate>
         <label>Item<input name="item" maxlength="100" autocomplete="off"></label>
         <label>Price<input name="price" type="number" inputmode="decimal" min="0" step="any"></label>
@@ -206,8 +206,44 @@ main summary{display:flex;align-items:center;min-height:44px;cursor:pointer}
   </main>
 </div>
 <script>
+/* OmnevumResume: restore where the user left off. One local key per app, schema 1.
+   attach(id) saves scroll position (debounced + on pagehide) and restores it after load.
+   Storage failures are silent no-ops: resume is a courtesy, never a gate. */
 (function () {
   "use strict";
+  var PREFIX = "omn.resume.";
+  function read(id) {
+    try {
+      var s = JSON.parse(localStorage.getItem(PREFIX + id + ".v1") || "null");
+      if (!s || s.schemaVersion !== 1 || typeof s.y !== "number" || !(s.y >= 0)) return null;
+      return s;
+    } catch (e) { return null; }
+  }
+  function save(id) {
+    try {
+      localStorage.setItem(PREFIX + id + ".v1", JSON.stringify({ schemaVersion: 1, y: Math.round(window.scrollY || 0), at: new Date().toISOString() }));
+    } catch (e) { /* private mode, quota: resume is optional */ }
+  }
+  window.OmnevumResume = {
+    attach: function (id) {
+      if (!id || typeof id !== "string") return false;
+      var t = null;
+      function queue() { clearTimeout(t); t = setTimeout(function () { save(id); }, 250); }
+      window.addEventListener("scroll", queue, { passive: true });
+      window.addEventListener("pagehide", function () { save(id); });
+      function restore() {
+        var s = read(id);
+        if (s && s.y > 0 && Math.abs((window.scrollY || 0) - s.y) > 4) window.scrollTo(0, s.y);
+      }
+      if (document.readyState === "complete") requestAnimationFrame(restore);
+      else window.addEventListener("load", function () { requestAnimationFrame(restore); });
+      return true;
+    }
+  };
+})();
+(function () {
+  "use strict";
+  if (window.OmnevumResume) OmnevumResume.attach("refundrhino");
   var STORE = "omn.apps.refundrhino.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
   // unit: [kind, size in the base unit of that kind]; only packs of one kind are compared
   var UNITS = { g: ["weight", 1], kg: ["weight", 1000], oz: ["weight", 28.349523125], lb: ["weight", 453.59237], ml: ["volume", 1], L: ["volume", 1000], each: ["count", 1] };
@@ -366,7 +402,8 @@ main summary{display:flex;align-items:center;min-height:44px;cursor:pointer}
     });
   }
 
-  function render() { renderPacks(); renderBuys(); renderBook(); }
+  function bookProgress() { var p = data.packs.length, b = data.buys.length, r = data.prices.length; $("bookProgress").textContent = p + " pack" + (p === 1 ? "" : "s") + ", " + b + " purchase" + (b === 1 ? "" : "s") + ", " + r + " price" + (r === 1 ? "" : "s") + " logged."; }
+  function render() { renderPacks(); renderBuys(); renderBook(); bookProgress(); }
   function paint() {
     root.setAttribute("data-look", look);
     var lb = $("look");

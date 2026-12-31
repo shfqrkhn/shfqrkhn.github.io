@@ -80,7 +80,7 @@ td{overflow-wrap:anywhere}th{white-space:normal}
 
     <section class="card">
       <h2>Settle up</h2>
-      <ul class="items" id="balances"></ul>
+      <ul class="items" id="balances"></ul><p class="note" id="budgetProgress"></p>
       <h3>Who pays whom</h3>
       <ul class="items" id="transfers"></ul>
       <h3>Paid</h3>
@@ -114,8 +114,12 @@ td{overflow-wrap:anywhere}th{white-space:normal}
   </main>
 </div>
 <script>
+@@RESUME@@
+</script>
+<script>
 (function () {
   "use strict";
+  if (window.OmnevumResume) OmnevumResume.attach("budgetbuffalo");
   var STORE = "omn.apps.budgetbuffalo.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
   function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }  // storage can be blocked: never crash
@@ -293,6 +297,8 @@ td{overflow-wrap:anywhere}th{white-space:normal}
       return { text: nameOf(y.from) + " paid " + nameOf(y.to) + " " + money(y.cents), button: "Undo", act: function () { drop("payments", y); } };
     }), "Nothing paid yet");
     rows("cats", data.cats.map(function (c) { return { text: c.name + ": " + money(c.cents), button: "Remove", act: function () { drop("cats", c); } }; }));
+    var tot = data.expenses.reduce(function (a, e) { return a + e.cents; }, 0);
+    $("budgetProgress").textContent = data.expenses.length ? data.expenses.length + (data.expenses.length === 1 ? " cost totalling " : " costs totalling ") + money(tot) + "." : "No costs yet.";
     if (document.activeElement !== $("income")) $("income").value = data.income ? money(data.income) : "";
     flow();
   }

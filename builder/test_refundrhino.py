@@ -85,6 +85,29 @@ class RefundRhino(unittest.TestCase):
         self.page.locator("#restore").set_input_files(
             {"name": "copy.json", "mimeType": "application/json", "buffer": body.encode("utf8")})
 
+    def test_book_progress_counts_each_list(self):
+        self.assertEqual(self.text("#bookProgress"), "0 packs, 0 purchases, 0 prices logged.")
+        self.pack("Small bag", "2", "500", "g")
+        self.assertEqual(self.text("#bookProgress"), "1 pack, 0 purchases, 0 prices logged.")
+        self.buy("Kettle", "2028-02-20", "30")
+        self.assertEqual(self.text("#bookProgress"), "1 pack, 1 purchase, 0 prices logged.")
+
+    def test_resume_restores_scroll_after_reload(self):
+        self.page.set_viewport_size({"width": 390, "height": 400})
+        self.page.evaluate("()=>window.scrollTo(0, 1000000000)")
+        self.page.wait_for_timeout(450)
+        before = self.page.evaluate("()=>window.scrollY")
+        self.assertGreater(before, 100)
+        saved = self.page.evaluate("()=>JSON.parse(localStorage.getItem('omn.resume.refundrhino.v1')||'null')")
+        self.assertIsNotNone(saved)
+        self.assertEqual(saved["schemaVersion"], 1)
+        self.assertAlmostEqual(saved["y"], before, delta=60)
+        self.page.reload()
+        self.page.wait_for_timeout(400)
+        restored = self.page.evaluate("()=>({y: window.scrollY, max: document.documentElement.scrollHeight - innerHeight})")
+        self.assertGreater(restored["y"], 100)
+        self.assertAlmostEqual(restored["y"], min(before, restored["max"]), delta=60)
+
     def test_no_money_owed_checklist_is_offered(self):
         self.assertEqual(self.page.locator("#owed").count(), 0)
 
