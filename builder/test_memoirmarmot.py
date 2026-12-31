@@ -206,7 +206,7 @@ class MemoirMarmot(unittest.TestCase):
         self.click("Stories")
         self.assertIn("Vocal Vole", self.page.inner_text("#tab-stories"))
         self.assertEqual(self.page.evaluate("window.streams.length"), 0)   # no microphone before the tap
-        self.record("Record an answer to: What is the first place you remember living?")
+        self.record("Record voice for question: What is the first place you remember living?")
         self.assertTrue(self.mic_off())
         item = self.media()[0]
         self.assertEqual((item["kind"], item["for"], item["key"]), ("voice", "answer", "p1/childhood1"))
@@ -224,7 +224,7 @@ class MemoirMarmot(unittest.TestCase):
         self.page.evaluate(SPY)
         self.add("Ada Example")
         self.click("Stories")
-        self.page.get_by_role("button", name="Record an answer to: What is the first place you remember living?").click()
+        self.page.get_by_role("button", name="Record voice for question: What is the first place you remember living?").click()
         self.page.get_by_role("button", name="Stop recording").wait_for()
         self.page.wait_for_timeout(400)
         self.click("Tree")
@@ -239,7 +239,7 @@ class MemoirMarmot(unittest.TestCase):
         self.page.evaluate("() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError')); }")
         self.click("Question")
         self.page.fill("#dailyWho", "Ada")
-        self.page.get_by_role("button", name="Record a spoken answer").click()
+        self.page.get_by_role("button", name="Record voice: question of the day").click()
         self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('not allowed')")
         self.assertEqual(self.media(), [])
 
@@ -249,10 +249,10 @@ class MemoirMarmot(unittest.TestCase):
         self.page.evaluate(SPY)
         self.click("Question")
         self.assertIn("Warbling Wombat", self.page.inner_text("#tab-daily"))
-        self.page.get_by_role("button", name="Record a spoken answer").click()
+        self.page.get_by_role("button", name="Record voice: question of the day").click()
         self.assertIn("who is answering", self.msg())
         self.page.fill("#dailyWho", "Ben <b>x</b>")
-        self.record("Record a spoken answer")
+        self.record("Record voice: question of the day")
         self.assertTrue(self.mic_off())
         said = self.page.inner_text("#dailyVoices")
         for part in ("2030-03-10", "Ben <b>x</b>", self.page.inner_text("#dailyQuestion")):
@@ -269,13 +269,13 @@ class MemoirMarmot(unittest.TestCase):
             self.assertIn(part, said)
         self.face("Rosa <i>x</i>", "Your daughter")
         self.face("Sam", "Your neighbour")
-        self.record("Record a voice note for Rosa <i>x</i>")
+        self.record("Record voice note for Rosa <i>x</i>")
         self.assertTrue(self.mic_off())
         face = [m for m in self.media() if m["kind"] == "face"][0]
         self.assertTrue(face["photo"].startswith("data:image/jpeg;base64,"))
         self.page.reload()
         self.click("Faces")
-        self.click("Show Rosa <i>x</i> large")
+        self.click("Show large: Rosa <i>x</i>")
         view = self.page.locator("#viewer")
         for part in ("Rosa <i>x</i>", "Your daughter", "1 of 2"):
             self.assertIn(part, view.inner_text())
@@ -313,7 +313,7 @@ class MemoirMarmot(unittest.TestCase):
     def test_recordings_and_photos_are_in_the_locked_copy(self):
         self.add("Ada Example")
         self.click("Stories")
-        self.record("Record an answer to: What is the first place you remember living?")
+        self.record("Record voice for question: What is the first place you remember living?")
         self.face("Rosa", "Your daughter")
         before = sorted(self.media(), key=lambda m: m["id"])
         copy = self.backup()

@@ -446,6 +446,7 @@
     btnExport.type = "button";
     exportRow.appendChild(btnExport);
     var label = el("label", "", "Type " + PHRASE + " to confirm");
+    label.setAttribute("for", "omnFactoryResetPhrase");
     var input = el("input");
     input.id = "omnFactoryResetPhrase";
     input.type = "text";

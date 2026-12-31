@@ -126,7 +126,7 @@ html[data-omn-reduce-motion] *::after {
 }
 .omn-about-actions .danger,
 .omn-factory-reset .danger {
-  color: var(--omn-frame-on-acc, var(--on-acc, #fff));
+  color: var(--omn-frame-on-danger, #fff);
   background: var(--omn-frame-danger, #8b1a1a);
   border: 0;
   min-height: 44px;
@@ -136,8 +136,12 @@ html[data-omn-reduce-motion] *::after {
 }
 .omn-factory-err {
   min-height: 1.2em;
-  color: var(--omn-frame-danger, #8b1a1a);
+  color: var(--danger, #b42318);
   font-size: 0.9rem;
+}
+:root[data-look="charcoal"] .omn-factory-err,
+:root[data-look="black"] .omn-factory-err {
+  color: var(--danger, #e07070);
 }
 .omn-factory-reset label {
   display: block;
