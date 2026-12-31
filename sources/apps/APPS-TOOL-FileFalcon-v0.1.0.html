@@ -195,8 +195,12 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
 @@PDFLITE@@
 </script>
 <script>
+@@RESUME@@
+</script>
+<script>
 (function () {
   "use strict";
+  if (window.OmnevumResume) OmnevumResume.attach("filefalcon");
   var HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
   var MAX_FILE = 50 * 1024 * 1024, MAX_PIXELS = 40e6, MAX_READ = 1024 * 1024, MAX_SHOWN = 200000;
   var MAX_ROWS = 500, MAX_COLS = 50, MAX_CELL = 1000, MAX_HEX = 4096, MAX_BOXES = 100, MAX_MD = 10 * 1024 * 1024;
