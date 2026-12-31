@@ -268,6 +268,8 @@ def scan_file(path, label, unslop_rules=None):
         u_errs, u_warns = _scan_unslop_rules(unslop_rules, path, label, raw, body, prose)
         errs.extend(u_errs)
         warns.extend(u_warns)
+    if label == "hub":
+        errs.extend(_radius_findings(body, label))
     if "FINA-StashSensei" not in path:
         head = body[:500_000]
         for m in ICON_LIBS.finditer(head):
@@ -275,6 +277,27 @@ def scan_file(path, label, unslop_rules=None):
             errs.append("%s line %d: non-Tabler icon library (%s)" % (label, line, m.group(0)))
             break
     return errs, warns
+
+
+_RADIUS_SELECTOR = re.compile(r"(?:^|[\s,])(?:[a-zA-Z0-9_#.:\[\]=-]*?(?:card|panel|tile|btn|chip|palette|filter)[a-zA-Z0-9_#.:\[\]=-]*)\s*(?:[>+~]|\s+|$)", re.I)
+_RADIUS_VALUE = re.compile(r"border-radius\s*:\s*([0-9]+(?:\.[0-9]+)?)px", re.I)
+
+
+def _radius_findings(body, label):
+    """Hub-only radius discipline (UNSLOP-05, hub scope): literal radii over 8px on
+    container/control selectors. var(--r) tokens are skipped here; the kit token
+    itself is a site-wide decision tracked separately (currently 16px)."""
+    errs = []
+    for m in re.finditer(r"([^{}]+)\{([^{}]*)\}", body):
+        selector, block = m.group(1), m.group(2)
+        if not _RADIUS_SELECTOR.search(selector):
+            continue
+        for rm in _RADIUS_VALUE.finditer(block):
+            if float(rm.group(1)) > 8:
+                line = body.count("\n", 0, m.start()) + 1
+                errs.append("%s line %d: border-radius %spx over 8px on %s [radius-over-8px]" % (label, line, rm.group(1), selector.strip()[:60]))
+                break
+    return errs
 
 
 def collect_paths():

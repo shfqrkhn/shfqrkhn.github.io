@@ -2,12 +2,13 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-30: Hub qqz: group jump chips, pinned apps first in quick find; slop gate gains hub radius rule (UNSLOP-05); kit tile radius 12px→8px, CSP pins repaired.
 - 2026-12-30: Hub front door: Today carries the Apps filter (focus or `/` lands in it); Ctrl+K opens a quick-find palette over the same tiles (Enter opens via the tile path, Back restores). Shell budget 150,000 (now 125,048).
-- 2026-12-30: CastCrumbs data refreshed (packed core +1.4 KB). The privacy gate no longer flags key-shaped substrings in long base64 pack data (standalone keys still fail), and the monthly refresh attaches its artifact before the full build.
-- 2026-12-30: CI: browser/page-tests use the Playwright cache (deps only on hit, installs capped at 10 min); page-tests limit 22 min after a slow install ate its 15-min limit on PR #71. Change log trimmed under budget.
-- 2026-12-30: CastCrumbs Atlas 0.2.0 takes titles and casts from Wikidata (CC0), not TMDB/IMDb; monthly read-only refresh for review. Wikidata keeps no billing order and lists few casts.
+- 2026-12-30: CastCrumbs data refreshed (packed core +1.4 KB). Privacy gate no longer flags key-shaped substrings in long base64 pack data; monthly refresh attaches artifact first.
+- 2026-12-30: CI: browser/page-tests use the Playwright cache (deps only on hit, 10-min install caps); page-tests limit 22 min after a slow install on PR #71. Log trimmed under budget.
+- 2026-12-30: CastCrumbs Atlas 0.2.0: titles/casts from Wikidata (CC0), not TMDB/IMDb; monthly read-only refresh. No billing order; few casts.
 - 2026-12-30: SourceSifter 5.1.0 raises the minimum for listing a project from 100 to 1,000 stars: current list 497 to 321. Archived entries stay in the data.
-- 2026-12-30: SourceSifter 5.0.0 is one screen (search, groups, licence filter, show archived, details on tap), rest under "More". Agent file at library/free-apps/agents.txt (one line per project, in llms.txt). Removed setup-manual buttons, intro cards, Build/Explore tabs, try queue, compare, plan builder, CSV/Markdown/bookmark exports; old try-queue notes stay saved but unshown. All records stay.
+- 2026-12-30: SourceSifter 5.0.0 is one screen (search, groups, licence filter, show archived, details on tap), rest under "More"; agent file agents.txt in llms.txt. Removed setup-manual buttons, intro cards, Build/Explore, try queue, compare, plan builder, CSV/Markdown/bookmark exports; old notes stay saved but unshown. All records stay.
 - 2026-12-29: SourceSifter 4.14.0 adds 10 repositories from public GitHub metadata, licence files and READMEs; none installed or run. Tooscut (Elastic License 2.0, not open source) and StemStudio go straight to the historical archive behind Shotcut and Godot; OpenScreen takes over screen recording from Rust Studio.
 - 2026-12-29: SourceSifter 4.16.0 raises the minimum for listing a project from 10 to 100 stars.
 - 2026-12-29: SourceSifter 4.15.0 keeps one project per job over wider jobs, lists only projects with at least 10 stars, and archives empty, demo or discontinued ones (640 current, was 1,132; all 3,201 records stay), sorted into 91 groups. `--recheck` is the way back from the archive. Judgements rest on README openings and one-line summaries; nothing installed or run.
