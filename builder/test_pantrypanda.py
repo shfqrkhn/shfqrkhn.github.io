@@ -96,6 +96,30 @@ class PantryPanda(unittest.TestCase):
     def names(self):
         return self.page.locator("#pantry b").all_inner_texts()
 
+    def test_pantry_progress_counts_use_soon(self):
+        self.page.clock.set_fixed_time(datetime(2026, 3, 15, 12, 0))
+        self.assertEqual(self.page.inner_text("#pantryProgress"), "No items yet.")
+        self.add("Ham", 2)
+        self.assertEqual(self.page.inner_text("#pantryProgress"), "1 item, 1 use soon.")
+        self.add("Rice", 30)
+        self.assertEqual(self.page.inner_text("#pantryProgress"), "2 items, 1 use soon.")
+
+    def test_resume_restores_scroll_after_reload(self):
+        self.page.set_viewport_size({"width": 390, "height": 400})
+        self.page.evaluate("()=>window.scrollTo(0, 1000000000)")
+        self.page.wait_for_timeout(450)
+        before = self.page.evaluate("()=>window.scrollY")
+        self.assertGreater(before, 100)
+        saved = self.page.evaluate("()=>JSON.parse(localStorage.getItem('omn.resume.pantrypanda.v1')||'null')")
+        self.assertIsNotNone(saved)
+        self.assertEqual(saved["schemaVersion"], 1)
+        self.assertAlmostEqual(saved["y"], before, delta=60)
+        self.page.reload()
+        self.page.wait_for_timeout(400)
+        restored = self.page.evaluate("()=>({y: window.scrollY, max: document.documentElement.scrollHeight - innerHeight})")
+        self.assertGreater(restored["y"], 100)
+        self.assertAlmostEqual(restored["y"], min(before, restored["max"]), delta=60)
+
     def test_home_link_and_policy(self):
         text = expand_source(str(SOURCE))
         self.assertNotIn("\r", text)
