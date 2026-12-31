@@ -62,6 +62,17 @@ class HubPortals(OfflineFiles):
         self.assertFalse(diving)
         page.wait_for_url("**trimtuck-tools/**", timeout=4000)
 
+    def test_ink_look_dive_is_immediate_without_dive_class(self):
+        page = self.page()
+        page.evaluate("()=>localStorage.setItem('hub.prefs.v1', JSON.stringify({schemaVersion:1, look:'ink'}))")
+        page.reload()
+        self.wait(page, "()=>document.documentElement.getAttribute('data-look')==='ink'")
+        self.filter_trimtuck(page)
+        marker, diving = self.click_trimtuck(page)
+        self.assertEqual(marker, "dive")
+        self.assertFalse(diving)
+        page.wait_for_url("**trimtuck-tools/**", timeout=4000)
+
     def test_remote_blank_tile_keeps_new_tab_behaviour(self):
         page = self.page()
         result = page.evaluate("""()=>{
