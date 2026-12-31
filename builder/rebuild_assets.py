@@ -72,7 +72,7 @@ def emit(apps, version):
     os.makedirs(REBUILD_SCRIPTS, exist_ok=True)
     man = build_manifests(apps, version)
     open(os.path.join(REBUILD_SCRIPTS, "app-manifests.json"), "w", encoding="utf-8", newline="\n").write(
-        json.dumps(man, indent=1, ensure_ascii=False) + "\n"
+        json.dumps(man, separators=(",", ":"), ensure_ascii=False) + "\n"
     )
     smap = os.path.join(SRC, "storage-map.json")
     if os.path.isfile(smap):
