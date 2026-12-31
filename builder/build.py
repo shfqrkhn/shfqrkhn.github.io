@@ -1250,9 +1250,14 @@ document.addEventListener("keydown",function(e){
 (function(){
  var cv=$("hubGlobe"), lab=$("hubGlobeLabel");
  if(!cv||!cv.getContext||!lab)return;
- var place=null;
- try{var s=JSON.parse(localStorage.getItem("hub.place.v1")||"null");
-  if(s&&s.schemaVersion===1&&typeof s.name==="string"&&s.name&&typeof s.lat==="number"&&typeof s.lon==="number"&&s.lat>=-90&&s.lat<=90&&s.lon>=-180&&s.lon<=180)place=s}catch(e){}
+ function resolvePlace(){
+  try{var s=JSON.parse(localStorage.getItem("hub.place.v1")||"null");
+   if(s&&s.schemaVersion===1&&typeof s.name==="string"&&s.name&&typeof s.lat==="number"&&typeof s.lon==="number"&&s.lat>=-90&&s.lat<=90&&s.lon>=-180&&s.lon<=180)return s}catch(e){}
+  try{var ds=JSON.parse(localStorage.getItem("omn.apps.drizzlediva-weather.v1")||"null"),at=ds&&ds.places.filter(function(x){return x.id===ds.activeId})[0];
+   if(at&&typeof at.name==="string"&&at.name&&typeof at.lat==="number"&&typeof at.lon==="number"&&at.lat>=-90&&at.lat<=90&&at.lon>=-180&&at.lon<=180)return{name:at.name,lat:at.lat,lon:at.lon}}catch(e){}
+  return null;
+ }
+ var place=resolvePlace();
  var LAND=[
   [[-168,66],[-140,70],[-92,80],[-80,73],[-68,58],[-75,37],[-81,30],[-97,21],[-90,14],[-106,21],[-117,33],[-124,46],[-152,59]],
   [[-79,9],[-68,11],[-55,6],[-44,-3],[-35,-8],[-40,-23],[-49,-30],[-58,-39],[-65,-45],[-68,-54],[-73,-46],[-80,0]],
@@ -1281,8 +1286,7 @@ document.addEventListener("keydown",function(e){
   return [CX+R*Math.cos(ph)*Math.sin(dl), CY-R*(Math.sin(ph)*Math.cos(pc)-Math.cos(ph)*Math.sin(pc)*Math.cos(dl))];
  }
  if(place){lab.textContent=place.name+" — your place, centred";cv.dataset.place=place.name}
- var pf=$("placeForm");if(pf)pf.addEventListener("submit",function(e){e.preventDefault();var n=$("placeName").value.trim(),la=parseFloat($("placeLat").value),lo=parseFloat($("placeLon").value);if(!n||!(la>=-90&&la<=90)||!(lo>=-180&&lo<=180))return;place={schemaVersion:1,name:n,lat:la,lon:lo};clon=lo;clat=la;lab.textContent=n+" — your place, centred";cv.dataset.place=n;try{localStorage.setItem("hub.place.v1",JSON.stringify(place))}catch(x){}draw()});
- else lab.textContent="Set your place";
+ addEventListener("pageshow",function(){var np=resolvePlace();if(np&&(!place||np.name!==place.name||np.lat!==place.lat||np.lon!==place.lon)){place=np;clon=place.lon;clat=place.lat;lab.textContent=place.name+" — your place, centred";cv.dataset.place=place.name;draw()}});
  cv.dataset.motion="still"; draw();
 })();
 /* phosphor + status */
@@ -1469,7 +1473,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<section class="omn-panel" id="panel-today">\n'
  '<label class="omn-front-filter" for="todayFilter"><span class="vh">Filter apps</span>'
  '<input id="todayFilter" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Filter apps — or press Ctrl+K" aria-controls="omnAppGroups"></label>\n'
- '<section class="hub-globe-wrap" aria-label="Your place on Earth"><canvas id="hubGlobe" width="640" height="420" role="img" aria-label="Globe centred on your saved place"></canvas><p id="hubGlobeLabel">Set your place</p><form id="placeForm"><label>Your place <input id="placeName" type="text" placeholder="Name" autocomplete="off"></label> <label>Lat <input id="placeLat" type="number" step="0.01" placeholder="0"></label> <label>Lon <input id="placeLon" type="number" step="0.01" placeholder="0"></label> <button type="submit" class="omn-theme-btn">Centre globe</button></form></section>\n'
+ '<section class="hub-globe-wrap" aria-label="Your place on Earth"><canvas id="hubGlobe" width="640" height="420" role="img" aria-label="Globe centred on your saved place"></canvas><p id="hubGlobeLabel">Your globe</p></section>\n'
  '@@TODAY@@\n@@YOURS@@\n</section>\n'
  '<section class="omn-panel" id="panel-apps" hidden>\n'
  '<label class="omn-app-filter" for="appFilter"><span class="vh">Filter apps</span>'
