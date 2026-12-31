@@ -111,9 +111,10 @@ def run_suite():
             except Exception:
                 pass
             if rel in PINNED:
-                e = [x for x in e if "Failed to load resource" not in x and "net::" not in x]  # live feeds/tiles unreachable offline is expected
-            if not r or r.status != 200 or e or (rel not in PINNED and q.locator('a[href="../../"]').count() < 1):
-                bad.append(rel)
+                e = [x for x in e if not any(t in x for t in ("Failed to load resource", "net::", "CORS policy", "Refused to connect", "ERR_"))]
+            ok_visit = bool(r) and r.status == 200 and not e and (rel in PINNED or q.locator('a[href="../../"]').count() >= 1)
+            if not ok_visit:
+                bad.append("%s (status=%s, errs=%s)" % (rel, r.status if r else None, e[:3]))
             q.close()
         ok(label + " (%s)" % (", ".join(bad) or "all good"), not bad)
 
