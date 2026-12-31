@@ -82,7 +82,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <p class="note">Roll, hold the words you like, roll again, then tell a story that uses them all.</p>
       <div class="row"><label>Number of dice <select id="diceCount"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label>
         <button class="btn main" type="button" id="roll">Roll dice</button></div>
-      <ul class="dice" id="dice" aria-live="polite"></ul>
+      <ul class="dice" id="dice" aria-live="polite"></ul><p class="note" id="diceHeldNote"></p>
       <button class="btn" type="button" id="keepRoll">Add to notebook</button>
     </section>
 
@@ -313,8 +313,12 @@ and Australian word list.  It is under the following copyright:
 @@QRGEN@@
 </script>
 <script>
+@@RESUME@@
+</script>
+<script>
 (function () {
   "use strict";
+  if (window.OmnevumResume) OmnevumResume.attach("cluecaboodle");
   var STORE = "omn.games.cluecaboodle.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
   var SVG = "http://www.w3.org/2000/svg";
   // one die per row: its label, then twelve faces
@@ -427,15 +431,17 @@ and Australian word list.  It is under the following copyright:
   }
 
   // ----- story dice -----
+  function diceHeldNote() { var d = data.dice, n = d.held.slice(0, d.n).filter(Boolean).length; $("diceHeldNote").textContent = n + " of " + d.n + " held."; }
   function paintDice() {
     var d = data.dice, box = $("dice"); box.textContent = ""; $("diceCount").value = String(d.n);
     DICE.slice(0, d.n).forEach(function (die, i) {
       var li = el("li"), b = button("hold-" + i, "Hold", "Hold " + die.label, function () {
-        data.dice.held[i] = !data.dice.held[i]; b.setAttribute("aria-pressed", String(data.dice.held[i])); save();
+        data.dice.held[i] = !data.dice.held[i]; b.setAttribute("aria-pressed", String(data.dice.held[i])); save(); diceHeldNote();
       });
       b.setAttribute("aria-pressed", String(d.held[i]));
       li.appendChild(el("span", die.label, "note")); li.appendChild(el("b", die.faces[d.roll[i]])); li.appendChild(b); box.appendChild(li);
     });
+    diceHeldNote();
   }
   function rollDice() {
     var d = data.dice;

@@ -68,7 +68,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 
     <section class="card" id="tab-bracket">
       <h2>Knockout bracket</h2>
-      <label class="field">Names, one per line (2 to 64) <textarea id="entrants" maxlength="4000"></textarea></label>
+      <label class="field">Names, one per line (2 to 64) <textarea id="entrants" maxlength="4000"></textarea></label><p class="note" id="entrantsNote"></p>
       <label class="tick"><input id="shuffle" type="checkbox"> Shuffle the order</label>
       <div class="row"><button class="btn main" type="button" id="make">Make bracket</button><button class="btn" type="button" id="undo">Undo pick</button></div>
       <p class="mid" id="champ" aria-live="polite" tabindex="-1"></p>
@@ -151,8 +151,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   </main>
 </div>
 <script>
+@@RESUME@@
+</script>
+<script>
 (function () {
   "use strict";
+  if (window.OmnevumResume) OmnevumResume.attach("buzzerbeaver");
   var STORE = "omn.games.buzzerbeaver.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
   // Our own list of everyday words.
   var WORDS = ("apple anchor ankle ant arrow attic badge bakery balloon banana bandage banjo barn basket bath beach beard bed bee bell " +
@@ -284,7 +288,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   }
   function paintBracket() {
     var k = data.bracket, rounds = build(k.names, k.picks), box = $("rounds");
-    if ($("entrants").value !== k.draft) $("entrants").value = k.draft;
+    if ($("entrants").value !== k.draft) $("entrants").value = k.draft; $("entrantsNote").textContent = k.names.length + (k.names.length === 1 ? " name." : " names.");
     box.textContent = "";
     rounds.forEach(function (round, r) {
       var sec = el("div"), title = r === rounds.length - 1 ? "Final" : "Round " + (r + 1);

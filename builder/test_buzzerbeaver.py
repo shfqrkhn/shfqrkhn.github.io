@@ -95,6 +95,27 @@ class BuzzerBeaver(unittest.TestCase):
     def win(self, match, side):
         self.page.locator("#%s button" % match).nth(side).click()
 
+    def test_entrants_note_counts_names(self):
+        self.assertEqual(self.text("#entrantsNote"), "0 names.")
+        self.bracket(["Amy", "Bo", "Cy"])
+        self.assertEqual(self.text("#entrantsNote"), "3 names.")
+
+    def test_resume_restores_scroll_after_reload(self):
+        self.page.set_viewport_size({"width": 390, "height": 400})
+        self.page.evaluate("()=>window.scrollTo(0, 1000000000)")
+        self.page.wait_for_timeout(450)
+        before = self.page.evaluate("()=>window.scrollY")
+        self.assertGreater(before, 100)
+        saved = self.page.evaluate("()=>JSON.parse(localStorage.getItem('omn.resume.buzzerbeaver.v1')||'null')")
+        self.assertIsNotNone(saved)
+        self.assertEqual(saved["schemaVersion"], 1)
+        self.assertAlmostEqual(saved["y"], before, delta=60)
+        self.page.reload()
+        self.page.wait_for_timeout(400)
+        restored = self.page.evaluate("()=>({y: window.scrollY, max: document.documentElement.scrollHeight - innerHeight})")
+        self.assertGreater(restored["y"], 100)
+        self.assertAlmostEqual(restored["y"], min(before, restored["max"]), delta=60)
+
     def test_policy_and_source_rules(self):
         text = expand_source(str(SOURCE)).replace("\r\n", "\n")
         for tag, directive in (("style", "style-src"), ("script", "script-src")):
@@ -103,7 +124,7 @@ class BuzzerBeaver(unittest.TestCase):
             self.assertIn("%s 'sha256-%s'" % (directive, digest), text)
         self.assertIn("default-src 'none'", text)
         self.assertEqual(text.count('href="../"'), 1)
-        script = text.split("<script>")[1]
+        script = text.split("<script>")[-1]  # the app script follows the @@RESUME@@ block
         self.assertNotIn("innerHTML", script)
         self.assertNotIn("Math.random", script)
         self.assertNotRegex(script, r"\bKEY\b")

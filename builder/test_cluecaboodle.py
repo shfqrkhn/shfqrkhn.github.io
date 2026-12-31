@@ -216,6 +216,29 @@ class ClueCaboodle(unittest.TestCase):
         self.assertNotIn("getUserMedia", text)
         self.assertEqual(self.page.title(), "ClueCaboodle")
 
+    def test_dice_held_note_counts_held(self):
+        self.assertEqual(self.text("#diceHeldNote"), "0 of 5 held.")
+        self.page.select_option("#diceCount", "4")
+        self.assertEqual(self.text("#diceHeldNote"), "0 of 4 held.")
+        self.page.locator("#hold-0").click()
+        self.assertEqual(self.text("#diceHeldNote"), "1 of 4 held.")
+
+    def test_resume_restores_scroll_after_reload(self):
+        self.page.set_viewport_size({"width": 390, "height": 400})
+        self.page.evaluate("()=>window.scrollTo(0, 1000000000)")
+        self.page.wait_for_timeout(450)
+        before = self.page.evaluate("()=>window.scrollY")
+        self.assertGreater(before, 100)
+        saved = self.page.evaluate("()=>JSON.parse(localStorage.getItem('omn.resume.cluecaboodle.v1')||'null')")
+        self.assertIsNotNone(saved)
+        self.assertEqual(saved["schemaVersion"], 1)
+        self.assertAlmostEqual(saved["y"], before, delta=60)
+        self.page.reload()
+        self.page.wait_for_timeout(400)
+        restored = self.page.evaluate("()=>({y: window.scrollY, max: document.documentElement.scrollHeight - innerHeight})")
+        self.assertGreater(restored["y"], 100)
+        self.assertAlmostEqual(restored["y"], min(before, restored["max"]), delta=60)
+
     def test_dice_roll_hold_and_keep(self):
         self.page.select_option("#diceCount", "4")
         self.click("Roll dice")
