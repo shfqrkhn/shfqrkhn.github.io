@@ -95,6 +95,14 @@ class RetroReindeer(unittest.TestCase):
         page.clock.install()
         page.goto(self.url)
 
+    def test_resume_saves_scroll_position(self):
+        self.page.evaluate("()=>{window.scrollTo(0, 400); window.dispatchEvent(new Event('scroll'))}")
+        self.page.clock.fast_forward(300)
+        saved = self.page.evaluate("()=>JSON.parse(localStorage.getItem('omn.resume.retroreindeer.v1')||'null')")
+        self.assertIsNotNone(saved)
+        self.assertEqual(saved["schemaVersion"], 1)
+        self.assertGreater(saved["y"], 100)
+
     def tearDown(self):
         self.assertEqual(self.errors, [])
 
@@ -372,6 +380,31 @@ class MellowMuffleScenes(unittest.TestCase):
         held = page.evaluate(self.FRAME)
         page.wait_for_timeout(300)
         self.assertEqual(page.evaluate(self.FRAME), held)
+
+    def test_resume_restores_scroll_after_reload(self):
+        page = self.open("no-preference")
+        page.evaluate("()=>window.scrollTo(0, 1000000000)")
+        page.wait_for_timeout(450)
+        before = page.evaluate("()=>window.scrollY")
+        self.assertGreater(before, 100)
+        saved = page.evaluate("()=>JSON.parse(localStorage.getItem('omn.resume.mellowmuffle-radio.v1')||'null')")
+        self.assertIsNotNone(saved)
+        self.assertEqual(saved["schemaVersion"], 1)
+        self.assertAlmostEqual(saved["y"], before, delta=60)
+        page.reload()
+        page.wait_for_timeout(400)
+        after = page.evaluate("()=>window.scrollY")
+        self.assertGreater(after, 100)
+        self.assertAlmostEqual(after, before, delta=60)
+
+    def test_playing_row_pulse_respects_reduced_motion(self):
+        probe = """()=>{
+          const li=document.createElement('li'); li.className='is-playing';
+          (document.querySelector('ul.list')||document.body).appendChild(li);
+          const v=getComputedStyle(li).animationName; li.remove(); return v;
+        }"""
+        self.assertIn("mm-pulse", self.open("no-preference").evaluate(probe) or "")
+        self.assertEqual(self.open("reduce").evaluate(probe), "none")
 
     def test_reduced_motion_gets_a_still_picture(self):
         page = self.open("reduce")
