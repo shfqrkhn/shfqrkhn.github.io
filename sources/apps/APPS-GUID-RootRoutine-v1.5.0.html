@@ -848,6 +848,22 @@ document.addEventListener('DOMContentLoaded', function () {
     for (var i = 0; i < PLACES.length; i++) if (PLACES[i][0] + ', ' + PLACES[i][1] === v) return PLACES[i];
     return null;
   }
+  function weatherPlace() {
+    var weather;
+    try { weather = JSON.parse(localStorage.getItem('omn.apps.drizzlediva-weather.v1')); } catch (e) { return null; }
+    if (!weather || !Array.isArray(weather.places)) return null;
+    var active = weather.places.find(function (p) { return p && p.id === weather.activeId; });
+    if (!active || active.cc !== 'CA' || active.id === 'demo' || typeof active.name !== 'string' ||
+        !Number.isFinite(active.lat) || !Number.isFinite(active.lon)) return null;
+    var name = active.name.trim().toLowerCase();
+    var longitudeScale = Math.cos(active.lat * Math.PI / 180);
+    // Match the same named place within roughly one 10 km frost-data grid cell.
+    var matches = PLACES.filter(function (p) {
+      return p[0].toLowerCase() === name &&
+        Math.hypot(p[2] - active.lat, (p[3] - active.lon) * longitudeScale) <= 10 / 111;
+    });
+    return matches.length === 1 ? matches[0] : null;
+  }
   function zoneOfPlace(p) { var z = p && p[6]; return z && hasOwn(gardenData, z) ? z : null; }
 
   function fill(data) {
@@ -1000,7 +1016,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var p = v ? findPlace(v) : null;
     citySel.value = p ? v : '';
     renderCalendar(p ? v : '');
-    if (!p) { try { localStorage.removeItem(CITY_KEY); } catch (e) {} return; }
+    if (!p) { put(CITY_KEY, ''); return; } // An explicit clear takes precedence over the weather default.
     var z = zoneOfPlace(p);
     var saved = put(CITY_KEY, v) && (!z || put(ZONE_KEY, z));
     if (z) showZone(z, announce, announce ? p[0] + ', ' + p[1] + ': your zone band is ' + gardenData[z].label + '. The plan and the calendar match it.' + (saved ? ' Saved on this device.' : NOSAVE) : null);
@@ -1026,8 +1042,16 @@ document.addEventListener('DOMContentLoaded', function () {
   (function () {
     var sc = null, sz = null;
     try { sc = localStorage.getItem(CITY_KEY); sz = localStorage.getItem(ZONE_KEY); } catch (e) {}
-    if (sc && findPlace(sc)) { setPlace(sc, false); if (!zoneOfPlace(findPlace(sc))) showZone(sz, false); }
-    else { setPlace('', false); showZone(sz && hasOwn(gardenData, sz) ? sz : null, false); }
+    var saved = sc && findPlace(sc);
+    if (saved) {
+      setPlace(sc, false);
+      if (!zoneOfPlace(saved)) showZone(sz, false);
+      return;
+    }
+    var weather = sc === null && !sz ? weatherPlace() : null;
+    citySel.value = weather ? weather[0] + ', ' + weather[1] : '';
+    renderCalendar(citySel.value);
+    showZone(weather ? zoneOfPlace(weather) : sz, false, weather ? 'Place from DrizzleDiva.' : null);
   })();
 
   // Bed grid
