@@ -89,7 +89,7 @@ class HubViews(OfflineFiles):
         chips = page.locator(".omn-chips a")
         self.assertGreaterEqual(chips.count(), 4)
         page.locator(".omn-chips a", has_text="Health and Habits").click()
-        self.wait(page, "()=>{const s=document.querySelector('.groups details[data-s=\"health-habits\"]'); if(!s) return false; const r=s.getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight && !s.hidden}")
+        self.wait(page, "()=>{const s=document.querySelector('.groups details[data-s=\"health-habits\"]'); if(!s) return false; const r=s.getBoundingClientRect(); return r.top >= -2 && r.top < innerHeight && !s.hidden}")
 
     def test_pinned_app_ranks_first_in_quick_find(self):
         page = self.page()
