@@ -1,7 +1,7 @@
 """Owner rule: each page in an app has a URL. The hub's Today, Apps and Settings views, on the built site. Chromium."""
 from builder.browser_harness import ORIGIN, OfflineFiles
 
-OPEN = "()=>['today','apps','city','settings'].filter(n=>!document.getElementById('panel-'+n).hidden)"
+OPEN = "()=>['today','apps','settings'].filter(n=>!document.getElementById('panel-'+n).hidden)"
 
 
 class HubViews(OfflineFiles):
@@ -16,7 +16,7 @@ class HubViews(OfflineFiles):
 
     def test_each_address_opens_its_view(self):
         for width in (390, 1280):
-            for fragment, view in (("", "today"), ("#apps", "apps"), ("#city", "city"), ("#settings", "settings"), ("#nonsense", "today")):
+            for fragment, view in (("", "today"), ("#apps", "apps"), ("#city", "today"), ("#settings", "settings"), ("#nonsense", "today")):
                 with self.subTest(width=width, fragment=fragment):
                     self.assertEqual(self.page(fragment, width).evaluate(OPEN), [view])
 

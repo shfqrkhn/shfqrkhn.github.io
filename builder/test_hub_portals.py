@@ -1,5 +1,5 @@
 """Portals (hub qqz item 79, hardened by item-80 review): hub-side dive then plain navigation;
-Back/remount return restores panel, filter text and focus from Apps, Today and City; a real
+Back/remount return restores panel, filter text and focus from Apps and Today; a real
 Back during the dive cancels it (dummy history entry) and cleans state; reduced motion cuts
 instantly; remote _blank tiles (PlanePeeper) keep native new-tab behaviour. Built site, Chromium."""
 import unittest
@@ -39,6 +39,7 @@ class HubPortals(OfflineFiles):
         self.assertFalse(page.evaluate("()=>document.getElementById('panel-apps').hidden"))
         href = page.evaluate("()=>document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('href')")
         self.assertIn("trimtuck-tools", href or "")
+        self.assertTrue(page.evaluate("()=>document.activeElement.classList.contains('beam-on')"))
 
     def test_real_back_during_dive_cancels_and_cleans_state(self):
         page = self.page()
@@ -77,34 +78,6 @@ class HubPortals(OfflineFiles):
         self.assertIsNone(stored)
         page.wait_for_timeout(300)
         self.assertIn(ORIGIN, page.url)
-
-    def test_city_tower_dive_and_return_restores_city_panel(self):
-        page = self.page(fragment="#city")
-        self.wait(page, "()=>document.querySelectorAll('.city-wall .wtile').length > 0 && !document.getElementById('panel-city').hidden")
-        href = page.evaluate("()=>document.querySelector('.city-wall .wtile').getAttribute('href')")
-        marker = page.evaluate("""()=>{
-          const a=document.querySelector('.city-wall .wtile');
-          a.click();
-          return document.documentElement.dataset.portal;
-        }""")
-        self.assertEqual(marker, "dive")
-        slug = href.strip("./").strip("/")
-        page.wait_for_url("**" + slug + "/**")
-        page.go_back()
-        self.wait(page, "()=>document.documentElement.dataset.portal==='return' && !document.getElementById('panel-city').hidden")
-        focused = page.evaluate("()=>document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('href')")
-        self.assertEqual(focused, href)
-
-    def test_city_beam_moves_and_clears_on_blur(self):
-        page = self.page(fragment="#city")
-        self.wait(page, "()=>document.querySelectorAll('.city-wall .wtile').length > 1 && !document.getElementById('panel-city').hidden")
-        page.evaluate("()=>document.querySelectorAll('.city-wall .wtile')[0].focus()")
-        self.wait(page, "()=>document.querySelectorAll('.city-wall .wtile')[0].classList.contains('beam-on')")
-        page.evaluate("()=>document.querySelectorAll('.city-wall .wtile')[1].focus()")
-        self.wait(page, "()=>{const w=document.querySelectorAll('.city-wall .wtile'); return w[1].classList.contains('beam-on') && !w[0].classList.contains('beam-on')}")
-        page.evaluate("()=>document.querySelectorAll('.city-wall .wtile')[1].blur()")
-        self.wait(page, "()=>!document.querySelector('.city-wall .wtile.beam-on')")
-
 
 if __name__ == "__main__":
     unittest.main()

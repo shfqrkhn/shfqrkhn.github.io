@@ -41,7 +41,7 @@ class HubTheme(OfflineFiles):
 
     def test_status_strip_on_every_panel(self):
         page = self.page()
-        for fragment in ("", "#apps", "#city", "#settings"):
+        for fragment in ("", "#apps", "#settings"):
             with self.subTest(fragment=fragment):
                 page.goto(ORIGIN + "/" + fragment)
                 self.wait(page, "()=>{const s=document.getElementById('hubStatus'); return s && !s.hidden}")
