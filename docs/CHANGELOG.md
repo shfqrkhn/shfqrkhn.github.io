@@ -2,8 +2,6 @@
 
 Newest first. History only: a line here is never a rule.
 
-- 2026-12-31: Hub T01 qqz: Today filter moves to Apps on typing (not focus, WCAG 3.2.1); Quick Find finds modes, courses and Library entries, uses combobox ARIA and modal focus trap with backdrop, fits short/landscape/zoomed viewports and gains a touch Quick find button; Yours keeps focus on reorder/pin/clear; phosphor danger contrast (>=4.5:1, gated) and Look/Reset appearance coherence fixed; Apps filter shows a clearable empty state; ink look skips portal delay; PlanePeeper hosted locally (#96).
-
 - 2026-12-31: Owner removed the hub Today globe and duplicate City panel. Tabs are Today, Apps, Settings. Today opens on search, daily content and the local DrizzleDiva weather line.
 
 - 2026-12-30: Hub qqz: group jump chips, pinned apps first in quick find; slop gate gains hub radius rule (UNSLOP-05); kit tile radius 12px→8px, CSP pins repaired. City panel: pseudo-3D Apps wall; Today opens on a globe hero centred on saved place (manual; still under reduced-motion). Resume restores scroll (YarnYeti pilot); hub prunes dead recents, repairs Yours.
