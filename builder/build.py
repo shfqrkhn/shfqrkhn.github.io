@@ -720,6 +720,28 @@ for gid, gtitle, gtopics, gic in GROUPS:
             '<details class="sec grp" id="grp-%s" open data-s="%s"><summary><span class="sic" style="--h:%d">%s</span><h2>%s</h2>%s</summary><ul class="rows" role="list">%s</ul></details>'
             % (gid, gid, HUE[gic], tsvg(TMAP["groups"][gic]), E(gtitle), CHEV, rows_html)
         )
+def wtile(a):
+    hue = HUE[a["topic"]]
+    ico = tsvg(TMAP["apps"].get(a["id"], TMAP["ui"]["fallback"]))
+    nm = '<span class="nm">%s</span>' % E(a["title"].partition(" ")[0])
+    if a["form"] == "remote":
+        return ('<a class="wtile ext" href="%s" target="_blank" rel="noopener noreferrer" style="--h:%d" aria-label="%s" data-id="%s"><span class="ic">%s</span>%s</a>'
+                % (E(a["url"]), hue, E(a["title"] + " (opens another site)"), E(a["id"]), ico, nm))
+    return ('<a class="wtile" href="./%s/" style="--h:%d" data-id="%s"><span class="ic">%s</span>%s</a>'
+            % (a["dir"], hue, E(a["id"]), ico, nm))
+
+
+wall = []
+for gid, gtitle, gtopics, gic in GROUPS:
+    witems = sorted((a for a in apps if a["topic"] in gtopics and not a["archived"] and a["kind"] != "courses" and not a["sensitive"]), key=byname)
+    wtiles = "".join(wtile(a) for a in witems)
+    if gid == "learning" and courses_live:
+        wtiles += ('<a class="wtile" href="./library/" style="--h:%d" data-id="course-library"><span class="ic">%s</span>'
+                   '<span class="nm">Library</span></a>'
+                   % (HUE["learning"], tsvg(TMAP["apps"].get("course-library", TMAP["groups"]["learning"]))))
+    if wtiles:
+        wall.append('<section class="city-district" data-s="%s"><h2>%s</h2><div class="city-wall">%s</div></section>' % (gid, E(gtitle), wtiles))
+CITY = "\n".join(wall)
 arch_items = sorted((a for a in apps if a["archived"]), key=byname)
 ARCH_IC = UI("archive")
 archive = ('<details class="sec arch" data-s="archive"><summary><span class="sic" style="--h:220">%s</span><h2>Archive <span class="n">(%d)</span></h2>%s</summary><ul class="rows" role="list">%s</ul></details>'
@@ -747,6 +769,7 @@ def _omn_tab(target, label, panel_id):
 _OMN_TAB_ROWS = (
     ("today", "Today", "panel-today"),
     ("apps", "Apps", "panel-apps"),
+    ("city", "City", "panel-city"),
     ("settings", "Settings", "panel-settings"),
 )
 OMN_TAB_BTNS = "".join(_omn_tab(*r) for r in _OMN_TAB_ROWS)
@@ -818,6 +841,13 @@ a.tile:hover{border-color:var(--acc)}
 .omn-app-filter,.omn-front-filter{display:block;margin:0 0 var(--s2)}
 .omn-chips{display:flex;gap:var(--s1);flex-wrap:wrap;margin:0 0 var(--s2)}
 .omn-chips a{min-height:44px;display:flex;align-items:center;padding:6px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);text-decoration:none;font-weight:600}
+.city-scene{perspective:1200px}
+.city-district h2{font-size:1rem;margin:var(--s2) 0}
+.city-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,11rem),1fr));gap:12px;transform:rotateX(14deg);transform-style:preserve-3d;margin:0 0 var(--s3)}
+.wtile{display:flex;flex-direction:column;gap:6px;min-height:92px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);text-decoration:none;transition:transform .18s ease-out}
+.wtile .ic{width:32px;height:32px;display:grid;place-items:center}
+.wtile:hover,.wtile:focus-visible{transform:translateZ(30px)}
+@media (prefers-reduced-motion: reduce){.city-wall{transform:none}.wtile{transition:none}.wtile:hover,.wtile:focus-visible{transform:none}}
 .omn-pointer{margin:var(--s3) 0 0}.omn-pointer[hidden]{display:none}.omn-pointer h4{margin:0 0 var(--s1);font-size:.95rem}.omn-pointer p{margin:0 0 var(--s1)}
 #omnOfflineRows{list-style:none;margin:0;padding:0}#omnOfflineRows li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px}#omnOfflineRows span{flex:1 1 12rem}#omnOfflineRows button{min-height:44px;min-width:44px;padding:0 12px}
 .omn-more{margin:0 0 var(--s2)}.omn-more p{margin:0;color:var(--mut,inherit)}.omn-more ul{list-style:none;margin:0;padding:0}.omn-more a{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
@@ -1027,9 +1057,9 @@ function syncDeskIfNeeded(){
 }
 function showPanel(name){
  var desk=mqDesk.matches;
- if(["today","apps","settings"].indexOf(name)<0)name="today";
+ if(["today","apps","city","settings"].indexOf(name)<0)name="today";
  if(desk)panelMain=name;else{panelMobile=name;panelMain=name}
- ["today","apps","settings"].forEach(function(n){
+ ["today","apps","city","settings"].forEach(function(n){
   var panel=document.getElementById("panel-"+n);
   if(!panel)return;
   panel.hidden=n!==(desk?panelMain:panelMobile);
@@ -1047,13 +1077,13 @@ function onDeskChange(){showPanel(mqDesk.matches?panelMain:panelMobile);}
 if(mqDesk.addEventListener)mqDesk.addEventListener("change",onDeskChange);
 else if(mqDesk.addListener)mqDesk.addListener(onDeskChange);
 addEventListener("resize",onDeskChange);
-["today","apps","settings"].forEach(function(n){
+["today","apps","city","settings"].forEach(function(n){
  var el=document.getElementById("panel-"+n);
  if(!el||!hiddenDesc)return;
  Object.defineProperty(el,"hidden",{get:function(){syncDeskIfNeeded();return hiddenDesc.get.call(this)},set:function(v){hiddenDesc.set.call(this,v)},configurable:true,enumerable:true});
 });
 /* each view has an address: Today is the plain one, the others are #apps and #settings. Other fragments (#main) are left alone. */
-function fromHash(){var h=location.hash.slice(1);if(h==="pointers")return "settings";return ["today","apps","settings"].indexOf(h)<0?(h?null:"today"):h}
+function fromHash(){var h=location.hash.slice(1);if(h==="pointers")return "settings";return ["today","apps","city","settings"].indexOf(h)<0?(h?null:"today"):h}
 function toPointers(){if(location.hash==="#pointers")$("omnPointersTitle").focus()}
 function onHash(){var n=fromHash();if(n)showPanel(n);toPointers()}
 document.querySelectorAll("[data-omn-panel-target]").forEach(function(btn){btn.addEventListener("click",function(){var n=btn.getAttribute("data-omn-panel-target");showPanel(n);
@@ -1364,6 +1394,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<input id="appFilter" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Filter by name" aria-controls="omnAppGroups"></label>\n'
  '<div class="omn-more" id="omnMore" hidden></div>\n'
  '<div class="groups" id="omnAppGroups">%s</div>\n%s\n</section>\n'
+ '<section class="omn-panel" id="panel-city" hidden>\n<h2 class="omn-title">City</h2>\n<div class="city-scene">@@CITY@@</div>\n</section>\n'
  '<section class="omn-panel" id="panel-settings" hidden>\n<h2 class="omn-title">Settings</h2>\n'
  '<div class="omn-settings-block" id="omnPointers"><h3 id="omnPointersTitle" tabindex="-1">Pocket Pointers</h3>\n'
  '<p>Install, keep and move what you do here.</p>\n'
@@ -1400,7 +1431,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
      "\n".join(main), archive, VERSION,
      cj, JS)
 present = [k for k in KINDS if any(a["kind"] == k[0] and not a["sensitive"] for a in apps)]
-page = (page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS)
+page = (page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS).replace("@@CITY@@", CITY)
         .replace("@@NAV@@", OMN_NAV_DESK).replace("@@TABS@@", OMN_TABS_MOBILE).replace("@@FRESH@@", fj))
 page = (page.replace("@@EXTRAS@@", hub_extras.settings_html(BRAND["site_url"])).replace("@@DIALOGS@@", hub_extras.DIALOGS))
 page = re.sub(r' data-k="[^"]*"', "", page)  # search is gone, so the tiles carry no search text
