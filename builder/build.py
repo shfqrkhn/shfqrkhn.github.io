@@ -747,6 +747,7 @@ def _omn_tab(target, label, panel_id):
 _OMN_TAB_ROWS = (
     ("today", "Today", "panel-today"),
     ("apps", "Apps", "panel-apps"),
+    ("city", "City", "panel-city"),
     ("settings", "Settings", "panel-settings"),
 )
 OMN_TAB_BTNS = "".join(_omn_tab(*r) for r in _OMN_TAB_ROWS)
@@ -818,16 +819,21 @@ a.tile:hover{border-color:var(--acc)}
 .omn-app-filter,.omn-front-filter{display:block;margin:0 0 var(--s2)}
 .omn-chips{display:flex;gap:var(--s1);flex-wrap:wrap;margin:0 0 var(--s2)}
 .omn-chips a{min-height:44px;display:flex;align-items:center;padding:6px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);text-decoration:none;font-weight:600}
+.city-scene{perspective:1200px}.city-district h2{font-size:1rem;margin:var(--s2) 0}
+.city-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,11rem),1fr));gap:12px;transform:rotateX(14deg);transform-style:preserve-3d;margin:0 0 var(--s3)}
+.wtile{display:flex;flex-direction:column;gap:6px;min-height:92px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);text-decoration:none;transition:transform .18s ease-out}
+.wtile:hover,.wtile:focus-visible{transform:translateZ(30px)}
+@media (prefers-reduced-motion: reduce){.city-wall{transform:none}.wtile{transition:none}.wtile:hover,.wtile:focus-visible{transform:none}}
 .omn-pointer{margin:var(--s3) 0 0}.omn-pointer[hidden]{display:none}.omn-pointer h4{margin:0 0 var(--s1);font-size:.95rem}.omn-pointer p{margin:0 0 var(--s1)}
 #omnOfflineRows{list-style:none;margin:0;padding:0}#omnOfflineRows li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px}#omnOfflineRows span{flex:1 1 12rem}#omnOfflineRows button{min-height:44px;min-width:44px;padding:0 12px}
 .omn-more{margin:0 0 var(--s2)}.omn-more p{margin:0;color:var(--mut,inherit)}.omn-more ul{list-style:none;margin:0;padding:0}.omn-more a{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 .omn-app-filter input,.omn-front-filter input{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit}
-.omn-palette{position:fixed;inset:auto 12px auto 12px;top:12px;max-width:640px;margin:0 auto;background:var(--card);border:2px solid var(--fg);border-radius:var(--r);padding:var(--s1);z-index:60;color:var(--fg);box-shadow:6px 6px 0 rgba(0,0,0,.35)}
-.omn-palette input{width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit;font-size:1.05rem}
-#palList{display:grid;gap:4px;margin-top:var(--s1)}
-#palList button{display:flex;align-items:center;gap:var(--s1);min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit;text-align:left;width:100%}
-#palList button.sel{background:var(--fg);color:var(--card)}
-.pal-hint{font-size:.85rem;color:var(--mut,inherit);margin:var(--s1) 0 0}
+.hub-globe-wrap{margin:0 0 var(--s2);border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:var(--s1) var(--s2)}.hub-globe-wrap canvas{width:100%;height:auto;max-height:300px;display:block}#hubGlobeLabel{margin:var(--s1) 0 0;font-weight:600}
+:root[data-theme="phosphor-green"]{--bg:#141a0a;--card:#1a230f;--fg:#9fe870;--mut:#6fbf4e;--line:#4b5c33}
+:root[data-theme="phosphor-amber"]{--bg:#1a1206;--card:#241809;--fg:#ffb454;--mut:#d98c3a;--line:#6b4d2a}
+.hub-status{padding:2px var(--s3) 6px;font-size:.85rem;color:var(--mut)}
+.omn-theme-btn{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit;font-weight:600}
+.omn-palette{position:fixed;inset:auto 12px auto 12px;top:12px;max-width:640px;margin:0 auto;background:var(--card);border:2px solid var(--fg);border-radius:var(--r);padding:var(--s1);z-index:60;color:var(--fg);box-shadow:6px 6px 0 rgba(0,0,0,.35)}.omn-palette input{width:100%;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit;font-size:1.05rem}#palList{display:grid;gap:4px;margin-top:var(--s1)}#palList button{display:flex;align-items:center;gap:var(--s1);min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit;text-align:left;width:100%}#palList button.sel{background:var(--fg);color:var(--card)}.pal-hint{font-size:.85rem;color:var(--mut,inherit);margin:var(--s1) 0 0}
 #palEmpty{margin:var(--s1) 0 0}
 .pal-group{font-weight:700;font-size:.85rem;margin-top:var(--s1)}
 .groups{display:grid;gap:var(--s2);align-items:start}
@@ -1027,9 +1033,9 @@ function syncDeskIfNeeded(){
 }
 function showPanel(name){
  var desk=mqDesk.matches;
- if(["today","apps","settings"].indexOf(name)<0)name="today";
+ if(["today","apps","city","settings"].indexOf(name)<0)name="today";
  if(desk)panelMain=name;else{panelMobile=name;panelMain=name}
- ["today","apps","settings"].forEach(function(n){
+ ["today","apps","city","settings"].forEach(function(n){
   var panel=document.getElementById("panel-"+n);
   if(!panel)return;
   panel.hidden=n!==(desk?panelMain:panelMobile);
@@ -1047,13 +1053,13 @@ function onDeskChange(){showPanel(mqDesk.matches?panelMain:panelMobile);}
 if(mqDesk.addEventListener)mqDesk.addEventListener("change",onDeskChange);
 else if(mqDesk.addListener)mqDesk.addListener(onDeskChange);
 addEventListener("resize",onDeskChange);
-["today","apps","settings"].forEach(function(n){
+["today","apps","city","settings"].forEach(function(n){
  var el=document.getElementById("panel-"+n);
  if(!el||!hiddenDesc)return;
  Object.defineProperty(el,"hidden",{get:function(){syncDeskIfNeeded();return hiddenDesc.get.call(this)},set:function(v){hiddenDesc.set.call(this,v)},configurable:true,enumerable:true});
 });
 /* each view has an address: Today is the plain one, the others are #apps and #settings. Other fragments (#main) are left alone. */
-function fromHash(){var h=location.hash.slice(1);if(h==="pointers")return "settings";return ["today","apps","settings"].indexOf(h)<0?(h?null:"today"):h}
+function fromHash(){var h=location.hash.slice(1);if(h==="pointers")return "settings";return ["today","apps","city","settings"].indexOf(h)<0?(h?null:"today"):h}
 function toPointers(){if(location.hash==="#pointers")$("omnPointersTitle").focus()}
 function onHash(){var n=fromHash();if(n)showPanel(n);toPointers()}
 document.querySelectorAll("[data-omn-panel-target]").forEach(function(btn){btn.addEventListener("click",function(){var n=btn.getAttribute("data-omn-panel-target");showPanel(n);
@@ -1137,14 +1143,14 @@ document.addEventListener("keydown",function(e){
  front.addEventListener("input",function(){if(inp.value!==front.value)inp.value=front.value;inp.dispatchEvent(new Event("input",{bubbles:true}))});
  inp.addEventListener("input",function(){if(front.value!==inp.value)front.value=inp.value});
  var opener=null, rows=[], sel=0;
- function fold(s){return (s||"").toLowerCase()}
- function palRender(q){
-  var apps=document.getElementById("panel-apps"), want=fold((q||"").trim());
+  function palRender(q){
+  var apps=document.getElementById("panel-apps");
+   if(inp.value!==q){inp.value=q;inp.dispatchEvent(new Event("input",{bubbles:true}))}
   rows=[];
   [].forEach.call(apps.querySelectorAll("a.tile[href]"),function(a){
-   var nm=a.querySelector(".nm"), tg=a.querySelector(".tg");
-   var hay=fold(((nm&&nm.textContent)||"")+" "+((tg&&tg.textContent)||"")+" "+(a.getAttribute("title")||"")+" "+(a.getAttribute("href")||""));
-   if(want&&hay.indexOf(want)<0)return;
+   var li=a.closest("li");if(!li||li.hidden)return;var nm=a.querySelector(".nm");
+   
+   
    var sec=a.closest("section,details"), lab=sec?(sec.querySelector("h2,h3,summary")||{}).textContent:"";
    rows.push({a:a,label:((nm&&nm.textContent)||a.getAttribute("href")||"").trim(),group:(lab||"").trim()});
   });
@@ -1162,7 +1168,7 @@ document.addEventListener("keydown",function(e){
    var b=document.createElement("button");b.type="button";b.setAttribute("role","option");b.dataset.href=r.a.getAttribute("href");
    if(i===sel)b.className="sel";
    var nm=document.createElement("span");nm.textContent=r.label;b.appendChild(nm);
-   b.addEventListener("click",function(){inp.value=pin.value;inp.dispatchEvent(new Event("input",{bubbles:true}));r.a.click()});
+   b.addEventListener("click",function(){r.a.click()});
    b.addEventListener("mouseenter",function(){markSel(i)});
    plist.appendChild(b);
   });
@@ -1219,6 +1225,82 @@ document.addEventListener("keydown",function(e){
    nav.appendChild(a);
   });
   if(nav.childNodes.length)groupsEl.parentNode.insertBefore(nav,groupsEl);
+ }
+ /* city wall: the same tiles in pseudo-3D, built once from the Apps tiles themselves */
+ var scene=document.getElementById("cityScene");
+ if(scene){
+  [].forEach.call(document.querySelectorAll("#panel-apps .groups details.sec"),function(sec){
+   var h=sec.querySelector("h2");if(!h)return;
+   var tiles=[].slice.call(sec.querySelectorAll("a.tile[href]"));
+   if(!tiles.length)return;
+   var dist=document.createElement("section");dist.className="city-district";
+   var hh=document.createElement("h2");hh.textContent=h.textContent.trim().replace(/\s*\(\d+\)\s*$/,"");dist.appendChild(hh);
+   var wall=document.createElement("div");wall.className="city-wall";
+   tiles.forEach(function(a){
+    var c=a.cloneNode(true);c.className=c.className.replace(/\btile\b/,"wtile");
+    wall.appendChild(c);
+   });
+   dist.appendChild(wall);scene.appendChild(dist);
+  });
+ }
+})();
+/* globe hero: saved place centred; static for everyone */
+(function(){
+ var cv=$("hubGlobe"), lab=$("hubGlobeLabel");
+ if(!cv||!cv.getContext||!lab)return;
+ var place=null;
+ try{var s=JSON.parse(localStorage.getItem("hub.place.v1")||"null");
+  if(s&&s.schemaVersion===1&&typeof s.name==="string"&&s.name&&typeof s.lat==="number"&&typeof s.lon==="number"&&s.lat>=-90&&s.lat<=90&&s.lon>=-180&&s.lon<=180)place=s}catch(e){}
+ var LAND=[
+  [[-168,66],[-140,70],[-115,68],[-92,80],[-80,73],[-68,58],[-75,37],[-81,30],[-94,29],[-97,21],[-90,14],[-83,9],[-106,21],[-117,33],[-124,46],[-152,59]],
+  [[-79,9],[-68,11],[-55,6],[-44,-3],[-35,-8],[-40,-23],[-49,-30],[-58,-39],[-65,-45],[-68,-54],[-73,-46],[-70,-18],[-80,0]],
+  [[-9,37],[0,51],[8,57],[45,68],[105,77],[170,66],[142,50],[122,31],[103,2],[98,10],[80,15],[68,23],[48,30],[36,28],[12,44],[-2,37]],
+ ];
+ function inside(lon,lat,poly){var c=false;for(var i=0,j=poly.length-1;i<poly.length;j=i++){var xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];if(((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi)+xi))c=!c}return c}
+ var DOTS=[];
+ for(var la=-66;la<=80;la+=3)for(var lo=-180;lo<180;lo+=3){if(la<=-66){DOTS.push([lo,la]);continue}for(var pi=0;pi<LAND.length;pi++)if(inside(lo,la,LAND[pi])){DOTS.push([lo,la]);break}}
+ var ctx=cv.getContext("2d"), W=cv.width, H=cv.height, CX=W/2, CY=H/2, R=Math.min(W,H)/2-8, D2R=Math.PI/180;
+ var clon=place?place.lon:-30, clat=place?place.lat:22;
+ function draw(){
+  ctx.clearRect(0,0,W,H);
+  var g=ctx.createRadialGradient(CX-R*.4,CY-R*.45,R*.1,CX,CY,R);
+  g.addColorStop(0,"#2e5a7d");g.addColorStop(.6,"#1d3d5a");g.addColorStop(1,"#0b1826");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.fill();
+  ctx.save();ctx.beginPath();ctx.arc(CX,CY,R,0,7);ctx.clip();
+  ctx.fillStyle="#7fa184";
+  for(var di=0;di<DOTS.length;di++){var q=proj(DOTS[di][0],DOTS[di][1]);if(q){ctx.fillRect(q[0]-1.6,q[1]-1.6,3.2,3.2)}}
+  ctx.fillStyle="rgba(0,0,0,.20)";ctx.fillRect(CX-R,CY-R,R,R*2);
+  ctx.restore();
+  ctx.strokeStyle="#ffb454";ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(CX,CY,26,0,7);ctx.stroke();
+  
+ }
+ function proj(lon,lat){
+  var dl=((lon-clon+540)%360-180)*D2R, ph=lat*D2R, pc=clat*D2R;
+  var z=Math.sin(ph)*Math.sin(pc)+Math.cos(ph)*Math.cos(pc)*Math.cos(dl);
+  if(z<=0.02)return null;
+  return [CX+R*Math.cos(ph)*Math.sin(dl), CY-R*(Math.sin(ph)*Math.cos(pc)-Math.cos(ph)*Math.sin(pc)*Math.cos(dl))];
+ }
+ if(place){lab.textContent=place.name+" — your place, centred";cv.dataset.place=place.name}
+ else lab.textContent="Set your place";
+ cv.dataset.motion="still"; draw();
+})();
+/* phosphor theme + status strip (text, never hue alone) */
+(function(){
+ var strip=$("hubStatus"), tog=$("themeToggle");
+ var TH=["","phosphor-green","phosphor-amber"], LB=["Phosphor: off","Phosphor: green","Phosphor: amber"], ci=0;
+ try{var _ts=JSON.parse(localStorage.getItem("hub.theme.v1")||"null");if(_ts)ci=Math.max(0,TH.indexOf(_ts.theme))}catch(e){}
+ function applyTheme(){var t=TH[ci];if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;
+  if(tog){tog.textContent=LB[ci];tog.setAttribute("aria-pressed",ci?"true":"false")}}
+ applyTheme();
+ if(tog)tog.addEventListener("click",function(){ci=(ci+1)%3;applyTheme();try{localStorage.setItem("hub.theme.v1",JSON.stringify({schemaVersion:1,theme:TH[ci]}))}catch(e){}});
+ if(strip){
+  function paint(){
+   var d=new Date(), bk="not yet";
+   try{var o=JSON.parse(localStorage.getItem("hub.lastexport.v1")||"null");if(o&&typeof o.day==="string")bk=o.day}catch(e){}
+   strip.textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+" · Backup: "+bk;
+  }
+  paint(); setInterval(paint,60000);
  }
 })();
 /* iPhone and iPad have no install prompt, so they get the steps; iPadOS says it is a Mac but has touch */
@@ -1351,6 +1433,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<button class="ib sm" id="say" type="button" aria-label="Hear it" title="Hear it" hidden>%s</button></span></div>'
  '<span class="hdr-tools" id="hdrTools"></span></div>'
  '</div></header>\n'
+ '<div class="hub-status" id="hubStatus" role="status"></div>\n'
  '@@TABS@@\n'
  '<div class="omn-shell omn-desk" data-omn-design="1">\n'
  '@@NAV@@\n'
@@ -1358,15 +1441,18 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<section class="omn-panel" id="panel-today">\n'
  '<label class="omn-front-filter" for="todayFilter"><span class="vh">Filter apps</span>'
  '<input id="todayFilter" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Filter apps — or press Ctrl+K" aria-controls="omnAppGroups"></label>\n'
+ '<section class="hub-globe-wrap" aria-label="Your place on Earth"><canvas id="hubGlobe" width="640" height="420" role="img" aria-label="Globe centred on your saved place"></canvas><p id="hubGlobeLabel">Set your place</p></section>\n'
  '@@TODAY@@\n@@YOURS@@\n</section>\n'
  '<section class="omn-panel" id="panel-apps" hidden>\n'
  '<label class="omn-app-filter" for="appFilter"><span class="vh">Filter apps</span>'
  '<input id="appFilter" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Filter by name" aria-controls="omnAppGroups"></label>\n'
  '<div class="omn-more" id="omnMore" hidden></div>\n'
  '<div class="groups" id="omnAppGroups">%s</div>\n%s\n</section>\n'
+ '<section class="omn-panel" id="panel-city" hidden>\n<h2 class="omn-title">City</h2>\n<div class="city-scene" id="cityScene"></div>\n</section>\n'
  '<section class="omn-panel" id="panel-settings" hidden>\n<h2 class="omn-title">Settings</h2>\n'
  '<div class="omn-settings-block" id="omnPointers"><h3 id="omnPointersTitle" tabindex="-1">Pocket Pointers</h3>\n'
  '<p>Install, keep and move what you do here.</p>\n'
+ '<p><button type="button" class="omn-theme-btn" id="themeToggle" aria-pressed="false">Phosphor: off</button></p>\n'
  '@@EXTRAS@@'
  '<section class="omn-pointer" id="omnInstall"><h4>Install</h4>'
  '<p id="omnInstallElse">Use the Install button at the top when it shows, or your browser\u2019s menu: Install app or Add to Home Screen.</p>'

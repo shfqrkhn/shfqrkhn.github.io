@@ -2,10 +2,10 @@
 
 Newest first. History only: a line here is never a rule.
 
-- 2026-12-30: Hub qqz: group jump chips, pinned apps first in quick find; slop gate gains hub radius rule (UNSLOP-05); kit tile radius 12px→8px, CSP pins repaired. Resume engine (ENGN-Resume) restores scroll per app (YarnYeti pilot); hub prunes dead recents, repairs corrupt Yours.
-- 2026-12-30: Hub front door: Today carries the Apps filter (focus or `/` lands in it); Ctrl+K quick-find palette over the same tiles. Shell budget 150,000 (now 125,048).
-- 2026-12-30: CastCrumbs data refreshed (packed core +1.4 KB). Privacy gate no longer flags key-shaped substrings in long base64 pack data; monthly refresh attaches artifact first.
-- 2026-12-30: CI: browser/page-tests use the Playwright cache (deps only on hit, 10-min install caps); page-tests limit 22 min after a slow install on PR #71. Log trimmed under budget.
+- 2026-12-30: Hub qqz: group jump chips, pinned apps first in quick find; slop gate gains hub radius rule (UNSLOP-05); kit tile radius 12px→8px, CSP pins repaired. City panel: pseudo-3D Apps wall; Today opens on a globe hero centred on saved place (manual; still under reduced-motion). Resume restores scroll (YarnYeti pilot); hub prunes dead recents, repairs Yours.
+- 2026-12-30: Hub front door: Today carries the Apps filter (focus or `/` lands in it); Ctrl+K palette over the same tiles. Shell budget 150,000.
+- 2026-12-30: CastCrumbs data refreshed (packed core +1.4 KB). Privacy gate allows key-shaped substrings in pack data; refresh attaches artifact first.
+- 2026-12-30: CI: browser/page-tests use the Playwright cache (deps only on hit, 10-min caps); page-tests limit 22 min after a slow install on PR #71.
 - 2026-12-30: CastCrumbs Atlas 0.2.0: titles/casts from Wikidata (CC0), not TMDB/IMDb; monthly read-only refresh. No billing order; few casts.
 - 2026-12-30: SourceSifter 5.1.0 raises the minimum for listing a project from 100 to 1,000 stars: current list 497 to 321. Archived entries stay in the data.
 - 2026-12-30: SourceSifter 5.0.0 is one screen (search, groups, licence filter, show archived, details on tap), rest under "More"; agent file agents.txt in llms.txt. Removed setup-manual buttons, intro cards, Build/Explore, try queue, compare, plan builder, CSV/Markdown/bookmark exports; old notes stay saved but unshown. All records stay.
