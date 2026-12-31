@@ -1008,7 +1008,13 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
  function clearYours(e){if(e){e.preventDefault();e.stopPropagation()}write({pins:[],recent:[]});syncPins();paint();toast("Cleared Yours")}
  var cb=$("clearYours");if(cb)cb.addEventListener("click",clearYours);
  window.omnevumClearYours=clearYours;
- syncPins();paint();window.addEventListener("storage",function(e){if(e.key===YK){syncPins();paint()}})})();
+ function maintain(){var st=null;try{st=JSON.parse(localStorage.getItem(YK)||"null")}catch(e){st=null}
+   if(!st||st.schemaVersion!==1){if(localStorage.getItem(YK)!==null)write({pins:[],recent:[]});return}
+   var before=JSON.stringify(st);
+   st.pins=(Array.isArray(st.pins)?st.pins:[]).filter(function(id){return typeof id==="string"&&!!qpin(id)});
+   st.recent=(Array.isArray(st.recent)?st.recent:[]).filter(function(r){return r&&typeof r.id==="string"&&!!qpin(r.id)});
+   if(JSON.stringify(st)!==before)write(st)}
+ maintain();syncPins();paint();window.addEventListener("storage",function(e){if(e.key===YK){syncPins();paint()}})})();
 /* hub panels: mobile tabs + desktop nav (Today, Apps, Settings) */
 var panelMain="today";
 var panelMobile="today";

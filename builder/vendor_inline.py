@@ -19,6 +19,7 @@ VENDOR_FILES = {  # marker -> file under sources/ (vendored libraries and shared
     "MAMMOTH": "vendor/mammoth.browser.min.js",  # npm mammoth@1.13.1 (BSD-2-Clause); one regex backslash written as \x5c for the privacy gate
     "TURNDOWN": "vendor/turndown.js",  # npm turndown@7.2.5 dist/turndown.js (MIT) without its doc comments
     "ZIPSTORE": "engine/ENGN-ZipStore.js",
+    "RESUME": "engine/ENGN-Resume.js",
     "PICA": "vendor/pica-main.js",  # npm pica@10.0.3 dist/pica_main.js (MIT) without its sourceMappingURL line; tarball sha512 matches the registry
     "QRGEN": "vendor/qrcode-generator.js",  # npm qrcode-generator@2.0.4 dist/qrcode.js (MIT), tarball sha512 matches the registry
     "QRSCAN": "vendor/qr-decode.js",  # npm qr@0.7.2 index.js + decode.js (MIT OR Apache-2.0, used as MIT) as one classic script, sha512 matches

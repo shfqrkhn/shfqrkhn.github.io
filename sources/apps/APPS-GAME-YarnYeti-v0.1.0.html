@@ -106,8 +106,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   </main>
 </div>
 <script>
+@@RESUME@@
+</script>
+<script>
 (function () {
   "use strict";
+  if (window.OmnevumResume) OmnevumResume.attach("yarnyeti");
   var STORE = "omn.games.yarnyeti.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
   var LINES = 40, LINE = 200, SCENES = 20, SCENE = 400, CHOICES = 4, LABEL = 60, TITLE = 60;
   var LINK_MAX = 64000;   // larger than the longest link a valid story or game can make
