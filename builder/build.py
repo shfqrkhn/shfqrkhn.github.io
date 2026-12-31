@@ -1468,7 +1468,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<section class="omn-panel" id="panel-today">\n'
  '<label class="omn-front-filter" for="todayFilter"><span class="vh">Filter apps</span>'
  '<input id="todayFilter" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Filter apps — or press Ctrl+K" aria-controls="omnAppGroups"></label>\n'
- '<section class="hub-globe-wrap" aria-label="Your place on Earth"><a href="./apps/drizzlediva-weather/" aria-label="Open weather for your place"><canvas id="hubGlobe" width="640" height="420" role="img" aria-labelledby="hubGlobeLabel"></canvas><p id="hubGlobeLabel">Your globe</p></a></section>\n'
+ '<section class="hub-globe-wrap" aria-label="Your place on Earth"><a href="./apps/drizzlediva-weather/"><canvas id="hubGlobe" width="640" height="420" role="img" aria-labelledby="hubGlobeLabel"></canvas><p id="hubGlobeLabel">Your globe</p></a></section>\n'
  '@@TODAY@@\n@@YOURS@@\n</section>\n'
  '<section class="omn-panel" id="panel-apps" hidden>\n'
  '<label class="omn-app-filter" for="appFilter"><span class="vh">Filter apps</span>'
