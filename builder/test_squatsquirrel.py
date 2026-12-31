@@ -131,6 +131,22 @@ class SquatSquirrel(unittest.TestCase):
         self.assertEqual([w for w in re.findall(r"@([A-Za-z]+)", text) if w not in css], [])
         self.assertEqual(self.page.title(), "SquatSquirrel")
 
+    def test_resume_restores_scroll_after_reload(self):
+        self.page.set_viewport_size({"width": 390, "height": 400})
+        self.page.evaluate("()=>window.scrollTo(0, 1000000000)")
+        self.page.wait_for_timeout(450)
+        before = self.page.evaluate("()=>window.scrollY")
+        self.assertGreater(before, 100)
+        saved = self.page.evaluate("()=>JSON.parse(localStorage.getItem('omn.resume.squatsquirrel.v1')||'null')")
+        self.assertIsNotNone(saved)
+        self.assertEqual(saved["schemaVersion"], 1)
+        self.assertAlmostEqual(saved["y"], before, delta=60)
+        self.page.reload()
+        self.page.wait_for_timeout(400)
+        after = self.page.evaluate("()=>window.scrollY")
+        self.assertGreater(after, 100)
+        self.assertAlmostEqual(after, before, delta=60)
+
     def test_today_is_the_local_date(self):
         self.assertEqual(self.page.input_value("#start"), START)
         self.assertEqual(self.page.input_value("#mealDate"), START)

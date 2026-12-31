@@ -943,7 +943,11 @@ This is free and unencumbered software released into the public domain. Anyone i
 <script>
 @@BACKUP-CORE@@
 </script>
+<script>
+@@RESUME@@
+</script>
 <script>'use strict';
+if (window.OmnevumResume) OmnevumResume.attach("flexxfiles");
 const APP={name:'FlexxFiles',formatId:'Strength Tracker',version:'2.7.0',build:'2026-12-16-a',schema:7,legacyMin:1,legacyMax:6,backupFormat:2,planVersion:'efficient-couple-2026-10-c',dbName:'strength_tracker_v2',dbStore:'state',dbKey:'current',fallbackKey:'strength_tracker_v2_fallback',legacyStorage:'strength_tracker_v1',legacyLkg:'strength_tracker_v1_lkg',legacyRollback:'strength_tracker_v1_preimport',legacyDelete:'strength_tracker_v1_delete_undo',legacyDiag:'strength_tracker_v1_diag',legacyMirrorDb:'strength_tracker_rescue_v1',legacyMirrorStore:'snapshots',legacyMirrorKey:'latest'};
 const CONTENT=JSON.parse(document.getElementById('strength-content').textContent),PLAN=CONTENT.plan,GUIDES=CONTENT.guides||{};
 const MIN_SETS=1,MAX_SETS=6,MODE_BY_NAME=Object.freeze({...(CONTENT.modes||{})});
