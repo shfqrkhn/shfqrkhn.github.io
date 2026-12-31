@@ -195,6 +195,23 @@ class YarnYeti(unittest.TestCase):
         self.assertEqual(self.raw(), before)
 
 
+    def test_resume_restores_scroll_after_reload(self):
+        self.page.evaluate("()=>window.scrollTo(0, 500)")
+        self.page.wait_for_timeout(450)
+        before = self.page.evaluate("()=>window.scrollY")
+        self.assertGreater(before, 300)
+        # the engine's own record (browser scroll restoration alone would also pass a bare reload check)
+        saved = self.page.evaluate("()=>JSON.parse(localStorage.getItem('omn.resume.yarnyeti.v1')||'null')")
+        self.assertIsNotNone(saved)
+        self.assertEqual(saved["schemaVersion"], 1)
+        self.assertAlmostEqual(saved["y"], before, delta=60)
+        self.page.reload()
+        self.page.wait_for_selector("#line")
+        self.page.wait_for_timeout(300)
+        after = self.page.evaluate("()=>window.scrollY")
+        self.assertGreater(after, 300)
+        self.assertAlmostEqual(after, before, delta=60)
+
     def test_home_link_and_policy(self):
         self.assertNotIn(b"\r", SOURCE.read_bytes())
         text = expand_source(SOURCE)

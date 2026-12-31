@@ -2,8 +2,8 @@
 
 Newest first. History only: a line here is never a rule.
 
-- 2026-12-30: Hub qqz: group jump chips, pinned apps first in quick find; slop gate gains hub radius rule (UNSLOP-05); kit tile radius 12px→8px, CSP pins repaired.
-- 2026-12-30: Hub front door: Today carries the Apps filter (focus or `/` lands in it); Ctrl+K opens a quick-find palette over the same tiles (Enter opens via the tile path, Back restores). Shell budget 150,000 (now 125,048).
+- 2026-12-30: Hub qqz: group jump chips, pinned apps first in quick find; slop gate gains hub radius rule (UNSLOP-05); kit tile radius 12px→8px, CSP pins repaired. Resume engine (ENGN-Resume) restores scroll per app (YarnYeti pilot); hub prunes dead recents, repairs corrupt Yours.
+- 2026-12-30: Hub front door: Today carries the Apps filter (focus or `/` lands in it); Ctrl+K quick-find palette over the same tiles. Shell budget 150,000 (now 125,048).
 - 2026-12-30: CastCrumbs data refreshed (packed core +1.4 KB). Privacy gate no longer flags key-shaped substrings in long base64 pack data; monthly refresh attaches artifact first.
 - 2026-12-30: CI: browser/page-tests use the Playwright cache (deps only on hit, 10-min install caps); page-tests limit 22 min after a slow install on PR #71. Log trimmed under budget.
 - 2026-12-30: CastCrumbs Atlas 0.2.0: titles/casts from Wikidata (CC0), not TMDB/IMDb; monthly read-only refresh. No billing order; few casts.

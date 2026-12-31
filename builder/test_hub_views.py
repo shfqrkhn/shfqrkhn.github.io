@@ -131,6 +131,28 @@ class HubViews(OfflineFiles):
         bad = [u for u in seen if not u.startswith(ORIGIN) and not u.startswith(("data:", "blob:"))]
         self.assertEqual(bad, [])
 
+    def test_palette_journey_uses_no_pointer_clicks(self):
+        page = self.page()
+        page.evaluate("()=>{window.__clicks=0; document.addEventListener('mousedown',()=>window.__clicks++,true)}")
+        page.keyboard.press("Control+k")
+        page.keyboard.type("trimtuck")
+        self.wait(page, "()=>[...document.querySelectorAll('#palList button')].some(b=>b.textContent.toLowerCase().includes('trimtuck'))")
+        self.assertEqual(page.evaluate("()=>window.__clicks"), 0)
+
+    def test_dead_recents_pruned_and_corrupt_yours_repaired_on_open(self):
+        page = self.page()
+        page.evaluate("()=>localStorage.setItem('hub.yours.v1', JSON.stringify({schemaVersion:1,pins:['no-such-app'],recent:[{id:'no-such-app',at:'2026-01-01T00:00:00Z'},{id:'drizzlediva-weather',at:'2026-12-30T00:00:00Z'}]}))")
+        page.reload()
+        self.wait(page, "()=>!!document.querySelector('#yoursRows')")
+        kept = page.evaluate("()=>{const s=JSON.parse(localStorage.getItem('hub.yours.v1')); return {pins:s.pins, recent:s.recent.map(r=>r.id)}}")
+        self.assertEqual(kept["pins"], [])
+        self.assertEqual(kept["recent"], ["drizzlediva-weather"])
+        page.evaluate("()=>localStorage.setItem('hub.yours.v1', '{not json')")
+        page.reload()
+        self.wait(page, "()=>!!document.querySelector('#yoursRows')")
+        repaired = page.evaluate("()=>JSON.parse(localStorage.getItem('hub.yours.v1'))")
+        self.assertEqual(repaired, {"schemaVersion": 1, "pins": [], "recent": []})
+
     def test_typed_address_change_switches_the_view(self):
         page = self.page()
         page.evaluate("location.hash='settings'")
