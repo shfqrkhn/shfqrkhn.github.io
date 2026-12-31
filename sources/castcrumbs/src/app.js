@@ -42,13 +42,15 @@ const openTitle = ti => { st.v='watch'; st.title=ti; st.person=null; render(); w
 const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = L.norm;
 const match = L.match;
-const restoreSearch = id => {
+const restoreSearch = (id, start, end) => {
   const el = document.getElementById(id);
   if (!el) return;
   el.focus();
-  const n = el.value.length;
-  try { el.setSelectionRange(n, n); } catch (_) {}
+  try { el.setSelectionRange(start == null ? el.value.length : start, end == null ? el.value.length : end); } catch (_) {}
 };
+const focusByIdAfter = id => { const n = document.getElementById(id); if (n && n.offsetParent !== null) n.focus({preventScroll: true}); };
+const withFocusId = (id, fn) => { fn(); focusByIdAfter(id); };
+const focusGraphSelect = () => focusByIdAfter('focus');
 const announce = msg => {
   const el = document.getElementById('status');
   el.textContent = msg; el.classList.add('show');
@@ -119,7 +121,7 @@ function filteredTitles(){
     if (!match(`${t[2]} ${t[3]||''} ${t[4]||''}`, q)) continue;
     out.push(i);
   }
-  if (q || st.kind==='all') out.sort((a,b)=> (D.titles[a][6]||1e9)-(D.titles[b][6]||1e9) || a-b);
+  out.sort((a,b)=> (D.titles[a][6]||1e9)-(D.titles[b][6]||1e9) || a-b);
   return out;
 }
 const collator = new Intl.Collator(undefined, {sensitivity:'base'});
@@ -186,13 +188,13 @@ function renderTitles(){
     frag.appendChild(art);
   }
   grid.appendChild(frag);
-  document.getElementById('q').oninput = e => { st.q=e.target.value; st.page=0; render(); restoreSearch('q'); };
-  document.getElementById('kind').onchange = e => { st.kind=e.target.value; st.page=0; render(); };
-  document.getElementById('lang').onchange = e => { st.lang=e.target.value; st.page=0; render(); };
+  document.getElementById('q').oninput = e => { const s = e.target.selectionStart, t = e.target.selectionEnd; st.q=e.target.value; st.page=0; render(); restoreSearch('q', s, t); };
+  document.getElementById('kind').onchange = e => { const v = e.target.value; withFocusId('kind', () => { st.kind=v; st.page=0; render(); }); };
+  document.getElementById('lang').onchange = e => { const v = e.target.value; withFocusId('lang', () => { st.lang=v; st.page=0; render(); }); };
   const rc = document.getElementById('recents');
   if (rc) rc.onclick = e => { const b = e.target.closest('button[data-t]'); if (b) openTitle(+b.dataset.t); };
-  document.getElementById('prev').onclick = () => { st.page--; render(); };
-  document.getElementById('next').onclick = () => { st.page++; render(); };
+  document.getElementById('prev').onclick = () => withFocusId('prev', () => { st.page--; render(); });
+  document.getElementById('next').onclick = () => withFocusId('next', () => { st.page++; render(); });
   grid.onclick = e => {
     const b = e.target.closest('button[data-i]'); if (!b) return;
     openTitle(+b.dataset.i);
@@ -321,15 +323,18 @@ function renderTitle(i){
     if (sel && sel[1]) addHtml(eSel, `<p class="hint" style="flex-basis:100%;margin:4px 0 0">E${sel[0]} · ${esc(sel[1])}</p>`);
   };
   if (sSel){
+    const focusChip = (box, attr, val) => { const b = box && box.querySelector('button[' + attr + '="' + String(val).replace(/"/g,'') + '"]'); if (b) b.focus({preventScroll:true}); };
     sSel.onclick = e => {
       const b = e.target.closest('button[data-s]'); if (!b) return;
       cur.season = b.dataset.s==='' ? null : +b.dataset.s; cur.episode = null;
       paintChips(); paint();
+      focusChip(sSel, 'data-s', cur.season===null ? '' : cur.season);
     };
     eSel.onclick = e => {
       const b = e.target.closest('button[data-e]'); if (!b) return;
       cur.episode = b.dataset.e==='' ? null : +b.dataset.e;
       paintChips(); paint();
+      focusChip(eSel, 'data-e', cur.episode===null ? '' : cur.episode);
     };
     paintChips();
   }
@@ -378,10 +383,10 @@ function renderPeople(){
     frag.appendChild(art);
   }
   grid.appendChild(frag);
-  document.getElementById('q').oninput = e => { st.q=e.target.value; st.pPage=0; render(); restoreSearch('q'); };
-  document.getElementById('scope').onchange = e => { st.pScope=e.target.value; st.pPage=0; render(); };
-  document.getElementById('prev').onclick = () => { st.pPage--; render(); };
-  document.getElementById('next').onclick = () => { st.pPage++; render(); };
+  document.getElementById('q').oninput = e => { const s = e.target.selectionStart, t = e.target.selectionEnd; st.q=e.target.value; st.pPage=0; render(); restoreSearch('q', s, t); };
+  document.getElementById('scope').onchange = e => { const v = e.target.value; withFocusId('scope', () => { st.pScope=v; st.pPage=0; render(); }); };
+  document.getElementById('prev').onclick = () => withFocusId('prev', () => { st.pPage--; render(); });
+  document.getElementById('next').onclick = () => withFocusId('next', () => { st.pPage++; render(); });
   grid.onclick = e => {
     const b = e.target.closest('button[data-i]'); if (!b) return;
     st.person = +b.dataset.i; render();
@@ -496,10 +501,10 @@ function renderGraph(){
     ? hubsHtml
     : hubsHtml + `<option value="${focus}">${esc(D.people[focus][1])}</option>`);
   sel.value = String(focus);
-  sel.onchange = () => { st.person = +sel.value; syncHash(); renderGraph(); };
-  document.getElementById('g-mode').onchange = e => { st.gMode=e.target.value; renderGraph(); };
-  document.getElementById('g-depth').onchange = e => { st.gDepth=+e.target.value; renderGraph(); };
-  document.getElementById('g-hubs').onchange = e => { st.gHubsOnly=e.target.value==='1'; renderGraph(); };
+  sel.onchange = () => { const v = +sel.value; withFocusId('focus', () => { st.person=v; syncHash(); renderGraph(); }); };
+  document.getElementById('g-mode').onchange = e => { const v = e.target.value; withFocusId('g-mode', () => { st.gMode=v; renderGraph(); }); };
+  document.getElementById('g-depth').onchange = e => { const v = +e.target.value; withFocusId('g-depth', () => { st.gDepth=v; renderGraph(); }); };
+  document.getElementById('g-hubs').onchange = e => { const v = e.target.value==='1'; withFocusId('g-hubs', () => { st.gHubsOnly=v; renderGraph(); }); };
   drawGraph(+sel.value || focus || 0);
 }
 
@@ -554,7 +559,7 @@ function drawGraph(pi){
       const c = e.target.closest('[data-t]'); if (!c) return;
       openTitle(+c.dataset.t);
     };
-    svg.onkeydown = e => { if (e.key==='Enter' || e.key===' '){ const c = e.target.closest('[data-t]'); if (c){ e.preventDefault(); openTitle(+c.dataset.t); } } };
+    svg.onkeydown = e => { if (e.key==='Enter' || e.key===' '){ const c = e.target.closest('[data-t]'); if (c){ e.preventDefault(); openTitle(+c.dataset.t); focusByIdAfter('back'); } } };
     if (list){
       if (!nodes.length) setHtml(list, `<p class="hint">No titles for this person in the corpus.</p>`);
       else {
@@ -638,9 +643,9 @@ function drawGraph(pi){
   setSvg(svg, html);
   svg.onclick = e => {
     const c = e.target.closest('[data-p]'); if (!c) return;
-    st.person=+c.dataset.p; syncHash(); renderGraph();
+    st.person=+c.dataset.p; syncHash(); renderGraph(); focusGraphSelect();
   };
-  svg.onkeydown = e => { if (e.key==='Enter' || e.key===' '){ const c = e.target.closest('[data-p]'); if (c){ e.preventDefault(); st.person=+c.dataset.p; syncHash(); renderGraph(); } } };
+  svg.onkeydown = e => { if (e.key==='Enter' || e.key===' '){ const c = e.target.closest('[data-p]'); if (c){ e.preventDefault(); st.person=+c.dataset.p; syncHash(); renderGraph(); focusGraphSelect(); } } };
   if (list){
     if (!nodes.length) setHtml(list, `<p class="hint">${st.gHubsOnly?'No hub actors within this depth.':'No actors within this depth.'}</p>`);
     else {

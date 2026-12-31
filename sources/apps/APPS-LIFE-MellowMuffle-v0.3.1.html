@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-laAuaxbXhh+SziPvrCYth4VWOZpjsvX0lhANrWwmoFE=' 'sha256-lnjURSJhyG4siPDN57cSISFRlmbsTbkp3bqgrdKz+xs='; style-src 'sha256-2/ZKj7U1wok04t4uoEANfqgLKTh1L+yUk3JG/sN5zS0='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-laAuaxbXhh+SziPvrCYth4VWOZpjsvX0lhANrWwmoFE=' 'sha256-lnjURSJhyG4siPDN57cSISFRlmbsTbkp3bqgrdKz+xs='; style-src 'sha256-A7AkrcA3MERHYUbWx1tjAXsfXgXR8hh0aKzszcTc7R0='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <meta name="application-version" content="0.3.1">
@@ -65,7 +65,7 @@ ul.list>li.is-playing{border-color:var(--accent);animation:mm-pulse 1.6s ease-in
 .chips.tags{margin:0 0 8px}
 .timer-display{font-size:2.2rem;font-weight:700;font-variant-numeric:tabular-nums;margin:4px 0}
 .grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
-footer.foot{color:var(--muted);font-size:.95rem;padding:16px 0 32px}
+.foot{color:var(--muted);font-size:.95rem;padding:16px 0 32px}
 .modes a{display:inline-flex;align-items:center;min-height:44px;color:inherit}
 #player{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -2px 8px rgba(0,0,0,.12);z-index:10}
 #player .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
@@ -100,7 +100,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 :root[data-omn-theme="precision-slab"] .timer-display{font-family:var(--mono)}
 :root[data-omn-theme="precision-slab"] #player{box-shadow:none;border-top:2px solid var(--fg)}
 :root[data-omn-theme="precision-slab"] #toast{border-radius:0;box-shadow:3px 3px 0 color-mix(in srgb,var(--fg) 30%,transparent)}
-:root[data-omn-theme="precision-slab"] footer.foot{font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;border-top:1px solid var(--line)}
+:root[data-omn-theme="precision-slab"] .foot{font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;border-top:1px solid var(--line)}
 @media(forced-colors:active){:root[data-omn-theme="precision-slab"] button{box-shadow:none}}
 #scene{display:block;width:100%;height:auto;border-radius:10px;margin-top:8px}
 #scenes summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
@@ -273,10 +273,10 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
       <p class="note" id="scene-note"></p>
     </details>
   </main>
-  <footer class="foot">
+  <section class="foot" aria-label="About and mode links">
     <p>Everything you save stays in this browser. No account, no ads, no tracking. Radio search contacts the Radio Browser directory, and a playing station contacts its broadcaster. Radio needs an internet connection. Timers contact nothing. <button type="button" id="open-about-2">Read more</button></p>
     <p class="modes"><a href="../mellowmuffle-radio/castcrumbs/">CastCrumbs cast lookup</a> <a href="../mellowmuffle-radio/retroreindeer/">RetroReindeer calm sounds and ear tools</a></p>
-  </footer>
+  </section>
 </div>
 
 <div id="player" role="region" aria-label="Player">
@@ -298,7 +298,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
   </div>
 </div>
 
-<div id="toast" hidden><span id="toast-text"></span><button type="button" id="toast-undo" hidden>Undo</button></div>
+<div id="toast" role="region" aria-label="Notification" hidden><span id="toast-text"></span><button type="button" id="toast-undo" hidden>Undo</button></div>
 <div id="live" class="sr-only" role="status" aria-live="polite"></div>
 <div id="alert" class="sr-only" role="alert"></div>
 
@@ -858,10 +858,6 @@ const Chime = {
     } catch (e) { /* chime is optional */ }
   },
   play() {
-    try {
-      if (document.documentElement.getAttribute("data-look") === "ink") return;
-      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    } catch (e) { /* look/motion checks are best-effort */ }
     this.count++;
     try {
       this.unlock();
@@ -1301,9 +1297,10 @@ function stationDetails(s) {
 }
 function detailsButton(s) {
   const info = el("p", { cls: "note", hidden: true, role: "status" });
-  const btn = el("button", { type: "button", text: "Details", "aria-label": "Details for " + s.name, on: { click: function () { info.hidden = !info.hidden; info.textContent = stationDetails(s); } } });
+  const btn = el("button", { type: "button", text: "Details", "aria-label": "Details for " + s.name, "aria-expanded": "false", on: { click: function () { info.hidden = !info.hidden; btn.setAttribute("aria-expanded", info.hidden ? "false" : "true"); info.textContent = info.hidden ? "" : stationDetails(s); } } });
   return { info: info, btn: btn };
 }
+function focusSaveBtn(id) { const bs = document.querySelectorAll('[data-save-id="' + CSS.escape(id) + '"]'); for (const b of bs) if (b.offsetParent !== null) { b.focus(); return; } }
 function stationItem(s) { return { kind: "station", id: s.id, title: s.name, source: s.source || "Radio Browser", url: s.url, uuid: s.uuid || "" }; }
 function playButton(item, list, index) {
   return el("button", { type: "button", cls: "primary", data: { playId: item.id, playName: item.title }, "aria-label": "Play " + item.title, text: "Play", on: { click: function () {
@@ -1319,7 +1316,7 @@ function renderStationList(ul, stations, opts) {
     const acts = el("div", { cls: "acts" }, [playButton(items[i], items, i)]);
     if (opts.save) {
       const fav = isFav(s.id);
-      acts.appendChild(el("button", { type: "button", "aria-pressed": fav ? "true" : "false", "aria-label": (fav ? "Saved: " : "Save ") + s.name, text: fav ? "Saved" : "Save", on: { click: function () { toggleFav(s); } } }));
+      acts.appendChild(el("button", { type: "button", "aria-pressed": fav ? "true" : "false", "aria-label": (fav ? "Saved: " : "Save ") + s.name, text: fav ? "Saved" : "Save", data: { saveId: s.id }, on: { click: function () { toggleFav(s); } } }));
     }
     const det = detailsButton(s);
     acts.appendChild(det.btn);
@@ -1338,6 +1335,7 @@ async function toggleFav(s) {
     if (!copy.bitrate) delete copy.bitrate;
     await commit(function (st) { st.favorites.push(copy); }, "Saved " + s.name + " to favorites");
   }
+  focusSaveBtn(s.id);
 }
 
 /* ---------- custom stream ---------- */
@@ -1406,11 +1404,12 @@ function renderFavorites() {
   if (!state.favorites.length) { libState(ul, "No favorites yet", "Press Save on any station to keep it here.", { label: "Find stations", run: function () { nav("search"); $("q-name").focus(); } }); return; }
   const items = state.favorites.map(stationItem);
   state.favorites.forEach(function (s, i) {
+    const det = detailsButton(s);
     ul.appendChild(el("li", null, [
-      el("div", { cls: "info" }, [el("span", { cls: "name", text: s.name }), el("span", { cls: "meta", text: stationMeta(s) }), detailsButton(s).info]),
+      el("div", { cls: "info" }, [el("span", { cls: "name", text: s.name }), el("span", { cls: "meta", text: stationMeta(s) }), det.info]),
       el("div", { cls: "acts" }, [
         playButton(items[i], items, i),
-        detailsButton(s).btn,
+        det.btn,
         ...(/^[0-9a-f-]{36}$/i.test(s.uuid||"") ? [el("button",{type:"button",cls:"repair",text:"Check address","aria-label":"Check address for "+s.name,on:{click:function(e){repairStation(s,e.currentTarget);}}})] : []),
         el("button", { type: "button", "aria-label": "Move " + s.name + " up", text: "Up", disabled: i === 0, data: { favAct: "up", favId: s.id }, on: { click: function () { moveFavorite(i, -1); } } }),
         el("button", { type: "button", "aria-label": "Move " + s.name + " down", text: "Down", disabled: i === state.favorites.length - 1, data: { favAct: "down", favId: s.id }, on: { click: function () { moveFavorite(i, 1); } } }),
@@ -1440,6 +1439,11 @@ async function removeFavorite(i) {
   undoStack.push(entry);
   announce("Removed " + item.name + ". Undo is available for 10 seconds.");
   toast("Removed " + item.name, function () { undoRemove(entry); });
+  if (!$("tab-library").hidden) {
+    const rows = $("fav-list").querySelectorAll("li"), row = rows[Math.min(i, rows.length - 1)];
+    const next = (row && (row.querySelector('button[aria-label^="Remove "]') || row.querySelector("button"))) || $("s-favorites");
+    if (next) next.focus();
+  } else focusSaveBtn(item.id);
 }
 async function undoRemove(entry) {
   const k = undoStack.indexOf(entry);
@@ -1482,10 +1486,15 @@ function renderCustom() {
   });
 }
 function removeCustom(id) {
-  const c = state.customStations.find(function (x) { return x.id === id; });
-  if (!c) return;
-  confirmAction("Remove " + c.name + " from My streams? This cannot be undone.", "Remove", function () {
-    return commit(function (st) { st.customStations = st.customStations.filter(function (x) { return x.id !== id; }); }, "Removed " + c.name);
+  const idx = state.customStations.findIndex(function (x) { return x.id === id; }), c = state.customStations[idx];
+  if (idx < 0 || !c) return;
+  confirmAction("Remove " + c.name + " from My streams? This cannot be undone.", "Remove", async function () {
+    const ok = await commit(function (st) { st.customStations = st.customStations.filter(function (x) { return x.id !== id; }); }, "Removed " + c.name);
+    if (ok) {
+      const btns = $("custom-list").querySelectorAll('button[aria-label^="Remove "]');
+      const next = btns.length ? btns[Math.min(idx, btns.length - 1)] : $("s-my-streams");
+      if (next) next.focus();
+    }
   });
 }
 function latestStation(){

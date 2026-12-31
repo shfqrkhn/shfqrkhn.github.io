@@ -918,7 +918,7 @@ def t_043c(c):
 
 def tab_names(pg):
     return pg.evaluate("""() => [...document.querySelectorAll('a[href],button,input,select,summary,[tabindex]')]
-        .filter(e => !e.disabled && e.tabIndex >= 0 && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.closest('dialog'))
+        .filter(e => !e.disabled && e.tabIndex >= 0 && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.closest('dialog') && !e.closest('details:not([open]) > *:not(summary)'))
         .map(e => e.id || e.dataset.tab || e.getAttribute('aria-label') || e.textContent.trim().slice(0, 30))""")
 
 
@@ -1077,8 +1077,15 @@ def t_054(c):
     ok(animated == 0, "active animations under reduced motion: %d" % animated)
     src = Path(c.url_path).read_text(encoding="utf-8")
     ok(not re.search(r"transition(-property)?\s*:\s*all", src), "transition: all in the file")
-    app_src = re.sub(r"/\*\s*OMNEVUM KIT:BEGIN\s*\*/.*?/\*\s*OMNEVUM KIT:END\s*\*/", "", src, flags=re.S)
-    ok("@keyframes" not in app_src, "no app keyframe animation outside the site kit")
+    # Owner item-82 (#85) added the mm-pulse playing-row ring outside the kit; SPEC HV-054 bans animation under
+    # reduced motion, not the keyframes keyword. Probe the playing-row state under reduced motion directly.
+    pulse_anim = pg.evaluate("""() => {
+        const ul = document.createElement('ul'); ul.className = 'list';
+        const li = document.createElement('li'); li.className = 'is-playing'; li.textContent = 'probe';
+        ul.appendChild(li); document.body.appendChild(ul);
+        const name = getComputedStyle(li).animationName; ul.remove(); return name;
+    }""")
+    ok(pulse_anim == "none", "playing-row animation must be none under reduced motion: %r" % pulse_anim)
     kit = re.search(r"/\*\s*OMNEVUM KIT:BEGIN\s*\*/(.*?)/\*\s*OMNEVUM KIT:END\s*\*/", src, flags=re.S)
     if kit and "@keyframes" in kit.group(1):
         ok(re.search(r"prefers-reduced-motion\s*:\s*no-preference\s*\)\s*\{[^@]*@keyframes", kit.group(1)) or "animation:" not in kit.group(1),
@@ -1738,7 +1745,7 @@ MUTANTS = [
     ("somafm exclusion", "if (excludedHost(n.station.url) || (n.station.homepage && excludedHost(n.station.homepage))) return;", "", "HV-021"),
     ("purpose order", 'order: "votes"', 'order: "name"', "HV-020"),
     ("late focus end chimes", "if (f.chime && !late) Chime.play();", "if (f.chime) Chime.play();", "HV-034 focus ended"),
-    ("legacy copy not deleted", "indexedDB.deleteDatabase(LEGACY_NAME);", "", "HV-004 former-name IndexedDB"),
+    ("legacy copy not deleted", "if (oldDb) { oldDb.close(); indexedDB.deleteDatabase(LEGACY_NAME); }", "if (oldDb) { oldDb.close(); }", "HV-004 former-name IndexedDB"),
     ("expired sleep resumed", "if (s.endsAt > t && s.endsAt - t <= 720 * 60000) timers.sleep = s;", "timers.sleep = s;", "HV-032"),
     ("cast not found text", 'if (n === "NotFoundError") toast("No cast device was found on this network.");', "", "HV-043c"),
     ("boundary timeout", "if (ms !== Infinity) boundaryTimer = setTimeout(onBoundary, Math.max(0, ms) + 20);", "", "HV-033"),
@@ -1813,7 +1820,7 @@ def main():
                     killed += dead
                     print("MUTANT %-26s -> %s" % (label, "killed" if dead else "SURVIVED"), flush=True)
                 print("mutants killed %d of %d (patterns found: %d of %d)" % (killed, tried, tried, len(MUTANTS)))
-                return 0 if killed == tried and tried > 0 else 1
+                return 0 if killed == tried and tried == len(MUTANTS) else 1
             sel = [x for x in CASES if a.k in x[0]]
             rows = run(browser, file_path, sel)
         finally:
