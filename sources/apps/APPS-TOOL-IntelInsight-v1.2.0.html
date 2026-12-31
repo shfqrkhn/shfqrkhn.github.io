@@ -899,7 +899,7 @@
     say("Timeline event added.");
   });
   $("mapAdd").addEventListener("click", function () {
-    var label = $("mapLabel").value.trim(), lat = Number($("mapLat").value), lon = Number($("mapLon").value);
+    var label = $("mapLabel").value.trim(), lat = $("mapLat").valueAsNumber, lon = $("mapLon").valueAsNumber;
     if (!label || !isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
       say("Enter a place label, latitude (-90..90), and longitude (-180..180)."); return;
     }
