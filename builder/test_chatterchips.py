@@ -131,6 +131,15 @@ class ChatterChips(unittest.TestCase):
         self.page.click("#clear")
         self.assertNotIn("Yes", self.strip())
 
+    def test_speak_button_shows_speaking_state_until_clear(self):
+        self.tile("Yes").click()
+        self.page.click("#speak")
+        expect(self.page.locator("#speak")).to_contain_text("Speaking")
+        self.assertEqual(self.page.get_attribute("#speak", "aria-pressed"), "true")
+        self.page.click("#clear")
+        expect(self.page.locator("#speak")).to_have_text("Speak")
+        self.assertEqual(self.page.get_attribute("#speak", "aria-pressed"), "false")
+
     def test_categories(self):
         self.page.click("#cat_needs")
         self.tile("drink").click()

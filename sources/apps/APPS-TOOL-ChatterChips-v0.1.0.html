@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+817xSaUP3QyGSCPuT/5H/d4lrgcso73EDts3dZm214='; style-src 'sha256-beZ3LhHb6eKKQTsOWGSOzBIY3jNL8hxd+moT77HjYCE='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-psiMKix+gv77m2VJ/jMGomurz+stqqazmKLPQBINHak='; style-src 'sha256-beZ3LhHb6eKKQTsOWGSOzBIY3jNL8hxd+moT77HjYCE='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Speak up: tap tiles to talk, show a big message, or scan with one switch. Stays on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -325,15 +325,18 @@ body.scanning{padding-bottom:200px}
       : chosen.localService ? "Using an on-device voice: " + chosen.name + "."
       : chosen.name + " is an online voice: your words may be sent to its provider.";
   }
+  function speakReset() { var sb = $("speak"); sb.textContent = "Speak"; sb.setAttribute("aria-pressed", "false"); }
   function say(text) {
     $("say_out").textContent = "";
     if (!text) return;
     if (!synth) { $("say_out").textContent = "No speech here. Use Show big instead."; return; }
-    function failed(e) { if (!e || (e.error !== "interrupted" && e.error !== "canceled")) $("say_out").textContent = "Could not speak. Use Show big instead."; }
+    function failed(e) { if (!e || (e.error !== "interrupted" && e.error !== "canceled")) $("say_out").textContent = "Could not speak. Use Show big instead."; speakReset(); }
     try {
       var u = new SpeechSynthesisUtterance(text);
       if (chosen) { u.voice = chosen; u.lang = chosen.lang; }
       u.onerror = failed;
+      u.onend = function () { speakReset(); };
+      var sb = $("speak"); sb.textContent = "Speaking\u2026"; sb.setAttribute("aria-pressed", "true");
       synth.cancel(); synth.speak(u);
     } catch (e) { failed(); }
   }
@@ -341,7 +344,7 @@ body.scanning{padding-bottom:200px}
   $("voice").addEventListener("change", function () { var v = this.value; change(function () { data.voice = v; }); });
   $("speak").addEventListener("click", function () { say(words.join(" ")); });
   $("back").addEventListener("click", function () { words.pop(); strip(); });
-  $("clear").addEventListener("click", function () { words = []; strip(); $("say_out").textContent = ""; if (synth) synth.cancel(); });
+  $("clear").addEventListener("click", function () { words = []; strip(); $("say_out").textContent = ""; speakReset(); if (synth) synth.cancel(); });
   $("next_group").addEventListener("click", function () { var k = Object.keys(CATS); group = k[(k.indexOf(group) + 1) % k.length]; tiles(); });
 
   /* big message */

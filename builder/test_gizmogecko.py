@@ -154,6 +154,17 @@ class GizmoGecko(unittest.TestCase):
         self.click("Reset mouse")
         self.assertIn("Left: 0", self.text("#mouseCounts"))
 
+    def test_exercised_tab_is_marked_tested(self):
+        self.click("Mouse")
+        box = self.page.locator("#mousePad").bounding_box()
+        self.page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        self.page.mouse.down()
+        self.page.mouse.up()
+        self.click("Keys")
+        btn = self.page.locator('[data-tab="mouse"]')
+        self.assertEqual(btn.get_attribute("data-tested"), "1")
+        self.assertIn("\u2713", btn.inner_text())
+
     def test_touch_count_and_drawing(self):
         self.open(has_touch=True)
         self.click("Touch")
