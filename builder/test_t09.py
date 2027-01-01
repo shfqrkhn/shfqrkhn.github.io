@@ -206,6 +206,52 @@ class T09PrivacyAndDataGuards(OfflineFiles):
         self.assertEqual(outside, [], "Zero external requests during local CSV paste/import: %r" % outside)
         p.context.close()
 
+    def test_chartchomp_kpi_strip_zero_overflow_normal_and_wide_font(self):
+        # Regression pin for Linux CI font-metric KPI overflow: mobile packs 4 KPI cards in one flex row
+        # while text-xl nowrap value spans exceed flex-shrunk card widths on wider fonts. Never relax over <= 0.
+        p = self.tab(hub=True)
+        p.set_viewport_size({"width": 320, "height": 640})
+        p.goto(ORIGIN + MODES["chartchomp"])
+        self.wait(p, "()=>document.readyState==='complete' && !!document.querySelector('h1')")
+        p.locator("button:visible", has_text="Import CSV").first.click()
+        p.wait_for_selector("[data-drop=csv]", state="visible")
+        p.click("text=Paste CSV text instead")
+        p.fill("#csv-paste", "date,weight_kg,steps,mood\n2026-01-01,80.5,9000,ok\n2026-01-02,80.1,,ok\n2026-01-03,79.9,12000,good\n")
+        p.click("#csv-paste-go")
+        p.wait_for_selector("text=Pasted data.csv")
+        p.wait_for_selector("#import-more label")
+        if not p.locator("#import-unit").input_value():
+            p.fill("#import-unit", "kg")
+        p.check("#import-more input[type=checkbox]")
+        p.locator("button", has_text="Import").last.click()
+        p.wait_for_selector('text=Type the unit for the column "steps"')
+        p.fill("[aria-label='Unit for steps']", "steps")
+        p.locator("button", has_text="Import").last.click()
+        self.wait(p, "()=>!!window.__tsImp")
+        self.wait(p, "()=>{const k=document.querySelector('header.ts-kpis'); return !!(k && k.innerText.includes('12000.0'));}")
+        # Synchronous layout flush via scrollWidth read (no fixed sleep needed).
+        over_320 = p.evaluate("()=>document.documentElement.scrollWidth - innerWidth")
+        self.assertLessEqual(over_320, 0, "KPI strip overflows horizontally at 320px width: %dpx" % over_320)
+
+        p.set_viewport_size({"width": 390, "height": 844})
+        over_390_stress = p.evaluate("""()=>{
+            const st = document.createElement('style');
+            st.textContent = 'header.ts-kpis, header.ts-kpis * { font-family: "Consolas", "DejaVu Sans Mono", monospace !important; letter-spacing: 0.05em !important; }';
+            document.head.appendChild(st);
+            return document.documentElement.scrollWidth - innerWidth;
+        }""")
+        self.assertLessEqual(over_390_stress, 0,
+                             "KPI strip overflows horizontally at 390px under wider font metrics: %dpx" % over_390_stress)
+        last_w = p.evaluate("""()=>{
+            const kpis = document.querySelector('header.ts-kpis');
+            const kids = document.querySelectorAll('header.ts-kpis > .ts-kpi');
+            const last = kids[kids.length - 1];
+            return {lastW: last.getBoundingClientRect().width, boxW: kpis.clientWidth};
+        }""")
+        self.assertGreaterEqual(last_w["lastW"], last_w["boxW"] * 0.8,
+                                "Full-width Visible window summary row should stay wide: %r" % last_w)
+        p.context.close()
+
     def test_intelinsight_coordinate_boundaries_and_zero_egress(self):
         p = self.tab(hub=True)
         p.set_viewport_size({"width": 390, "height": 844})
