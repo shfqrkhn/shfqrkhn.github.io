@@ -219,7 +219,66 @@ class T05Landmarks(OfflineFiles):
                 self.assertEqual(bad, [], "Overflowing dialog <pre> without tabindex=0 and label on %s: %r" % (route, bad))
                 q.context.close()
 
-    def test_shared_dialog_plain_buttons_contrast_on_four_pages(self):
+    def test_help_dialog_body_keyboard_scrollable_on_mobile(self):
+        for vw, vh in ((390, 844), (320, 640)):
+            with self.subTest(viewport=(vw, vh)):
+                p = self.tab(hub=True)
+                p.set_viewport_size({"width": vw, "height": vh})
+                p.on("dialog", lambda d: d.accept())
+                p.goto(ORIGIN + HOST)
+                self.wait(p, "()=>{const b=document.getElementById('helpBtn'); return !!(b && b.getClientRects().length);}")
+                p.click("#helpBtn")
+                self.wait(p, "()=>document.getElementById('helpModal').open")
+                st = p.evaluate("""()=>{const el=document.querySelector('#helpModal .dlg-body'),cs=getComputedStyle(el); return {
+                    tabindex: el.getAttribute('tabindex'), role: el.getAttribute('role'),
+                    label: el.getAttribute('aria-label') || '', sh: el.scrollHeight, ch: el.clientHeight, oy: cs.overflowY
+                };}""")
+                self.assertEqual(st["tabindex"], "0", "Help scroll body must be keyboard-focusable on mobile: %r" % st)
+                self.assertTrue(st["label"].strip() and len(st["label"]) <= 60, "Help scroll body needs concise accessible label: %r" % st)
+                self.assertIn(st["oy"], ("auto", "scroll"))
+                self.assertGreater(st["sh"], st["ch"], "Expected Help body to overflow at mobile viewport: %r" % st)
+                p.evaluate("()=>document.querySelector('#helpModal .dlg-body').focus()")
+                self.assertTrue(p.evaluate("()=>document.activeElement === document.querySelector('#helpModal .dlg-body')"))
+                p.keyboard.press("PageDown")
+                self.wait(p, "()=>document.querySelector('#helpModal .dlg-body').scrollTop > 0")
+                p.keyboard.press("Escape")
+                self.wait(p, "()=>!document.getElementById('helpModal').open")
+                self.wait(p, "()=>document.activeElement && document.activeElement.id === 'helpBtn'")
+                p.context.close()
+
+        # Sibling check at 320x640: every overflowing scroll container inside an open dialog across all 8 routes
+        # must be focusable itself or contain a visible enabled focusable control (WCAG 2.1.1 semantics).
+        for route in ALL_ROUTES:
+            with self.subTest(sibling_route=route):
+                q = self.tab(hub=True)
+                q.set_viewport_size({"width": 320, "height": 640})
+                q.on("dialog", lambda d: d.accept())
+                q.goto(ORIGIN + route)
+                self.wait(q, "()=>document.readyState==='complete'")
+                bad = q.evaluate("""()=>{
+                    const out = [];
+                    const ds = [...document.querySelectorAll('dialog')];
+                    for (const d of ds) {
+                        document.querySelectorAll('dialog[open]').forEach(o=>{ if(o!==d) o.close(); });
+                        if (!d.open) d.showModal();
+                        for (const el of d.querySelectorAll('*')) {
+                            const cs = getComputedStyle(el);
+                            const oy = cs.overflowY || cs.overflow;
+                            if ((oy !== 'auto' && oy !== 'scroll') || el.clientHeight === 0 || el.scrollHeight <= el.clientHeight + 1) continue;
+                            const focusableSelf = el.tabIndex >= 0;
+                            const focusables = [...el.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')].filter(f =>
+                                !f.disabled && f.tabIndex >= 0 && f.getAttribute('type') !== 'hidden' && f.getClientRects().length);
+                            if (!focusableSelf && focusables.length === 0) {
+                                out.push((d.id || d.className) + ' -> ' + el.tagName + '.' + el.className);
+                            }
+                        }
+                    }
+                    return out;
+                }""")
+                self.assertEqual(bad, [], "Overflowing dialog scroll region unreachable by keyboard on %s at 320x640: %r" % (route, bad))
+                q.context.close()
+
+    def test_shared_dialog_plain_buttons_contrast_on_three_dialog_pages(self):
         def ratio(fg, bg):
             def lin(v):
                 v = v / 255.0
@@ -596,9 +655,8 @@ class T05ThreatAbuse(OfflineFiles):
         rows = list(csv.reader(io.StringIO(raw_csv)))
         self.assertEqual(len(rows), 1 + len(items), "Replace-import leaves exactly items; embedded CRLF must stay inside one quoted CSV cell")
         self.assertEqual(rows[0][3], "task")
-        decoded_tasks = [r[3] for r in rows[1:]]
-        bad_lead = [t for t in decoded_tasks if re.match(r"^[=+\-@\uff1d\uff0b\uff0d\uff20]", t)]
-        self.assertEqual(bad_lead, [], "No exported CSV cell may start with a spreadsheet formula character")
+        bad_lead = [(ri, ci, t) for ri, r in enumerate(rows[1:]) for ci, t in enumerate(r) if re.match(r"^[=+\-@\t\r\n\uff1d\uff0b\uff0d\uff20]", t)]
+        self.assertEqual(bad_lead, [], "No exported CSV cell in any column may start with a spreadsheet formula character")
 
         # Import that exact exported CSV back: apostrophe guard must unguard losslessly back to original strings
         b = self.tab(hub=True)
