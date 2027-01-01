@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="TickleTodo Tasks: a private, offline to-do list with drawers, due dates and a focus timer.">
 <title>TickleTodo Tasks</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2aYDKyB+W1KmjXh12KoEQGYyy77nOYC+VSrKN/4ZFFc=' 'sha256-7wYmAsCRHVT9cHgDrJEkuP7MWPOFljqiZ2wDAtq6nqo=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-xLSZTNge4ifMITfo39Il26pUZc8Q+hIoMLqDPGn0VtA='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2aYDKyB+W1KmjXh12KoEQGYyy77nOYC+VSrKN/4ZFFc=' 'sha256-7wYmAsCRHVT9cHgDrJEkuP7MWPOFljqiZ2wDAtq6nqo=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-GxrYVW8GBHaqv+QM1XcA0aVA5+ivPqO1pEueG/2AcMw='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="application-version" content="1.5.0">
 <meta name="theme-color" content="#faf8f4">
 <meta name="color-scheme" content="light dark">
@@ -336,14 +336,14 @@ dialog form,.dlg-box{display:flex;flex-direction:column;min-height:0;max-height:
 </head>
 <body>
 <a class="skip" href="#main">Skip</a>
-<div class="topbar"><div class="ph">
+<header class="topbar"><div class="ph">
   <a class="ib" href="../" id="back-to-hub" aria-label="Omnevum home"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
   <svg class="tb aic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14"/><path d="M9 12l2 2l4 -4"/></svg>
   <h1 id="appTitle">TickleTodo Tasks</h1>
   <button type="button" class="ib" id="barAddBtn" aria-label="Add task with details"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5l0 14"/><path d="M5 12l14 0"/></svg></button>
   <button type="button" class="ib" id="helpBtn" aria-label="Help"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></svg></button>
   <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
-</div></div>
+</div></header>
 <div class="shell">
   <aside class="rail" aria-label="Today, quick add and tools">
     <section class="dayline" aria-labelledby="dayName">
@@ -382,8 +382,8 @@ dialog form,.dlg-box{display:flex;flex-direction:column;min-height:0;max-height:
       <p class="hint" id="monthSummary" role="status"></p>
     </section>
     <section id="taskDone" hidden aria-label="Tasks finished on one day">
-      <div class="task-tools"><button class="btn" type="button" id="doneBack" aria-label="Previous day">Back</button>
-        <label class="visually-hidden" for="doneDay">Day finished</label><input class="field" type="date" id="doneDay"><button class="btn" type="button" id="doneNext" aria-label="Next day">Next</button></div>
+      <div class="task-tools"><button class="btn" type="button" id="doneBack">Previous day</button>
+        <label class="visually-hidden" for="doneDay">Day finished</label><input class="field" type="date" id="doneDay"><button class="btn" type="button" id="doneNext">Next day</button></div>
       <p class="hint" id="doneSummary" role="status"></p>
     </section>
     <div class="search">
@@ -518,7 +518,7 @@ dialog form,.dlg-box{display:flex;flex-direction:column;min-height:0;max-height:
   </main>
 </div>
 <div class="foot-wrap">
-  <footer class="site-foot" id="siteFoot">
+  <section class="site-foot" id="siteFoot" aria-label="About and mode links">
     <p><span id="appName">TickleTodo Tasks</span> <span id="appVersion">1.5.0</span></p>
     <p id="contentInfo"></p>
     <p>Tasks stay in this browser. Nothing is sent anywhere.</p>
@@ -534,7 +534,7 @@ dialog form,.dlg-box{display:flex;flex-direction:column;min-height:0;max-height:
       <button class="link" type="button" id="licencesBtn">Licences</button>
       <a href="https://shfqrkhn.github.io/" target="_blank" rel="noopener noreferrer">shfqrkhn.github.io</a>
     </div>
-  </footer>
+  </section>
 </div>
 <div id="srAnnouncer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
 <div class="footbar" id="footbar" role="status" aria-live="polite" hidden></div>
@@ -2639,7 +2639,6 @@ const DoneDepot = (() => {
           const isOpen = collapsed.indexOf(sectionData.name) < 0;
           btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
           btn.setAttribute('aria-controls', body.id);
-          btn.setAttribute('aria-label', shownName + ', ' + sectionData.items.length + (sectionData.items.length === 1 ? ' task' : ' tasks'));
           body.hidden = !isOpen;
           head.appendChild(btn);
           drawer.appendChild(head);

@@ -454,6 +454,39 @@ jobs:
           timeout --kill-after=10 240 python converge/tests/MusingMug/smoke_musingmug_p2.py
           timeout --kill-after=10 300 python converge/tests/MusingMug/test_p10_musingmug.py
           timeout --kill-after=10 300 python converge/tests/NoodleNudge/test_noodlenudge.py --out "${RUNNER_TEMP:-/tmp}/t04_nn_scratch"
+      - name: TickleTodo T05 unit and host browser suites
+        timeout-minutes: 12
+        env:
+          PYTHONUNBUFFERED: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --kill-after=10 270 python -m unittest builder.test_t05
+          timeout --kill-after=10 60 python converge/tests/TickleTodo/smoke_tickletodo_p2.py
+          timeout --kill-after=10 90 python converge/tests/TickleTodo/test_p10_tickletodo.py
+          timeout --kill-after=10 210 python converge/tests/TickleTodo/test_tickletodo.py --out "${RUNNER_TEMP:-/tmp}/t05_tt_scratch"
+          timeout --kill-after=10 30 python converge/tests/test_calendar_export.py
+      - name: RootRoutine and SproutScheduler converge browser suites
+        timeout-minutes: 5
+        env:
+          PYTHONUNBUFFERED: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --kill-after=10 60 python converge/tests/RootRoutine/smoke_rootroutine_p2.py
+          timeout --kill-after=10 90 python converge/tests/RootRoutine/test_p10_rootroutine.py
+          timeout --kill-after=10 90 python converge/tests/SproutScheduler/test_sproutscheduler.py
+      - name: AgendaAnchor and MullMatrix converge browser suites
+        timeout-minutes: 11
+        env:
+          PYTHONUNBUFFERED: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --kill-after=10 60 python converge/tests/MeetingMediator/smoke_minutes.py
+          timeout --kill-after=10 120 python converge/tests/MeetingMediator/test_p10_agendaanchor.py
+          timeout --kill-after=10 360 python converge/tests/MeetingMediator/test_twotab.py
+          timeout --kill-after=10 60 python converge/tests/DecisionDesk/test_p10_mullmatrix.py
   personalize:
     if: github.event_name == 'pull_request' && needs.scope.outputs.run_playwright_extras == 'true'
     needs: [site, scope]
