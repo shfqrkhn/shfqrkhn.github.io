@@ -495,6 +495,32 @@ jobs:
         run: |
           set -euo pipefail
           timeout --kill-after=10 180 python -m unittest builder.test_t06
+      - name: StashSensei budget T07 unit and browser suites
+        timeout-minutes: 7
+        env:
+          PYTHONUNBUFFERED: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --kill-after=10 120 python -m unittest builder.test_t07
+          timeout --kill-after=10 60 python converge/tests/StashSensei/smoke_reconcile.py
+          timeout --kill-after=10 60 python converge/tests/StashSensei/smoke_rollover.py
+          timeout --kill-after=10 30 python converge/tests/StashSensei/test_p10_stashsensei.py
+      - name: StashSensei retirement and planner converge browser suites
+        timeout-minutes: 8
+        env:
+          PYTHONUNBUFFERED: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --kill-after=10 30 python converge/tests/PennyPlanner/smoke_compare_plans.py --shot "${RUNNER_TEMP:-/tmp}/t07_nen_compare.png"
+          timeout --kill-after=10 30 python converge/tests/PennyPlanner/smoke_life_couple_print.py --shot "${RUNNER_TEMP:-/tmp}/t07_nen_life.png"
+          timeout --kill-after=10 30 python converge/tests/PennyPlanner/test_p10_nesteggninja.py
+          timeout --kill-after=10 60 python converge/tests/PennyPlanner/test_planner_lab.py
+          timeout --kill-after=10 30 python converge/tests/PennyPlanner/test_theme_script_safety.py
+          timeout --kill-after=10 40 python converge/tests/PennyPlanner/test_calculators.py
+          timeout --kill-after=10 90 python converge/tests/PennyPlanner/test_pennyplanner.py
+          timeout --kill-after=10 30 python converge/tests/NestEggNinja/test_ageing_costs.py
   personalize:
     if: github.event_name == 'pull_request' && needs.scope.outputs.run_playwright_extras == 'true'
     needs: [site, scope]
