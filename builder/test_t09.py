@@ -5,8 +5,10 @@ filefalcon, gaugegoblin, grumblegoose and intelinsight (all 7 routes are T09-edi
 Synthetic data only; OfflineFiles.tab(hub=True) serves site files on ORIGIN and aborts non-ORIGIN requests.
 Zero fixed sleeps in this module: all condition waits use self.wait or explicit locator waits.
 """
+import ast
 import json
 import re
+import sys
 from pathlib import Path
 
 from builder.browser_harness import ORIGIN, OfflineFiles
@@ -256,11 +258,9 @@ class T09CIWiring(OfflineFiles):
         groups = {
             "TrimTuck T09 unit and converge browser suites": [
                 "builder.test_t09",
-                "converge/tests/TrimTuck/smoke_orient_meta_pdf.py",
                 "converge/tests/TrimTuck/smoke_resize_zip_pages.py",
                 "converge/tests/TrimTuck/smoke_trimtuck.py",
                 "converge/tests/TrimTuck/test_lock.py",
-                "converge/tests/TrimTuck/test_p10_trimtuck.py",
             ],
             "IntelInsight and ChartChomp T09 browser suites": [
                 "converge/tests/IntelInsight/smoke_hash_pdfinfo_places.py",
@@ -273,7 +273,7 @@ class T09CIWiring(OfflineFiles):
             ],
         }
         all_items = [x for items in groups.values() for x in items]
-        self.assertEqual(len(all_items), 13)
+        self.assertEqual(len(all_items), 11)
 
         pt = re.search(r"(?ms)^  page-tests:\n(.*?)(?=^  \w[\w-]*:\n)", wf).group(1)
         self.assertIn("timeout-minutes: 25", pt.split("    steps:")[0], "page-tests job cap stays 25 minutes")
@@ -313,6 +313,50 @@ class T09CIWiring(OfflineFiles):
                 self.assertNotIn("test_t09", line, "Keep test_t09 out of Tests per tool page loops")
         for selftest_only in ("TrimTuck/test_trimtuck.py", "IntelInsight/test_intelinsight.py", "test_engine_properties.py"):
             self.assertNotIn(selftest_only, combined_new, "Already in selftest engine loop; never duplicate: " + selftest_only)
+
+        # CI page-tests installs requirements.txt only (playwright + its deps + stdlib). Two other TrimTuck
+        # scripts need Pillow (PIL) which is not in requirements.txt; never wire them or add unpinned pip installs.
+        for pil_only in ("converge/tests/TrimTuck/smoke_orient_meta_pdf.py", "converge/tests/TrimTuck/test_p10_trimtuck.py"):
+            self.assertNotIn(pil_only, pt, "Pillow-dependent script must stay out of stdlib-only page-tests: " + pil_only)
+            self.assertTrue((ROOT / pil_only).is_file(), "Local-only suite file must remain present unmodified: " + pil_only)
+
+        # AST import closure of every wired converge script and its local converge/tests helper modules:
+        # allow stdlib, playwright (and its dependency closure names), and local .py helpers under converge/tests.
+        allowed_roots = set(sys.stdlib_module_names) | {
+            "playwright", "pyee", "greenlet", "typing_extensions",
+        }
+
+        def local_imports_of(py_path, seen_files):
+            real = py_path.resolve()
+            if real in seen_files:
+                return set()
+            seen_files.add(real)
+            found = set()
+            tree = ast.parse(py_path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                names = []
+                if isinstance(node, ast.Import):
+                    names = [a.name.split(".")[0] for a in node.names]
+                elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+                    names = [node.module.split(".")[0]]
+                for nm in names:
+                    if nm in allowed_roots:
+                        continue
+                    cands = [ROOT / "converge" / "tests" / (nm + ".py"), ROOT / "builder" / (nm + ".py")]
+                    helper = next((c for c in cands if c.is_file()), None)
+                    if helper is not None:
+                        found |= local_imports_of(helper, seen_files)
+                    else:
+                        found.add(nm)
+            return found
+
+        for item in all_items:
+            if not item.startswith("converge/tests/"):
+                continue
+            bad_imports = local_imports_of(ROOT / item, set())
+            self.assertEqual(bad_imports, set(),
+                             "Wired script (or its helper) imports module(s) absent from page-tests CI Python (requirements.txt = playwright only): "
+                             + item + " -> " + repr(sorted(bad_imports)))
 
 
 if __name__ == "__main__":
