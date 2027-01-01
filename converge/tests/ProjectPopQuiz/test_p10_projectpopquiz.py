@@ -37,30 +37,30 @@ def open_quiz(page):
         + ")"
     )
     page.goto(URL)
-    page.wait_for_selector("#readyList li", timeout=8000)
+    page.wait_for_function("() => document.querySelectorAll('#readyList li').length === 8 && ((document.getElementById('readySuggest') || {textContent:''}).textContent.indexOf('Weakest now:') === 0)", timeout=8000)
 
 
 def test_projectpopquiz_baseline(page):
     open_quiz(page)
-    assert page.locator("#readyList li").count() == 8
+    assert page.locator("#readyList li").count() == 8, "ready count: " + str(page.locator("#readyList li").count())
     suggestion = page.inner_text("#readySuggest")
-    assert suggestion.startswith("Weakest now:")
+    assert suggestion.startswith("Weakest now:"), "unexpected readySuggest: " + suggestion
     page.select_option("#dailyCap", "10")
-    page.wait_for_timeout(150)
-    assert page.evaluate("localStorage.getItem('pmquiz.dailycap')") == "10"
+    page.wait_for_function("() => localStorage.getItem('pmquiz.dailycap') === '10'")
+    assert page.evaluate("localStorage.getItem('pmquiz.dailycap')") == "10", "dailycap not persisted: " + str(page.evaluate("localStorage.getItem('pmquiz.dailycap')"))
     page.reload()
-    page.wait_for_selector("#readyList li")
-    assert page.input_value("#dailyCap") == "10"
+    page.wait_for_function("() => !!document.getElementById('dailyCap') && document.getElementById('dailyCap').value === '10'")
+    assert page.input_value("#dailyCap") == "10", "dailyCap input after reload: " + page.input_value("#dailyCap")
     page.evaluate("day => localStorage.setItem('pmquiz.reviewday', JSON.stringify({d: day, n: 10}))", local_day())
     page.reload()
-    page.wait_for_selector("#readyList li")
-    assert "10 reviewed today, 0 left" in page.inner_text("#forecastStatus")
+    page.wait_for_function("() => (document.getElementById('forecastStatus') || {textContent:''}).textContent.indexOf('10 reviewed today, 0 left') >= 0")
+    assert "10 reviewed today, 0 left" in page.inner_text("#forecastStatus"), "forecastStatus: " + page.inner_text("#forecastStatus")
     page.click("#startReviewBtn")
-    page.wait_for_timeout(500)
-    assert "Daily cap of 10 reached" in page.inner_text("body")
+    page.wait_for_function("() => document.body.innerText.indexOf('Daily cap of 10 reached') >= 0")
+    assert "Daily cap of 10 reached" in page.inner_text("body"), "daily cap notice missing after startReview"
     before = page.evaluate("localStorage.getItem('pmquiz.reviewlog')")
     page.evaluate("() => { const box = document.getElementById('importText') || document.querySelector('textarea'); if (box) box.value = 'broken::'; }")
-    assert page.evaluate("localStorage.getItem('pmquiz.reviewlog')") == before
+    assert page.evaluate("localStorage.getItem('pmquiz.reviewlog')") == before, "reviewlog changed on unrelated edit"
     fits(page)
 
 
@@ -76,10 +76,10 @@ def test_projectpopquiz_2(page):
         const committed = [1,2,3,4].map(g => PMQ_API.fsrs.scheduleCard(Object.assign({}, card), g, now, retention).intervalDays);
         return {preview, committed, card};
     }""")
-    assert compared["preview"] == compared["committed"]
-    assert compared["preview"] and len(compared["preview"]) == 4
+    assert compared["preview"] == compared["committed"], str(compared)
+    assert compared["preview"] and len(compared["preview"]) == 4, str(compared["preview"])
     after = page.evaluate("JSON.stringify(localStorage.getItem('pmquiz.reviewlog'))")
-    assert before == after
+    assert before == after, "previewGrades mutated reviewlog"
     fits(page)
 
 
@@ -89,11 +89,11 @@ def test_projectpopquiz_3(page):
       {questionText:'Line one\\nLine two', choices:['A','B'], correctAnswer:0, explanation:'Keep\\nboth'}
     ])""")
     lines = rows.split("\n")
-    assert lines[:3] == ["#separator:tab", "#html:false", "#columns:question\tanswer\texplanation"]
+    assert lines[:3] == ["#separator:tab", "#html:false", "#columns:question\tanswer\texplanation"], str(lines[:3])
     parsed = list(csv.reader(io.StringIO("\n".join(lines[3:])), delimiter="\t"))
-    assert parsed and all(len(row) == 3 for row in parsed)
-    assert any("Line one" in row[0] for row in parsed)
-    assert any("Keep" in row[2] for row in parsed)
+    assert parsed and all(len(row) == 3 for row in parsed), str(parsed)
+    assert any("Line one" in row[0] for row in parsed), str(parsed)
+    assert any("Keep" in row[2] for row in parsed), str(parsed)
     fits(page)
 
 
@@ -103,11 +103,11 @@ def test_projectpopquiz_4(page):
     page.reload()
     page.wait_for_selector("#readyList li")
     notes = page.evaluate("() => PMQ_API.loadQuestionNotes()")
-    assert notes.get("q-one") == "alpha" and notes.get("q-two") == "beta"
+    assert notes.get("q-one") == "alpha" and notes.get("q-two") == "beta", str(notes)
     page.evaluate("() => PMQ_API.saveQuestionNote('q-one', '')")
     notes = page.evaluate("() => PMQ_API.loadQuestionNotes()")
-    assert "q-one" not in notes or not notes.get("q-one")
-    assert notes.get("q-two") == "beta"
+    assert "q-one" not in notes or not notes.get("q-one"), str(notes)
+    assert notes.get("q-two") == "beta", str(notes)
     fits(page)
 
 
@@ -118,12 +118,12 @@ def test_projectpopquiz_notes_in_export(page):
     with page.expect_download() as got:
         page.evaluate("() => document.getElementById('exportLogBtn').click()")
     env = json.loads(Path(got.value.path()).read_text(encoding="utf-8"))
-    assert env["data"]["notes"] == {"q-one": "alpha", "q-two": "beta"}
+    assert env["data"]["notes"] == {"q-one": "alpha", "q-two": "beta"}, str(env["data"].get("notes"))
     page.evaluate("() => { localStorage.removeItem('pmquiz.notes'); PMQ_API.saveQuestionNote('q-two', 'newer'); }")
     env["data"]["notes"]["bad"] = 7
     page.set_input_files("#importLog", files=[{"name": "log.json", "mimeType": "application/json", "buffer": json.dumps(env).encode()}])
     page.wait_for_function("() => document.getElementById('logStatus').textContent.startsWith('Imported')")
-    assert page.evaluate("() => PMQ_API.loadQuestionNotes()") == {"q-one": "alpha", "q-two": "newer"}
+    assert page.evaluate("() => PMQ_API.loadQuestionNotes()") == {"q-one": "alpha", "q-two": "newer"}, str(page.evaluate("() => PMQ_API.loadQuestionNotes()"))
     fits(page)
 
 
