@@ -161,6 +161,64 @@ class T05Landmarks(OfflineFiles):
                     self.assertEqual(st, {"ci": 1, "h1h": True}, "Tab %d on %s landmarks: %r" % (i, key, st))
                 p.context.close()
 
+    def test_lic_dialog_pre_regions_keyboard_scrollable(self):
+        p = self.tab(hub=True)
+        p.on("dialog", lambda d: d.accept())
+        p.goto(ORIGIN + MODES["rootroutine"])
+        self.wait(p, "()=>!!document.getElementById('lic-open')")
+        p.click("#lic-open")
+        self.wait(p, "()=>document.getElementById('lic').open")
+        st = p.evaluate("""()=>[...document.querySelectorAll('#lic pre')].map(el=>({
+            tabindex: el.getAttribute('tabindex'),
+            role: el.getAttribute('role'),
+            label: el.getAttribute('aria-label') || '',
+            sh: el.scrollHeight, ch: el.clientHeight,
+        }))""")
+        self.assertGreaterEqual(len(st), 2, "Expected licence <pre> blocks inside RootRoutine #lic: %r" % st)
+        for i, item in enumerate(st):
+            self.assertEqual(item["tabindex"], "0", "Licence <pre> #%d must be keyboard-focusable: %r" % (i, item))
+            self.assertTrue(item["label"].strip() and len(item["label"]) <= 60, "Licence <pre> needs concise aria-label: %r" % item)
+            self.assertGreater(item["sh"], item["ch"], "Licence <pre> expected to be a scroll region: %r" % item)
+
+        # Real keyboard focus, Tab order to second <pre>, PageDown scrolling on both
+        p.evaluate("()=>document.querySelector('#lic pre').focus()")
+        self.assertTrue(p.evaluate("()=>document.activeElement === document.querySelector('#lic pre')"))
+        p.keyboard.press("PageDown")
+        self.wait(p, "()=>document.querySelector('#lic pre').scrollTop > 0")
+        p.keyboard.press("Tab")
+        second_active = p.evaluate("()=>[...document.querySelectorAll('#lic pre')][1] === document.activeElement")
+        self.assertTrue(second_active, "Tab from first licence <pre> must reach second licence <pre>: active=%s" % p.evaluate("()=>document.activeElement.tagName + '.' + document.activeElement.className"))
+        p.keyboard.press("PageDown")
+        self.wait(p, "()=>document.querySelectorAll('#lic pre')[1].scrollTop > 0")
+
+        p.keyboard.press("Escape")
+        self.wait(p, "()=>!document.getElementById('lic').open")
+        self.wait(p, "()=>document.activeElement && document.activeElement.id === 'lic-open'")
+        p.context.close()
+
+        # Sibling sweep: any overflowing <pre> inside a <dialog> on other T05 routes must also be focusable
+        for route in ALL_ROUTES:
+            if route == MODES["rootroutine"]:
+                continue
+            with self.subTest(sibling_route=route):
+                q = self.tab(hub=True)
+                q.on("dialog", lambda d: d.accept())
+                q.goto(ORIGIN + route)
+                self.wait(q, "()=>document.readyState==='complete'")
+                bad = q.evaluate("""()=>{
+                    const out = [];
+                    for (const el of document.querySelectorAll('dialog pre')) {
+                        const cs = getComputedStyle(el);
+                        const scrollable = (cs.overflowY === 'auto' || cs.overflowY === 'scroll' || cs.overflow === 'auto' || cs.overflow === 'scroll') && el.scrollHeight > el.clientHeight + 1;
+                        if (scrollable && (el.getAttribute('tabindex') !== '0' || !(el.getAttribute('aria-label') || el.getAttribute('aria-labelledby')))) {
+                            out.push(el.outerHTML.slice(0, 80));
+                        }
+                    }
+                    return out;
+                }""")
+                self.assertEqual(bad, [], "Overflowing dialog <pre> without tabindex=0 and label on %s: %r" % (route, bad))
+                q.context.close()
+
     def test_shared_dialog_plain_buttons_contrast_on_four_pages(self):
         def ratio(fg, bg):
             def lin(v):
