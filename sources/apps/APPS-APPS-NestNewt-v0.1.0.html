@@ -36,12 +36,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 <!-- App rules: one file; no network unless the app needs it; no personal data; home link first; short words plus icons; offline only where it suits the app.
      Keep the home link pointing one folder up (the first link below). The site build rewrites it for the deeper folder. -->
 <div class="wrap narrow">
-  <div class="ph">
+  <header class="ph">
     <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
     <h1>NestNewt</h1>
     <button class="ib" id="export" type="button" aria-label="Save a copy" title="Save a copy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button>
     <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
-  </div>
+  </header>
   <main id="main" tabindex="-1" class="page">
     <p class="note">Home and garden notes. Saved on this device only, and not encrypted.</p>
     <nav class="modes" aria-label="Parts">
@@ -86,7 +86,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       </form>
       <ul class="list" id="things-list"></ul>
       <h3>Recall Rascal</h3>
-      <p class="note">Check official recall sites for a make or model. This is not an automatic alert: nothing is checked until you tap the button or open a link, and the words go to that site only then.</p>
+      <p class="note">Check official recall sites for a make or model. This is not an automatic alert: nothing is sent until you tap the button or open a link. The button sends only your brand or product words to saferproducts.gov; your model number stays here on this device to match results. Opening a search link puts both fields into that link's address.</p>
       <div class="fields">
         <label>Brand or product <input id="rMake" type="text" maxlength="200"></label>
         <label>Recall model number <input id="rModel" type="text" maxlength="200"></label>
@@ -280,6 +280,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   var recallAsk = 0;
   function recallShow(rows, model) {
     var out = $("rFound"); out.textContent = "";
+    rows = rows.filter(function (r) { return r && typeof r === "object"; });
     if (!rows.length) { out.appendChild(el("p", "No US recall title has those words. That does not mean there is no recall.")); return; }
     out.appendChild(el("p", rows.length + " US recalls have those words in the title, newest first. Read the notice before deciding.", "note"));
     var list = el("ul", null, "list");
@@ -302,7 +303,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     out.textContent = ""; out.appendChild(el("p", "Asking saferproducts.gov..."));
     fetch("https://www.saferproducts.gov/RestWebServices/Recall?format=json&RecallTitle=" + encodeURIComponent(make.toWellFormed ? make.toWellFormed() : make), { credentials: "omit", referrerPolicy: "no-referrer" })
       .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
-      .then(function (rows) { if (mine === recallAsk) recallShow(rows, model); })
+      .then(function (rows) { if (!Array.isArray(rows)) throw new Error("reply"); if (mine === recallAsk) recallShow(rows, model); })
       .catch(function () { if (mine === recallAsk) { out.textContent = ""; out.appendChild(el("p", "The US list could not be reached. Use the search links, or try again.")); } });
   }
   function paintRecall() {
@@ -343,12 +344,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     if (list === "things") items.sort(by("warranty"));
     var shown = q ? items.filter(function (i) { return find.some(function (f) { return i[f].toLowerCase().indexOf(q) >= 0; }); }) : items;
     box.textContent = "";
-    shown.forEach(function (item) {
+    shown.forEach(function (item, rowIdx) {
       var li = el("li"), row = el("div", null, "row"), name = item[LISTS[list].fields[0][0]];
       describe(list, item, li);
-      if (list === "jobs") row.appendChild(button("Done", "Done: " + name, function () { markDone(item); }));
+      if (list === "jobs") row.appendChild(button("Done", "Done: " + name, function () { markDone(item, rowIdx); }));
       row.appendChild(button("Change", "Change: " + name, function () { startEditing(list, item); }));
-      row.appendChild(button("Delete", "Delete: " + name, function () { remove(list, item); }));
+      row.appendChild(button("Delete", "Delete: " + name, function () { remove(list, item, rowIdx); }));
       if (list === "things") row.appendChild(button("Recalls", "Check recalls for " + name, function () {
         $("rMake").value = item.name; $("rModel").value = item.model; paintRecall(); $("rMake").focus();
       }));
@@ -357,20 +358,24 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     if (list === "jobs") { var od = items.filter(function (i) { return i.due < today(); }).length; $("jobsProgress").textContent = items.length ? items.length + (items.length === 1 ? " job, " : " jobs, ") + od + " overdue." : "No jobs yet."; }
     if (!shown.length) box.appendChild(el("li", items.length ? "Nothing matches." : "Nothing here yet.", "note"));
   }
-  function markDone(item) {
+  function markDone(item, rowIdx) {
     var now = today(); item.last = now; item.due = nextDue(now, item.every, item.unit);
     if (editing.jobs === item) stopEditing("jobs");
     var result = save(); if (result === "stale") return;
     paintList("jobs");
+    var dbs = $("jobs-list").querySelectorAll('button[aria-label^="Done: "]');
+    (dbs[Math.min(rowIdx || 0, dbs.length - 1)] || $("jobs-name")).focus();
     if (result === "ok") say("Done. Next due " + item.due + ".");
   }
-  function remove(list, item) {
+  function remove(list, item, rowIdx) {
     if (!confirm("Delete this entry?")) return;
     var at = data[list].indexOf(item); if (at < 0) return;
     data[list].splice(at, 1);
     if (editing[list] === item) stopEditing(list);
     var result = save(); if (result === "stale") return;
     paintList(list);
+    var box = $(list + "-list"), dbs = box.querySelectorAll('button[aria-label^="Delete: "]');
+    (dbs[Math.min(rowIdx || 0, dbs.length - 1)] || input(list, LISTS[list].fields[0][0])).focus();
     if (result === "ok") say("Deleted.");
   }
   function paint() { KINDS.forEach(paintList); }
@@ -422,7 +427,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { say(""); show(b.getAttribute("data-tab")); }); });
   KINDS.forEach(function (k) {
     $(k + "-form").addEventListener("submit", function (e) { e.preventDefault(); submit(k); });
-    $(k + "-cancel").addEventListener("click", function () { stopEditing(k); say(""); });
+    $(k + "-cancel").addEventListener("click", function () { stopEditing(k); say(""); input(k, LISTS[k].fields[0][0]).focus(); });
     if (LISTS[k].find) $(k + "-find").addEventListener("input", function () { paintList(k); });
   });
   ["rMake", "rModel"].forEach(function (id) { $(id).addEventListener("input", paintRecall); });

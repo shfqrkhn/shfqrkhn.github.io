@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M7Hxr3mNccn+BJjupjMtsLz2jM3E3xblHM45YpNuWvc='; style-src 'sha256-T3Kb9KFuPsl8yFh4ZLsPUFSu5ilxpMP0zqIL4Ix1dGo='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M7Hxr3mNccn+BJjupjMtsLz2jM3E3xblHM45YpNuWvc='; style-src 'sha256-WSdgPqAk4oyW2j0R1yl6K18WRU2wAItwj0zEP+VMzvI='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Pantry dates, kitchen measures, seasons, dinner timing and labels, kept on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -25,6 +25,8 @@ select,textarea,input[type=text],input[type=number],input[type=date],input[type=
 .list b{display:block}
 .flag{display:block;font-weight:700}
 .note{color:var(--mut);font-size:.9rem}
+.fields label.tick{flex-direction:row;align-items:center;gap:var(--s2);min-height:44px;min-width:44px;cursor:pointer;font-weight:400}
+.fields label.tick input[type=checkbox]{width:24px;height:24px;min-width:24px;max-width:24px;min-height:24px;max-height:24px;margin:0;accent-color:var(--acc);flex:none}
 summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 #result{font-size:1.2rem;font-weight:700;min-height:1.5em}
 #sheet{display:flex;flex-wrap:wrap;gap:var(--s3);margin:var(--s3) 0}
@@ -45,12 +47,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 <!-- App rules: one file; no network unless the app needs it; no personal data; home link first; short words plus icons; offline only where it suits the app.
      Keep the home link pointing one folder up (the first link below). The site build rewrites it for the deeper folder. -->
 <div class="wrap narrow">
-  <div class="ph">
+  <header class="ph">
     <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
     <h1>PantryPanda</h1>
     <button class="ib" id="export" type="button" aria-label="Save a copy" title="Save a copy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button>
     <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
-  </div>
+  </header>
   <main id="main" tabindex="-1" class="page">
     <p class="note noprint">A kitchen helper. Saved on this device only.</p>
     <nav class="modes" aria-label="Parts">
@@ -405,10 +407,11 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   $("keep-food").addEventListener("change", paintKeeping);
 
   // ----- dinner -----
-  function serveAt(now) {   // today's serving time; more than an hour gone means tomorrow's
+  function serveAt(now) {   // today's serving time by wall clock; more than an hour gone means tomorrow's
     var h = data.dinner.serve.split(":"), t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +h[0], +h[1]);
-    if (t - now > 23 * 3600000) t.setDate(t.getDate() - 1);   // just missed, on the other side of midnight
-    else if (now - t > 3600000) t.setDate(t.getDate() + 1);
+    var nowW = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds(), serveW = (+h[0]) * 3600 + (+h[1]) * 60;
+    if (serveW - nowW > 23 * 3600) t.setDate(t.getDate() - 1);   // just missed yesterday on the other side of midnight (wall clock, DST-safe)
+    else if (nowW - serveW > 3600) t.setDate(t.getDate() + 1);
     return t;
   }
   function clockText(t, now) {

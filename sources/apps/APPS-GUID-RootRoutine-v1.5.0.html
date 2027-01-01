@@ -171,10 +171,10 @@ td.n,th.n{text-align:right}
 }
 
 /* Footer */
-footer{border-top:1px solid var(--rule);padding:var(--s6) var(--s4) var(--s12);font-family:var(--sans);font-size:var(--t-label);color:var(--muted)}
-footer .in{max-width:72rem;margin:0 auto;display:flex;flex-wrap:wrap;gap:var(--s2) var(--s6);align-items:center}
-footer p{margin:0;max-width:none}
-footer .linkbtn,footer a{color:var(--ink);display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
+.rr-foot{border-top:1px solid var(--rule);padding:var(--s6) var(--s4) var(--s12);font-family:var(--sans);font-size:var(--t-label);color:var(--muted)}
+.rr-foot .in{max-width:72rem;margin:0 auto;display:flex;flex-wrap:wrap;gap:var(--s2) var(--s6);align-items:center}
+.rr-foot p{margin:0;max-width:none}
+.rr-foot .linkbtn,.rr-foot a{color:var(--ink);display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
 
 /* Dialogs */
 dialog{width:min(40rem,calc(100% - 2rem));max-height:calc(100dvh - 2rem);padding:var(--s6);border:1px solid var(--line);border-radius:var(--r-panel);background:var(--surface);color:var(--ink);font-family:var(--sans);font-size:var(--t-label);line-height:1.5;overflow:auto}
@@ -219,7 +219,7 @@ dialog pre{white-space:pre-wrap;font-family:var(--sans);font-size:var(--t-label)
 @media print{
   html[data-theme]{--bg:#FFFFFF;--surface:#FFFFFF;--ink:#000000;--muted:#333333;--line:#666666;--rule:#999999;--accent:var(--accent-light);--accent-ink:var(--accent-on-light);--warning:#000000;--danger:#000000;--success:#000000;--focus:#000000;color-scheme:light}
   html,body{background:var(--p-paper)!important;color:var(--p-ink)!important;font-size:var(--fp-105);line-height:1.4}
-  .omn-bar,.toc,.skip,footer .linkbtn,dialog,.ext,#status,.rail-note,details summary{display:none!important}
+  .omn-bar,.toc,.skip,.rr-foot .linkbtn,dialog,.ext,#status,.rail-note,details summary{display:none!important}
   details{display:block}
   .page{display:block;max-width:none;padding:0}
   section{margin-top:9pt}
@@ -258,8 +258,8 @@ dialog pre{white-space:pre-wrap;font-family:var(--sans);font-size:var(--t-label)
   .steps p{font-size:var(--fp-95)}
   a{text-decoration:none}
   details>:not(summary){content-visibility:visible}
-  footer{border-top:1px solid var(--p-rule);padding:6pt 0 0;font-size:var(--fp-9);color:var(--p-ink)}
-  footer .in{max-width:none}
+  .rr-foot{border-top:1px solid var(--p-rule);padding:6pt 0 0;font-size:var(--fp-9);color:var(--p-ink)}
+  .rr-foot .in{max-width:none}
   .tag{border-color:var(--p-ink);color:var(--p-ink)}
   .est{color:var(--p-ink)}
   .dek,.close,.layer-head h3 span,figcaption p{color:var(--p-ink)}
@@ -527,7 +527,7 @@ main details{overflow-x:auto;max-width:calc(100vw - 32px)}
   </main>
 </div>
 
-<footer>
+<section class="rr-foot" aria-label="Version and sources">
   <div class="in">
     <p>Version 1.5.0</p>
     <p id="content-ver">Content 1.2.0, 2026-12-10</p>
@@ -537,7 +537,7 @@ main details{overflow-x:auto;max-width:calc(100vw - 32px)}
     <a href="#top">Top</a>
     <a href="https://shfqrkhn.github.io/" target="_blank" rel="noopener noreferrer">Source</a>
   </div>
-</footer>
+</section>
 
 <dialog id="help" aria-labelledby="help-h">
   <h2 id="help-h"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-help"/></svg>Help</h2>

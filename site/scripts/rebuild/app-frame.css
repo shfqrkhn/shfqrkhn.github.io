@@ -124,6 +124,12 @@ html[data-omn-reduce-motion] *::after {
   gap: 8px;
   margin-top: 12px;
 }
+.omn-about-actions button:where(:not(.danger)),
+.omn-factory-reset button:where(:not(.danger)) {
+  background: var(--card, var(--surface, #fff));
+  color: var(--fg, var(--ink, var(--text, #1a1a1a)));
+  border: 1px solid var(--line, var(--rule, #888));
+}
 .omn-about-actions .danger,
 .omn-factory-reset .danger {
   color: var(--omn-frame-on-danger, #fff);
