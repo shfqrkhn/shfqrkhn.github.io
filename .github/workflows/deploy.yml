@@ -583,6 +583,19 @@ jobs:
           timeout --kill-after=10 15 python converge/tests/DebtDial/test_amortization_oracle.py
           timeout --kill-after=10 30 python converge/tests/ProjectPopQuiz/smoke_projectpopquiz_p2.py
           timeout --kill-after=10 30 python converge/tests/ProjectPopQuiz/smoke_text_import_retention.py
+      - name: Library T27-T35 browser and converge suites
+        timeout-minutes: 5
+        env:
+          PYTHONUNBUFFERED: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --kill-after=10 90 python -m unittest builder.test_library_t27_t35
+          timeout --kill-after=10 20 python converge/tests/SpoonSpool/smoke_spoonspool.py
+          timeout --kill-after=10 30 python converge/tests/SpoonSpool/smoke_spoonspool_p2.py
+          timeout --kill-after=10 20 python converge/tests/SpoonSpool/test_dough.py
+          timeout --kill-after=10 20 python converge/tests/PlaylistProf/smoke_playlistprof_p2.py
+          timeout --kill-after=10 30 python converge/tests/PlaylistProf/test_p10_playlistprof.py
   personalize:
     if: github.event_name == 'pull_request' && needs.scope.outputs.run_playwright_extras == 'true'
     needs: [site, scope]
