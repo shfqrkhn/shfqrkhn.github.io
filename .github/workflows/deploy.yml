@@ -569,6 +569,20 @@ jobs:
           timeout --kill-after=10 45 python converge/tests/RiffReady/smoke_riffready_p2.py
           timeout --kill-after=10 45 python converge/tests/RiffReady/test_p10_riffready.py
           timeout --kill-after=10 45 python converge/tests/RiffReady/test_riffready_tuner_chords.py
+      - name: Courses T11-T26 browser and converge suites
+        timeout-minutes: 6
+        env:
+          PYTHONUNBUFFERED: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --kill-after=10 90 python -m unittest builder.test_courses_t11_t26
+          timeout --kill-after=10 60 python converge/tests/KD/test_p10_courses.py
+          timeout --kill-after=10 30 python converge/tests/KD-App/smoke_kd_grades.py
+          timeout --kill-after=10 30 python converge/tests/KD-App/smoke_kd_p2.py
+          timeout --kill-after=10 15 python converge/tests/DebtDial/test_amortization_oracle.py
+          timeout --kill-after=10 30 python converge/tests/ProjectPopQuiz/smoke_projectpopquiz_p2.py
+          timeout --kill-after=10 30 python converge/tests/ProjectPopQuiz/smoke_text_import_retention.py
   personalize:
     if: github.event_name == 'pull_request' && needs.scope.outputs.run_playwright_extras == 'true'
     needs: [site, scope]
