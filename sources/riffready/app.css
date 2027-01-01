@@ -95,3 +95,4 @@ h1,h2,h3{font-family:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,seri
 #tn-show{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.25rem;min-height:3rem;margin:var(--s2) 0}
 #tn-link,#tx-name{width:100%;padding:0 var(--s2)}
 .big{font-size:1.4rem;font-weight:700;margin:var(--s2) 0}
+:root[data-look=charcoal] .voice-chip[data-voice="0"],:root[data-look=black] .voice-chip[data-voice="0"]{color:#60a5fa !important;border-color:#60a5fa !important}:root[data-look=charcoal] .voice-chip[data-voice="1"],:root[data-look=black] .voice-chip[data-voice="1"]{color:#fb923c !important;border-color:#fb923c !important}:root[data-look=charcoal] .voice-chip[data-voice="2"],:root[data-look=black] .voice-chip[data-voice="2"]{color:#4ade80 !important;border-color:#4ade80 !important}:root[data-look=charcoal] .voice-chip[data-voice="3"],:root[data-look=black] .voice-chip[data-voice="3"]{color:#c084fc !important;border-color:#c084fc !important}

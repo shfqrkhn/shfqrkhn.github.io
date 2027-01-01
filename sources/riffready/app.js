@@ -462,7 +462,7 @@
         var btn = document.createElement("button");
         btn.type = "button";
         btn.textContent = names[i] + o;
-        btn.setAttribute("aria-label", names[i] + " octave " + o);
+        btn.setAttribute("aria-label", btn.textContent + " (" + names[i] + " octave " + o + ")");
         (function (m) {
           btn.addEventListener("click", function () { playTone(noteFreq(m), 0.8); });
         })(midi);

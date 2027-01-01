@@ -223,8 +223,8 @@ def main() -> int:
         <button type="button" class="btn" id="btn-stop" disabled>Stop</button>
         <label class="ctl" for="speed"><span>Speed <output id="speed-value">100%</output></span> <input type="range" id="speed" min="25" max="200" value="100" disabled></label>
       </div>
-      <div class="card score-wrap">
-        <div id="score" class="score" aria-label="Score"></div>
+      <div class="card score-wrap" tabindex="0" role="region" aria-label="Musical score">
+        <div id="score" class="score" role="group" aria-label="Score"></div>
       </div>
       <details class="card" id="reference">
         <summary>Fretboard, scales and chords</summary>
@@ -445,6 +445,7 @@ def main() -> int:
       </details>
     </section>
   </main>
+  <section aria-label="Related tools and notices">
   <p class="modes"><a class="link" href="../riffready-music-practice/tuneturtle/">TuneTurtle ear training</a></p>
   <details class="card notices" id="notices">
     <summary>Third-party notices</summary>
@@ -456,6 +457,7 @@ def main() -> int:
       <li>Chord shapes from chords-db (tombatossals/chords-db, commit df06fa7b425c): MIT License. Copyright (c) 2016 David Rubert. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</li>
     </ul>
   </details>
+  </section>
 </div>
 <script type="application/json" id="rr-vendor">{vend}</script>
 <script type="application/json" id="rr-chords">{chords}</script>
