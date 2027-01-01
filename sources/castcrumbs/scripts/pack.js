@@ -1,7 +1,9 @@
 'use strict';
 /* Turns a corpus object into the page's two data parts, in the container format src/logic.js reads.
-   corpus: {built, targetCast, people:{qid:{name,image?}}, titles:[{kind,q,name,year,lang,imdb,links,
-   cast:[{q,role}], seasons?:[{n,cast:[{q,role}],eps:[{n,name,cast:[{q,role}]}]}]}]}
+   corpus: {built, targetCast,
+     people:{qid:{name,image?}}, // image: plain Wikimedia filename or 'tm:<relpath>'
+     titles:[{kind,q,name,year,lang,imdb?,links,image?, // image: plain filename, 'logo:<filename>', or 'tm:<relpath>'
+       cast:[{q,role}], seasons?:[{n,cast:[{q,role}],eps:[{n,name,cast:[{q,role}]}]}]}]}
    No dependencies; the same corpus always packs to the same bytes. */
 const zlib = require('node:zlib');
 
@@ -16,7 +18,15 @@ const streams = list => Buffer.concat(list.flatMap(b => { const len = []; uvarin
 const esc = s => String(s).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/\r/g, '\\r').replace(/\0/g, '\\0');
 const lines = arr => arr.map(esc).join('\n');
 const deltas = arr => arr.map((v, i) => i ? v - arr[i - 1] : v);
-const imagePath = file => encodeURIComponent(file) + '?width=200';
+
+/* Keep raw 'tm:' and 'logo:' prefixes unencoded; encode only Wikimedia filenames. */
+const imagePath = (file, width = 200, allowLogo = false) => {
+  if (!file) return '';
+  if (file.startsWith('tm:')) return file;
+  if (file.startsWith('logo:')) return 'logo:' + encodeURIComponent(file.slice(5)) + '?width=' + width;
+  if (allowLogo && /\.svg$/i.test(file)) return 'logo:' + encodeURIComponent(file) + '?width=' + width;
+  return encodeURIComponent(file) + '?width=' + width;
+};
 
 function brotli(buf) {
   return zlib.brotliCompressSync(buf, { params: {
@@ -94,10 +104,22 @@ function pack(corpus) {
 
   const images = ids => {
     const where = [], what = [];
-    ids.forEach((q, i) => { const img = corpus.people[q].image; if (img) { where.push(i); what.push(imagePath(img)); } });
+    ids.forEach((q, i) => {
+      const img = corpus.people[q].image;
+      if (img) {
+        const p = imagePath(img, 200, false);
+        if (p) { where.push(i); what.push(p); }
+      }
+    });
     return { where, what };
   };
   const coreImg = images(coreIds), extraImg = images(extraIds);
+  titles.forEach((t, i) => {
+    if (t.image) {
+      const p = imagePath(t.image, 300, true);
+      if (p) { coreImg.where.push(coreIds.length + i); coreImg.what.push(p); }
+    }
+  });
   const imdbEx = [], imdbText = [];
   const imdbNum = titles.map((t, i) => {
     const m = /^tt(\d+)$/.exec(t.imdb || ''), n = m ? Number(m[1]) : 0;
@@ -129,4 +151,4 @@ function pack(corpus) {
   return { core, episodes };
 }
 
-module.exports = { pack };
+module.exports = { pack, imagePath };

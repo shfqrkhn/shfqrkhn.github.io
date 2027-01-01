@@ -10,12 +10,13 @@ Offline lookup of who is in a film or show, season by season, with a graph of th
 - `tests/js/` run with `node --test sources/castcrumbs/tests/js/*.test.js`.
 
 ## Notes
-- Works offline. Photos load from Wikimedia Commons when online (Wikimedia sees those requests); offline or on failure an initials tile stands in. The CSP allows images from `commons.wikimedia.org`, `upload.wikimedia.org` and `thumb.wikimedia.org` (where Commons redirects thumbnails).
+- Works offline. Photos and title images load from Wikimedia Commons or TVmaze when online (those hosts see those requests); offline or on failure, a portrait or typographic poster tile stands in. The CSP allows Commons image hosts and `static.tvmaze.com`.
 - Dynamic markup goes through DOMPurify (`@@DOMPURIFY@@`) and `DOMParser`, never raw `innerHTML`.
 - Storage: `cc-recent` (last opened titles, by Wikidata id) and `cc-look` (look choice).
-- Credits: titles and cast are from Wikidata (CC0); each photo has its own licence on Wikimedia Commons.
+- Credits and data terms: the base titles and cast are from Wikidata (CC0), queried through QLever. Selected recent TV show and cast entries are from the [TVmaze API](https://www.tvmaze.com/api) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); this snapshot merges them with Wikidata data. See [`DATA-NOTICE.md`](DATA-NOTICE.md). Wikimedia Commons image files retain their own author and licence; this page links rather than bundles those image files. The JSON export carries source links and a short change notice.
 - Limits of the data: Wikidata keeps no billing order (credits naming a character come first, then the best-known actor), names characters for only some credits, and lists few casts for many titles.
-- Refresh: `node sources/castcrumbs/scripts/collect.js` (delete `.cache/` first), then `build_page.py` and `builder/build.py`. A workflow does this every month; when the data changed it fails on purpose and attaches the new files to the run for a normal pull request. It pushes and publishes nothing.
+- 2027-01-01 snapshot: `13,857 / 66,958` titles have an image path (20.7%): `6,263` Wikimedia image paths, `2,327` Wikimedia logos, and `5,267` TVmaze images. Some Wikidata `P18` values are representative images rather than posters, so the UI describes them as artwork and shows typographic fallbacks when no image is recorded.
+- Refresh: `node sources/castcrumbs/scripts/collect.js` (delete `.cache/` first), then `build_page.py` and `builder/build.py`. It fetches Wikidata through QLever and selected TVmaze show/cast data, caching both in `.cache/`. TVmaze lookups are rate-limited below the documented public API limit; the default cap is 450 show cast requests per run, configurable with `CASTCRUMBS_TVMAZE_CAST_LIMIT`. A cold collection run took 9m52s on 2027-01-01. The monthly workflow attaches changed files for a normal pull request; it does not push or publish.
 
 ## Deep links
 

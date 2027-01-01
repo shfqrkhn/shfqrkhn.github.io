@@ -1,8 +1,18 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const zlib = require('node:zlib');
-const L = require('../../src/logic.js');
-const { pack } = require('../../scripts/pack.js');
+
+const logicPath = [
+  process.env.CASTCRUMBS_LOGIC,
+  path.resolve(__dirname, '../../src/logic.js'),
+  path.resolve(process.cwd(), 'sources/castcrumbs/src/logic.js'),
+  path.resolve(process.cwd(), 'shfqrkhn.github.io-main/sources/castcrumbs/src/logic.js'),
+].filter(Boolean).find(p => fs.existsSync(p));
+assert.ok(logicPath, 'Could not locate logic.js; set CASTCRUMBS_LOGIC');
+const L = require(logicPath);
+const { pack, imagePath } = require('../../scripts/pack.js');
 
 const corpus = {
   built: '2026-12-29', targetCast: 3,
@@ -60,4 +70,45 @@ test('episodes round-trip, with a guest who is in no core cast', () => {
 
 test('packing is deterministic', () => {
   assert.deepEqual(pack(corpus), pack(JSON.parse(JSON.stringify(corpus))));
+});
+
+test('title posters pack into allPaths[P + i] preserving plain, logo:, and tm: formats', () => {
+  const rich = {
+    built: '2027-01-01', targetCast: 3,
+    people: {
+      10: { name: 'Ann', image: 'Ann Q.jpg' },
+      20: { name: 'Bri', image: 'tm:medium_portrait/329/823278.jpg' },
+      30: { name: 'Guest', image: 'tm:medium_portrait/1/2.jpg' },
+    },
+    titles: [
+      { kind: 0, q: 100, name: 'Plain Poster', year: 2020, lang: 'en', imdb: 'tt0000100', links: 10, image: 'My Poster.jpg', cast: [{ q: 10, role: 'A' }] },
+      { kind: 0, q: 200, name: 'Explicit Logo SVG', year: 2021, lang: 'en', imdb: 'tt0000200', links: 9, image: 'logo:Show Logo.svg', cast: [{ q: 10, role: 'A' }] },
+      { kind: 0, q: 300, name: 'Explicit Logo PNG', year: 2022, lang: 'en', imdb: 'tt0000300', links: 8, image: 'logo:Show Logo.png', cast: [{ q: 10, role: 'A' }] },
+      { kind: 0, q: 400, name: 'Bare SVG Auto Logo', year: 2023, lang: 'en', imdb: '', links: 7, image: 'Wordmark File.SVG', cast: [{ q: 20, role: 'B' }] },
+      { kind: 1, q: 500, name: 'Neuromancer', year: 2027, lang: 'en', imdb: 'tt31512174', links: 9, image: 'tm:medium_portrait/633/1584736.jpg', cast: [{ q: 10, role: 'Case' }, { q: 20, role: 'Molly Millions' }],
+        seasons: [{ n: 1, cast: [{ q: 10, role: 'Case' }], eps: [{ n: 1, name: 'Chiba', cast: [{ q: 30, role: 'Wage' }] }] }] },
+      { kind: 0, q: 600, name: 'No Poster', year: 2024, lang: 'en', imdb: '', links: 1, cast: [{ q: 10, role: 'A' }] },
+    ],
+  };
+  const out = pack(rich);
+  const D = L.unpackV5Core(...open(out.core));
+  const byName = Object.fromEntries(D.titles.map(t => [t[2], t]));
+  assert.equal(byName['Plain Poster'][8], 'My%20Poster.jpg?width=300');
+  assert.equal(byName['Explicit Logo SVG'][8], 'logo:Show%20Logo.svg?width=300');
+  assert.equal(byName['Explicit Logo PNG'][8], 'logo:Show%20Logo.png?width=300');
+  assert.equal(byName['Bare SVG Auto Logo'][8], 'logo:Wordmark%20File.SVG?width=300');
+  assert.equal(byName['Bare SVG Auto Logo'][5], 0, 'missing imdb packs as 0');
+  assert.equal(byName['Neuromancer'][8], 'tm:medium_portrait/633/1584736.jpg');
+  assert.equal(byName['No Poster'][8], 0);
+  assert.equal(D.people.find(p => p[1] === 'Ann')[2], 'Ann%20Q.jpg?width=200');
+  assert.equal(D.people.find(p => p[1] === 'Bri')[2], 'tm:medium_portrait/329/823278.jpg');
+
+  const idx = L.buildIndexes(D);
+  L.addEpisodes(D, idx, L.unpackV5Ep(...open(out.episodes), D.meta.nRoles));
+  assert.equal(D.people.find(p => p[1] === 'Guest')[2], 'tm:medium_portrait/1/2.jpg');
+
+  assert.equal(imagePath('tm:medium_portrait/1/2.jpg', 300, true), 'tm:medium_portrait/1/2.jpg');
+  assert.equal(imagePath('logo:A B.svg', 300, true), 'logo:A%20B.svg?width=300');
+  assert.equal(imagePath('A B.svg', 300, true), 'logo:A%20B.svg?width=300');
+  assert.equal(imagePath('A B.svg', 200, false), 'A%20B.svg?width=200');
 });

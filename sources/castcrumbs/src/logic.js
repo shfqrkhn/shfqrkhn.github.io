@@ -474,6 +474,22 @@ ${seed.disclaimer}
 `;
 };
 
+L.addExportMetadata = function(data){
+  return {
+    ...data,
+    exportMetadata: {
+      schema: 1,
+      built: data && data.meta ? data.meta.built : null,
+      sources: [
+        { name: 'Wikidata structured data', url: 'https://www.wikidata.org/wiki/Wikidata:Licensing', license: 'CC0' },
+        { name: 'TVmaze public API', url: 'https://www.tvmaze.com/api', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' },
+        { name: 'Wikimedia Commons media', url: 'https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia', license: 'varies by file; see each Commons file page' },
+      ],
+      changes: 'Selected recent TVmaze show and cast records were filtered, matched, merged with Wikidata data, and repacked into this snapshot.',
+    },
+  };
+};
+
 /* Hash routes. parseRoute is pure: numbers must be plain digits and inside the corpus, else the route falls back to Watch. */
 L.parseRoute = (h, nTitles, nPeople) => {
   const [v, x, y] = String(h||'').replace(/^#\/?/, '').split('/');

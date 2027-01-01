@@ -278,6 +278,220 @@ class CastCrumbsT03(T03Base):
         self.assertTrue(chip_res["activeSame"], "Season chip click/Enter must keep focus on the selected chip")
 
 
+    def test_csp_attribution_and_watch_poster_fallbacks(self):
+        p = self.page("#/watch")
+        p.wait_for_function("() => document.querySelectorAll('#grid .card button.face').length > 0")
+        info = p.evaluate("""() => {
+            const cspEl = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+            const csp = cspEl ? cspEl.getAttribute('content') || '' : '';
+            const credits = (document.getElementById('about-credits') || {}).innerText || '';
+            const cards = [...document.querySelectorAll('#grid .card button.face')];
+            const badImgs = [...document.querySelectorAll('#grid img')].filter(el => el.complete && el.naturalWidth === 0).length;
+            const plainFaceTiles = document.querySelectorAll('#grid .face-tile').length;
+            const posterTiles = [...document.querySelectorAll('#grid .poster-tile')];
+            const validTiles = posterTiles.filter(el =>
+                el.hasAttribute('data-tint') &&
+                !!el.querySelector('.poster-pill') &&
+                !!el.querySelector('.poster-name') &&
+                /^Movie|TV$/.test((el.querySelector('.poster-pill').textContent || '').trim())
+            ).length;
+            return {
+                csp,
+                credits,
+                cards: cards.length,
+                imgs: document.querySelectorAll('#grid img').length,
+                badImgs,
+                plainFaceTiles,
+                posterTiles: posterTiles.length,
+                validTiles,
+            };
+        }""")
+        for host in (
+            "https://commons.wikimedia.org",
+            "https://upload.wikimedia.org",
+            "https://thumb.wikimedia.org",
+            "https://static.tvmaze.com",
+        ):
+            self.assertIn(host, info["csp"], "CSP img-src missing " + host)
+        for credit in ("Wikidata", "CC0", "Wikimedia Commons", "TVmaze", "CC BY-SA 4.0"):
+            self.assertIn(credit, info["credits"], "#about-credits missing " + credit)
+        self.assertGreater(info["cards"], 0)
+        self.assertEqual(info["badImgs"], 0, "Broken <img> must be replaced by fallback tile")
+        self.assertEqual(info["plainFaceTiles"], 0, "Title cards must use .poster-tile, not .face-tile")
+        self.assertEqual(info["validTiles"], info["posterTiles"])
+        self.assertEqual(info["imgs"] + info["posterTiles"], info["cards"])
+
+    def test_soft_fail_already_failed_and_async_images_keep_row_box(self):
+        settle_js = """() => {
+            if (document.querySelectorAll('#main img[data-soft-fail]').length > 0) return null;
+            const imgs = [...document.querySelectorAll('#main img')];
+            const broken = imgs.filter(el => el.complete && el.naturalWidth === 0).length;
+            const pendingVisible = imgs.filter(el => el.getBoundingClientRect().top < window.innerHeight && el.naturalWidth === 0).length;
+            if (broken > 0 || pendingVisible > 0) return null;
+            const tiles = [...document.querySelectorAll('.row .face-tile, .row .poster-tile')];
+            const bad = tiles.map(el => {
+                const r = el.getBoundingClientRect();
+                const inline = el.getAttribute('style') || '';
+                return {
+                    cls: el.className,
+                    w: Math.round(r.width * 100) / 100,
+                    h: Math.round(r.height * 100) / 100,
+                    inline,
+                };
+            }).filter(x => x.w !== 48 || x.h !== 48 || x.inline.includes('2/3'));
+            return { total: tiles.length, bad, broken };
+        }"""
+
+        p = self.page("#/people")
+        p.wait_for_function("() => document.querySelectorAll('#grid .card button.face').length > 0")
+        p.wait_for_function(
+            "() => document.querySelectorAll('#grid img[data-soft-fail]').length === 0 && [...document.querySelectorAll('#grid img')].every(el => el.naturalWidth > 0 || el.getBoundingClientRect().top >= window.innerHeight)"
+        )
+        p.evaluate("() => { document.querySelector('#grid .card button.face').click(); }")
+        p.wait_for_function("() => !!document.getElementById('titles') && !!document.getElementById('shared')")
+        person_rows = p.wait_for_function(settle_js).json_value()
+        self.assertGreater(person_rows["total"], 0)
+        self.assertEqual(person_rows["bad"], [], "Row fallback tiles must be exact 48x48 with no 2/3 inline style")
+        self.assertEqual(person_rows["broken"], 0)
+
+        for route, ready in (
+            ("#/graph", "() => document.querySelectorAll('#gnames .row').length > 0"),
+            ("#/overlap/0/1", "() => !!document.getElementById('ores')"),
+            ("#/title/0", "() => !!document.getElementById('list')"),
+        ):
+            p.evaluate("r => { location.hash = r; }", route)
+            p.wait_for_function(ready)
+            res = p.wait_for_function(settle_js).json_value()
+            self.assertEqual(res["bad"], [], "Row tile size mismatch on " + route)
+            self.assertEqual(res["broken"], 0, "Unreplaced broken img on " + route)
+
+    def test_wire_contract_logo_portrait_and_photo_credit_styles(self):
+        p = self.page("#/people")
+        p.wait_for_function("() => document.querySelectorAll('#grid .card button.face').length > 0")
+        probe = p.evaluate("""() => {
+            const img = document.createElement('img');
+            img.className = 'poster-logo';
+            const card = document.createElement('article');
+            card.className = 'card';
+            card.style.position = 'absolute';
+            card.style.left = '-9999px';
+            card.style.width = '160px';
+            const portrait = document.createElement('img');
+            card.appendChild(portrait);
+            card.appendChild(img);
+            document.getElementById('main').appendChild(card);
+            const ps = getComputedStyle(portrait);
+            const ls = getComputedStyle(img);
+            const chip = document.createElement('span');
+            chip.className = 'chip';
+            card.appendChild(chip);
+            const out = {
+                portraitFit: ps.objectFit,
+                portraitPos: ps.objectPosition,
+                logoFit: ls.objectFit,
+                logoPad: ls.paddingTop,
+                logoBg: ls.backgroundColor,
+                chipBg: getComputedStyle(chip).backgroundColor,
+            };
+            card.remove();
+            return out;
+        }""")
+        self.assertEqual(probe["portraitFit"], "cover")
+        self.assertEqual(probe["portraitPos"], "50% 20%")
+        self.assertEqual(probe["logoFit"], "contain")
+        self.assertEqual(probe["logoPad"], "12px")
+        self.assertEqual(probe["logoBg"], probe["chipBg"])
+
+        # Confirm Photo credit link resolves properly on a person page that has a Wikimedia image
+        p.evaluate("() => { document.querySelector('#grid .card button.face').click(); }")
+        p.wait_for_function("() => !!document.getElementById('titles')")
+        credit_href = p.evaluate("""() => {
+            const a = [...document.querySelectorAll('.links a')].find(el => el.textContent.trim() === 'Photo credit');
+            return a ? a.getAttribute('href') : null;
+        }""")
+        if credit_href is not None:
+            self.assertTrue(
+                credit_href.startswith("https://commons.wikimedia.org/wiki/File:") or credit_href == "https://www.tvmaze.com/",
+                "Unexpected Photo credit href: " + str(credit_href),
+            )
+
+    def test_four_looks_viewports_and_graph_contrast(self):
+        p = self.page("#/watch")
+        p.wait_for_function("() => document.querySelectorAll('#grid .card button.face').length > 0")
+        errors = []
+        p.on("pageerror", lambda err: errors.append("pageerror: " + str(err)))
+        p.on("console", lambda msg: errors.append("csp: " + msg.text) if "Content Security Policy" in msg.text else None)
+
+        ratio_js = """() => {
+            const parse = c => {
+                const s = String(c);
+                let m = s.match(/rgba?\\((\\d+(?:\\.\\d+)?),\\s*(\\d+(?:\\.\\d+)?),\\s*(\\d+(?:\\.\\d+)?)/);
+                if (m) return [+m[1], +m[2], +m[3]];
+                m = s.match(/color\\(srgb\\s+([\\d.]+)\\s+([\\d.]+)\\s+([\\d.]+)/);
+                if (m) return [+m[1] * 255, +m[2] * 255, +m[3] * 255];
+                return null;
+            };
+            const lum = rgb => {
+                const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+                return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+            };
+            const cr = (a, b) => {
+                const l1 = lum(a), l2 = lum(b);
+                return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+            };
+            const overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
+            const out = { overflow, minPoster: 99, checkedPoster: 0, minSvg: 99, checkedSvg: 0, ringVisible: true };
+            for (const el of document.querySelectorAll('.poster-tile')) {
+                const bg = parse(getComputedStyle(el).backgroundColor);
+                for (const t of el.querySelectorAll('.poster-name, .poster-year, .poster-pill')) {
+                    const tb = t.classList.contains('poster-pill') ? parse(getComputedStyle(t).backgroundColor) : bg;
+                    const fg = parse(getComputedStyle(t).color);
+                    if (fg && tb) {
+                        out.checkedPoster++;
+                        out.minPoster = Math.min(out.minPoster, cr(fg, tb));
+                    }
+                }
+            }
+            const svg = document.getElementById('svg');
+            if (svg) {
+                const sb = parse(getComputedStyle(svg).backgroundColor);
+                const ring = svg.querySelector('.ring');
+                if (ring) {
+                    const rs = parse(getComputedStyle(ring).stroke);
+                    out.ringVisible = !!(rs && sb && (Math.abs(rs[0] - sb[0]) > 1 || Math.abs(rs[1] - sb[1]) > 1 || Math.abs(rs[2] - sb[2]) > 1));
+                }
+                for (const t of svg.querySelectorAll('text')) {
+                    const fg = parse(getComputedStyle(t).fill);
+                    if (fg && sb) {
+                        out.checkedSvg++;
+                        out.minSvg = Math.min(out.minSvg, cr(fg, sb));
+                    }
+                }
+            }
+            return out;
+        }"""
+
+        for look in ("paper", "charcoal", "black", "ink"):
+            p.evaluate("l => { document.documentElement.setAttribute('data-look', l); }", look)
+            for w in (320, 390, 1280):
+                p.set_viewport_size({"width": w, "height": 844})
+                for route, ready in (
+                    ("#/watch", "() => document.querySelectorAll('#grid .card').length > 0"),
+                    ("#/graph", "() => document.querySelectorAll('#svg text').length > 0"),
+                ):
+                    p.evaluate("r => { location.hash = r; }", route)
+                    p.wait_for_function(ready)
+                    m = p.evaluate(ratio_js)
+                    self.assertFalse(m["overflow"], f"Horizontal overflow on {look} {w}px {route}")
+                    if route == "#/watch":
+                        self.assertGreater(m["checkedPoster"], 0, f"No .poster-tile color pairs parsed on {look} {w}px")
+                        self.assertGreaterEqual(m["minPoster"], 4.5, f"Low .poster-tile contrast on {look} {w}px: {m}")
+                    else:
+                        self.assertTrue(m["ringVisible"], f"SVG ring invisible on {look} {w}px")
+                        self.assertGreater(m["checkedSvg"], 0, f"No #svg text color pairs parsed on {look} {w}px")
+                        self.assertGreaterEqual(m["minSvg"], 4.5, f"Low SVG text contrast on {look} {w}px: {m}")
+        self.assertEqual(errors, [])
+
 class T03PlatformAndLandmarks(T03Base):
     def test_landmarks_clean_on_all_three_t03_pages(self):
         cases = [(MM_PATH, "#focus"), (CC_PATH, "#/watch"), (RR_PATH, "")]
