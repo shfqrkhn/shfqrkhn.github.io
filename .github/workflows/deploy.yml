@@ -521,6 +521,17 @@ jobs:
           timeout --kill-after=10 40 python converge/tests/PennyPlanner/test_calculators.py
           timeout --kill-after=10 90 python converge/tests/PennyPlanner/test_pennyplanner.py
           timeout --kill-after=10 30 python converge/tests/NestEggNinja/test_ageing_costs.py
+      - name: DiceDigest T08 browser and converge suites
+        timeout-minutes: 6
+        env:
+          PYTHONUNBUFFERED: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --kill-after=10 120 python -m unittest builder.test_t08
+          timeout --kill-after=10 45 python converge/tests/DiceDigest/smoke_dicedigest.py
+          timeout --kill-after=10 60 python converge/tests/DiceDigest/smoke_dicedigest_p2.py
+          timeout --kill-after=10 45 python converge/tests/DiceDigest/test_p10_dicedigest.py
   personalize:
     if: github.event_name == 'pull_request' && needs.scope.outputs.run_playwright_extras == 'true'
     needs: [site, scope]

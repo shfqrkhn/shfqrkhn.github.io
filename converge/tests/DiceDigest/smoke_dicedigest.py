@@ -1,5 +1,6 @@
 """Smoke for DiceDigest 14.7.0: the game picker and the per-game score pad, on the built page at phone width."""
 import pathlib
+import tempfile
 from playwright.sync_api import sync_playwright
 
 here = pathlib.Path(__file__).resolve().parent
@@ -46,18 +47,18 @@ with sync_playwright() as p:
     cells.nth(1).fill("3")
     pad.locator("text=Add row").click()
     pad.locator("tbody tr").nth(1).locator("td input").nth(1).fill("9")
-    st = pad.locator("[role=status]").inner_text()
+    st = pad.locator("[role=status]:not(#tallyMsg)").inner_text()
     print("status:", st)
     assert st == "Leading: Player 2 with 12.", st
     pg.reload()
     pg.wait_for_selector(".pad")
-    st2 = pg.locator(".pad [role=status]").inner_text()
+    st2 = pg.locator(".pad [role=status]:not(#tallyMsg)").inner_text()
     print("after reload:", st2)
     assert st2 == st
     over = pg.evaluate("document.documentElement.scrollWidth - innerWidth")
     print("overflow:", over)
     assert over <= 0, over
-    pg.locator(".pad").screenshot(path=str(here / "dicedigest-scorepad.png"))
+    pg.locator(".pad").screenshot(path=str(pathlib.Path(tempfile.gettempdir()) / "dicedigest-scorepad.png"))
     browser.close()
 print("errors:", errors)
 assert not errors
