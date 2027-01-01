@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0WV4HkYhSSRMSTRyX4e5ictl/PWEhNfCb+lbtJEHfmo='; style-src 'sha256-rjES8mDxvmbG867RiCM4vDZyuuWeir/Rxe8CfpQkroo='; img-src data:; media-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JquuK8sJhG1IH1rveas6XRenGuqZIz/GpDsQOSPUjT0='; style-src 'sha256-rjES8mDxvmbG867RiCM4vDZyuuWeir/Rxe8CfpQkroo='; img-src data:; media-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Family stories that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -56,12 +56,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 <!-- App rules: one file; no network unless the app needs it; no personal data; home link first; short words plus icons; offline only where it suits the app.
      Keep the home link pointing one folder up (the first link below). The site build rewrites it for the deeper folder. -->
 <div class="wrap narrow">
-  <div class="ph">
+  <header class="ph">
     <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
     <h1>MemoirMarmot</h1>
     <button class="ib" id="export" type="button" aria-label="Save a locked copy" title="Save a locked copy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button>
     <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
-  </div>
+  </header>
   <main id="main" tabindex="-1" class="page">
     <p class="note">Family stories, kept apart from any journal. Saved on this device only, and not locked here: only the saved copy has a password. Voices and photos are personal: ask before you record or add someone.</p>
     <nav class="modes" aria-label="Parts">
@@ -634,7 +634,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   function player(m, label) {
     var box = el("div", null, "rec"), a = el("audio"), x = el("button", "Delete recording", "btn");
     a.controls = true; a.preload = "metadata"; a.src = m.data; a.setAttribute("aria-label", label);
-    x.type = "button"; x.addEventListener("click", function () { if (confirm("Delete this recording?")) dropItems([m]); });
+    x.type = "button"; x.addEventListener("click", function () { if (!confirm("Delete this recording?")) return; var rk = m.for === "daily" ? "daily" : m.for + " " + m.key; dropItems([m]).then(function () { if (!x.isConnected) { var bs = all("[data-rec]").filter(function (b) { return b.dataset.rec === rk && b.offsetParent !== null; }); if (bs[0]) bs[0].focus(); } }); });
     box.appendChild(a); box.appendChild(x); return box;
   }
   function recordButton(kind, key, text, aria, start) {
@@ -647,7 +647,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     all("#questions .rec-slot").forEach(function (slot) {
       var key = slot.dataset.key, q = QUESTIONS[key.split("/")[1]]; slot.textContent = "";
       var bar = el("div", null, "rec");
-      bar.appendChild(recordButton("answer", key, "Record voice", "Record an answer to: " + q, function () { record("answer", key, person(key.split("/")[0]).name, 1); }));
+      bar.appendChild(recordButton("answer", key, "Record voice", "Record voice for question: " + q, function () { record("answer", key, person(key.split("/")[0]).name, 1); }));
       slot.appendChild(bar);
       notes("answer", key).forEach(function (m) { slot.appendChild(player(m, "Spoken answer to: " + q)); });
     });
@@ -656,7 +656,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     var slot = $("dailyRec"), list = $("dailyVoices"); slot.textContent = ""; list.textContent = "";
     var who = live && live.kind === "daily" ? live.who : $("dailyWho").value.trim();
     var key = live && live.kind === "daily" ? live.key : shownDay + " " + who;
-    slot.appendChild(recordButton("daily", key, "Record voice", "Record a spoken answer", function () {
+    slot.appendChild(recordButton("daily", key, "Record voice", "Record voice: question of the day", function () {
       var name = $("dailyWho").value.trim();
       if (!name) { say("Say who is answering first."); $("dailyWho").focus(); return; }
       record("daily", shownDay + " " + name, name, 1);
@@ -678,12 +678,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       var li = el("li", null, "face"), text = el("div"), bar = el("div", null, "rec"), pic = photo(f);
       if (pic) li.appendChild(pic);
       text.appendChild(el("b", f.name)); text.appendChild(el("div", f.note, "note")); li.appendChild(text);
-      var show = button("Show large", function () { viewing = f.id; paintViewer(); $("viewNext").focus(); }, "Show " + f.name + " large");
+      var show = button("Show large", function () { viewing = f.id; paintViewer(); $("viewNext").focus(); }, "Show large: " + f.name);
       show.id = "show-" + f.id; li.appendChild(show);
       var tel = button("Phone", function () { changePhone(f); }, "Phone number for " + f.name);
       tel.id = "phone-" + f.id; li.appendChild(tel);
       li.appendChild(button("Delete", function () { if (confirm("Delete this face and its voice notes?")) dropItems(notes("face", f.id).concat([f])).then(function () { $("faceName").focus(); }); }, "Delete " + f.name));
-      bar.appendChild(recordButton("face", f.id, "Record voice note", "Record a voice note for " + f.name, function () { record("face", f.id, f.name, MAX_NOTES); }));
+      bar.appendChild(recordButton("face", f.id, "Record voice note", "Record voice note for " + f.name, function () { record("face", f.id, f.name, MAX_NOTES); }));
       li.appendChild(bar);
       notes("face", f.id).forEach(function (m, i) { var p = player(m, "Voice note " + (i + 1) + " for " + f.name); p.className = "rec"; li.appendChild(p); });
       box.appendChild(li);

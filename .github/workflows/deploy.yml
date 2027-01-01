@@ -443,6 +443,17 @@ jobs:
           python sources/mellowmuffle/tests/run_tests.py --file site/apps/mellowmuffle-radio/index.html
           python converge/tests/MellowMuffle/test_p10_mellowmuffle.py
           python converge/tests/MellowMuffle/smoke_mellowmuffle_p2.py
+      - name: MusingMug and T04 browser suites
+        timeout-minutes: 12
+        env:
+          PYTHONUNBUFFERED: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m unittest builder.test_musing_t04
+          timeout --kill-after=10 240 python converge/tests/MusingMug/smoke_musingmug_p2.py
+          timeout --kill-after=10 300 python converge/tests/MusingMug/test_p10_musingmug.py
+          timeout --kill-after=10 300 python converge/tests/NoodleNudge/test_noodlenudge.py --out "${RUNNER_TEMP:-/tmp}/t04_nn_scratch"
   personalize:
     if: github.event_name == 'pull_request' && needs.scope.outputs.run_playwright_extras == 'true'
     needs: [site, scope]
