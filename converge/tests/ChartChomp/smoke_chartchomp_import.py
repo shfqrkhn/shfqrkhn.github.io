@@ -1,6 +1,7 @@
 """Smoke for ChartChomp 1.7.0 import: paste CSV text, drop a file, and import extra value columns as their own series.
 Runs on the built page at phone width."""
 import pathlib
+import tempfile
 from playwright.sync_api import sync_playwright
 
 here = pathlib.Path(__file__).resolve().parent
@@ -57,7 +58,7 @@ with sync_playwright() as p:
     assert imp["name"] == "Pasted data" and imp["n"] == 5, imp
     pg.wait_for_timeout(500)
     over = pg.evaluate("document.documentElement.scrollWidth-innerWidth")
-    pg.screenshot(path=str(here / "chartchomp-import.png"))
+    pg.screenshot(path=str(pathlib.Path(tempfile.gettempdir()) / "chartchomp-import.png"))
     print("overflow:", over, "errors:", errors)
     assert over <= 0 and not errors
     browser.close()
