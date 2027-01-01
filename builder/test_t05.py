@@ -5,6 +5,7 @@ unless explicitly mocked in-test). Synthetic data only; zero real external reque
 """
 import json
 import re
+import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -486,10 +487,21 @@ class T05ThreatAbuse(OfflineFiles):
                     + json.dumps(expect_reason) + ")>=0;}")
             self.wait(p, cond)
             return
-        if p.evaluate("()=>{const b=document.getElementById('confirmReplaceBtn'); return !!(b && b.offsetParent!==null);}"):
-            p.click("#confirmReplaceBtn")
-        if expect_text is not None:
-            self.wait(p, "()=>document.body.innerText.includes(" + json.dumps(expect_text) + ")")
+        # FileReader.onload opens the replace dialog asynchronously after set_input_files returns;
+        # click Replace atomically when visible and wait for both dialog closed and committed text.
+        self.assertIsNotNone(expect_text, "Non-refused import helper requires expect_text terminal oracle")
+        deadline = time.monotonic() + 8
+        cond = """target => {
+            const b = document.getElementById('confirmReplaceBtn');
+            if (b && b.offsetParent !== null) b.click();
+            return document.body.innerText.includes(target) && !(b && b.offsetParent !== null);
+        }"""
+        while True:
+            if p.evaluate(cond, expect_text):
+                return
+            if time.monotonic() > deadline:
+                self.fail("Import did not commit expected text within 8s: " + p.locator("body").inner_text()[:180])
+            p.wait_for_timeout(50)
 
     def test_stride_task_xss_csv_formula_and_ics_injection(self):
         p = self.tab(hub=True)
