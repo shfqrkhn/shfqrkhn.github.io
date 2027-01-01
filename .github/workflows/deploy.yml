@@ -532,6 +532,33 @@ jobs:
           timeout --kill-after=10 45 python converge/tests/DiceDigest/smoke_dicedigest.py
           timeout --kill-after=10 60 python converge/tests/DiceDigest/smoke_dicedigest_p2.py
           timeout --kill-after=10 45 python converge/tests/DiceDigest/test_p10_dicedigest.py
+      - name: TrimTuck T09 unit and converge browser suites
+        timeout-minutes: 6
+        env:
+          PYTHONUNBUFFERED: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --kill-after=10 120 python -m unittest builder.test_t09
+          timeout --kill-after=10 30 python converge/tests/TrimTuck/smoke_orient_meta_pdf.py
+          timeout --kill-after=10 30 python converge/tests/TrimTuck/smoke_resize_zip_pages.py
+          timeout --kill-after=10 30 python converge/tests/TrimTuck/smoke_trimtuck.py
+          timeout --kill-after=10 30 python converge/tests/TrimTuck/test_lock.py
+          timeout --kill-after=10 30 python converge/tests/TrimTuck/test_p10_trimtuck.py
+      - name: IntelInsight and ChartChomp T09 browser suites
+        timeout-minutes: 5
+        env:
+          PYTHONUNBUFFERED: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --kill-after=10 30 python converge/tests/IntelInsight/smoke_hash_pdfinfo_places.py
+          timeout --kill-after=10 30 python converge/tests/IntelInsight/smoke_indicators_exif.py
+          timeout --kill-after=10 30 python converge/tests/IntelInsight/smoke_intelinsight.py
+          timeout --kill-after=10 30 python converge/tests/IntelInsight/test_p10_intelinsight.py
+          timeout --kill-after=10 30 python converge/tests/ChartChomp/smoke_chartchomp_import.py
+          timeout --kill-after=10 30 python converge/tests/ChartChomp/smoke_chomp_p2.py
+          timeout --kill-after=10 30 python converge/tests/ChartChomp/test_p10_chartchomp.py
   personalize:
     if: github.event_name == 'pull_request' && needs.scope.outputs.run_playwright_extras == 'true'
     needs: [site, scope]

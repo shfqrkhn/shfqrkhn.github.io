@@ -1,7 +1,7 @@
 """Smoke for ChartChomp 1.7.0 chart options: trend line and projection, log scale, bar and step styles,
 SVG export, export of all datasets (and import of that file), and reading a large CSV with progress and Cancel.
 Runs on the built page at phone width."""
-import json, pathlib, sys, xml.etree.ElementTree as ET
+import json, pathlib, sys, tempfile, xml.etree.ElementTree as ET
 from playwright.sync_api import sync_playwright
 
 here = pathlib.Path(__file__).resolve().parent
@@ -88,7 +88,7 @@ with sync_playwright() as p:
         pg.select_option("#cc-y2", "weight")
         pg.wait_for_timeout(300)
         ok("second axis drawn", pg.evaluate("[...document.querySelectorAll('.u-series')].some(e=>e.textContent.includes('weight'))"))
-    pg.screenshot(path=str(here / "chartchomp-p2.png"), full_page=False)
+    pg.screenshot(path=str(pathlib.Path(tempfile.gettempdir()) / "chartchomp-p2.png"), full_page=False)
 
     # SVG export.
     if pg.locator("#cc-svg").is_hidden():
