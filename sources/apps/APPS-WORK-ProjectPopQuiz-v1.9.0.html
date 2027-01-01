@@ -344,7 +344,7 @@ kbd { font: 600 var(--t0)/1 var(--sans); border: 1px solid var(--ctl); border-ra
         <button type="button" class="ib" data-open-dlg="helpDlg" id="helpBtn" aria-label="Help" title="Help"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></svg></button>
         <button type="button" class="ib" id="look" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.173 14.83a4 4 0 1 1 5.657 -5.657"/><path d="M11.294 12.707l.174 .247a7.5 7.5 0 0 0 8.845 2.492a9 9 0 0 1 -14.671 2.914"/><path d="M3 12h1"/><path d="M12 3v1"/><path d="M5.6 5.6l.7 .7"/><path d="M3 21l18 -18"/></svg></button>
     </header>
-    <main class="wrap" id="main" role="main">
+    <main class="wrap" id="main" role="main" tabindex="-1">
         <section id="uploadSection" class="cover" tabindex="-1" aria-labelledby="coverHeading">
             <div class="cover-main">
                 <p class="joke">Pop a quiz. Pass the project.</p>
@@ -601,7 +601,7 @@ kbd { font: 600 var(--t0)/1 var(--sans); border: 1px solid var(--ctl); border-ra
         </section>
     </main>
 
-    <footer class="foot">
+    <section aria-label="Version, content and licences"><footer class="foot">
         <p class="foot-line"><strong>ProjectPopQuiz Exams</strong> <span class="tnum">v1.9.0</span></p>
         <p class="foot-line">Data <span id="contentVer" class="tnum">?</span>, <span id="contentDate" class="tnum">?</span>. Source: <span id="contentSrc">?</span></p>
         <p class="foot-line">Saved: Look, and a review log if you tick Save progress.</p>
@@ -610,7 +610,7 @@ kbd { font: 600 var(--t0)/1 var(--sans); border: 1px solid var(--ctl); border-ra
             <button type="button" class="btn quiet" data-open-dlg="licDlg">Licences</button>
             <a class="btn quiet" href="https://shfqrkhn.github.io/" rel="noopener noreferrer">Source</a>
         </p>
-    </footer>
+    </footer></section>
 
     <dialog id="helpDlg" class="dlg" aria-labelledby="helpTitle">
         <div class="dlg-head">
