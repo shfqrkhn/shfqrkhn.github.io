@@ -361,7 +361,7 @@ body.cooking .step p{font-size:1.25rem}
     <p class="note" id="route-msg" hidden></p>
     <label class="field-label" for="recipe-search">Search recipes</label>
     <input id="recipe-search" type="search" autocomplete="off">
-    <ul class="rr-list" id="index-list" aria-label="Recipes"></ul>
+    <ul class="rr-list" id="index-list" aria-label="Recipes" tabindex="-1"></ul>
     <details id="dough">
       <summary>Dough calculator</summary>
       <div class="free">
@@ -562,7 +562,7 @@ body.cooking .step p{font-size:1.25rem}
   </div>
 </main>
 
-<footer class="page foot">
+<section aria-label="Version, content and provenance"><footer class="page foot">
   <dl>
     <dt>Version</dt><dd>1.6.0</dd>
     <dt>Content</dt><dd class="cv">-</dd>
@@ -574,7 +574,7 @@ body.cooking .step p{font-size:1.25rem}
     <button class="btn" type="button" id="help-open2"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-help"/></svg>Help</button>
     <button class="btn" type="button" id="lic-open"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-info"/></svg>Licences</button>
   </div>
-</footer>
+</footer></section>
 
 <dialog id="help" aria-labelledby="help-t">
   <div class="dlg">
