@@ -557,6 +557,18 @@ jobs:
           timeout --kill-after=10 30 python converge/tests/ChartChomp/smoke_chartchomp_import.py
           timeout --kill-after=10 30 python converge/tests/ChartChomp/smoke_chomp_p2.py
           timeout --kill-after=10 30 python converge/tests/ChartChomp/test_p10_chartchomp.py
+      - name: RiffReady and TuneTurtle T10 browser suites
+        timeout-minutes: 6
+        env:
+          PYTHONUNBUFFERED: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout --kill-after=10 120 python -m unittest builder.test_t10
+          timeout --kill-after=10 45 python converge/tests/RiffReady/smoke_practice_controls.py
+          timeout --kill-after=10 45 python converge/tests/RiffReady/smoke_riffready_p2.py
+          timeout --kill-after=10 45 python converge/tests/RiffReady/test_p10_riffready.py
+          timeout --kill-after=10 45 python converge/tests/RiffReady/test_riffready_tuner_chords.py
   personalize:
     if: github.event_name == 'pull_request' && needs.scope.outputs.run_playwright_extras == 'true'
     needs: [site, scope]
