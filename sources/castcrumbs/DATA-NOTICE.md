@@ -4,6 +4,7 @@ The repository's top-level MIT license covers the software code. The packed Cast
 
 - Base title and cast facts come from Wikidata, whose structured data is CC0.
 - Selected TVmaze show and cast data in this snapshot comes from the public TVmaze API. TVmaze states that its API data is licensed CC BY-SA 4.0. The collector selects, matches, and merges those records with Wikidata before packing them into the snapshot. Reuse of the TVmaze-derived portion must follow the license terms, including attribution and ShareAlike. The app credits TVmaze and links the license.
+- The season and episode guide also requests TVmaze API data on demand. It sends a title's IMDb id for an exact lookup, or a show title entered by the user for a manual search. The guide displays TVmaze season and episode data with TVmaze attribution; those runtime responses are not written into the snapshot or JSON exports.
 - The downloaded JSON includes source and licence links plus a note describing the TVmaze selection and merge.
 - Wikimedia Commons image and logo files are linked remotely, not included as image files in this repository. Each file retains its own author and license on Commons. TVmaze image URLs are also linked remotely, with a TVmaze source link on the related title or person page.
 

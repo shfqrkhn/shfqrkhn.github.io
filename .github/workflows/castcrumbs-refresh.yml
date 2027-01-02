@@ -8,6 +8,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  CASTCRUMBS_TMDB_PROXY_URL: ${{ vars.CASTCRUMBS_TMDB_PROXY_URL }}
 jobs:
   refresh:
     runs-on: ubuntu-latest

@@ -3,6 +3,8 @@
 const TVMAZE_IMG_BASE = 'https://static.tvmaze.com/uploads/images/';
 const TVMAZE_CREDIT_URL = 'https://www.tvmaze.com/';
 const WIKIMEDIA_FILE_BASE = 'https://commons.wikimedia.org/wiki/File:';
+const TMDB_PROXY_URL = typeof window !== 'undefined' && typeof window.CCTMDBProxyURL === 'string' ? window.CCTMDBProxyURL.replace(/\/+$/, '') : '';
+const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p/';
 
 const initials = name => String(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>Array.from(w)[0].toUpperCase()).join('');
 
@@ -42,9 +44,12 @@ function parseImgPath(path, meta, kind){
     creditUrl: file ? WIKIMEDIA_FILE_BASE + file : null,
   };
 }
+function needsTmdbPoster(pic){
+  return !pic || !pic.url || pic.isLogo;
+}
 
 if (typeof module !== 'undefined' && module.exports){
-  module.exports = { parseImgPath, posterTint, initials, TVMAZE_IMG_BASE, TVMAZE_CREDIT_URL };
+  module.exports = { parseImgPath, posterTint, initials, needsTmdbPoster, TVMAZE_IMG_BASE, TVMAZE_CREDIT_URL };
   return;
 }
 if (typeof document === 'undefined') return;
@@ -108,7 +113,7 @@ const announce = msg => {
   clearTimeout(announce._t); announce._t = setTimeout(()=>el.classList.remove('show'), 1800);
 };
 /* Photos and artwork load from Wikimedia Commons or TVmaze when online.
-   Offline, or when one fails, a matching fallback tile stands in. Nothing else leaves the page. */
+   TMDB is fetched on demand through the configured same-purpose Worker; catalog exports stay static. */
 const imgUrl = (path, kind) => parseImgPath(path, M, kind).url;
 const faceTile = (alt, decor) => `<div class="face-tile" ${decor?'aria-hidden="true"':`role="img" aria-label="${esc(alt||'')}"`}>${esc(initials(alt)||'?')}</div>`;
 const posterTile = (info, decor, slot) => {
@@ -180,7 +185,329 @@ function addHtml(el, html){ el.append(...parseFragment(html, false)); }
 document.getElementById('sub').textContent =
   `${M.movies} movies · ${M.shows} shows · ${M.people} people · ${M.credits} links · target cast ${M.targetCast}`;
 document.getElementById('build-meta').textContent =
-  `Wikidata titles with selected recent TVmaze show and cast data (CC BY-SA 4.0), merged into this snapshot. Built ${M.built}. Works offline; Wikimedia Commons and TVmaze images load when online.`;
+  `Wikidata titles with selected recent TVmaze show and cast data (CC BY-SA 4.0), merged into this snapshot. Built ${M.built}. Works offline; Wikimedia Commons and TVmaze images load when online. TVmaze episode guides load on demand for TV titles.${TMDB_PROXY_URL ? ' TMDB details load on demand.' : ''}`;
+
+const tmdbImage = (path, size = 'w185') => {
+  if (typeof path !== 'string' || !/^\/[A-Za-z0-9_./-]+\.(?:jpe?g|png|webp)$/i.test(path)) return null;
+  if (path.split('/').some(part => part === '.' || part === '..')) return null;
+  return `${TMDB_IMAGE_BASE}${size}${path}`;
+};
+const tmdbFetch = async route => {
+  if (!TMDB_PROXY_URL) throw new Error('TMDB is not configured for this build.');
+  const response = await fetch(`${TMDB_PROXY_URL}${route}`, { method: 'GET', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' });
+  if (!response.ok) throw new Error(response.status === 429 ? 'TMDB is rate limited right now.' : 'TMDB data is unavailable right now.');
+  return response.json();
+};
+const tmdbErrorMessage = (error, fallback) => error instanceof TypeError ? fallback : (error?.message || fallback);
+const tmdbPersonMedia = person => renderMedia({ url: tmdbImage(person.profile_path, 'w185') }, {
+  kind: 'profile', slot: 'row', decor: true, alt: person.name,
+});
+function tmdbCastList(root, cast, emptyText = 'No TMDB cast was returned for this scope.'){
+  const ordered = [...(Array.isArray(cast) ? cast : [])].sort((a, b) => (a.order ?? 9999) - (b.order ?? 9999));
+  if (!ordered.length){ setHtml(root, `<p class="hint">${esc(emptyText)}</p>`); return; }
+  const frag = document.createDocumentFragment();
+  for (const person of ordered){
+    const row = document.createElement('div'); row.className = 'row tmdb-row';
+    setHtml(row, `${tmdbPersonMedia(person)}<div><strong>${esc(person.name)}</strong><div class="muted">${esc(person.character || 'Cast')}</div></div>`);
+    frag.appendChild(row);
+  }
+  root.replaceChildren(frag); bindSoftFailImgs(root);
+}
+function tmdbPosterChoices(root, posters, choose){
+  const choices = (Array.isArray(posters) ? posters : []).filter(p => tmdbImage(p.file_path, 'w92'));
+  if (!choices.length){ root.hidden = true; root.replaceChildren(); return; }
+  root.hidden = false;
+  const frag = document.createDocumentFragment();
+  choices.forEach((poster, index) => {
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'tmdb-poster-option';
+    button.setAttribute('aria-label', `Use TMDB poster ${index + 1}${poster.iso_639_1 ? `, ${poster.iso_639_1}` : ''}`);
+    button.append(document.createElement('img'));
+    const image = button.firstElementChild;
+    image.src = tmdbImage(poster.file_path, 'w185'); image.alt = ''; image.loading = 'lazy'; image.decoding = 'async';
+    image.referrerPolicy = 'no-referrer';
+    image.addEventListener('error', () => button.remove(), { once: true });
+    button.addEventListener('click', () => choose(poster.file_path)); frag.appendChild(button);
+  });
+  root.replaceChildren(frag);
+}
+async function loadTmdbPanel(t, box){
+  if (!box || !TMDB_PROXY_URL || !/^tt\d{5,12}$/.test(String(t[5] || ''))) return;
+  const status = box.querySelector('[data-tmdb-status]');
+  const castRoot = box.querySelector('[data-tmdb-cast]');
+  const seasonSelect = box.querySelector('[data-tmdb-season]');
+  const episodeSelect = box.querySelector('[data-tmdb-episode]');
+  const postersRoot = box.querySelector('[data-tmdb-posters]');
+  const titleRoute = `/v1/title/${KIND[t[0]]}/${encodeURIComponent(t[5])}`;
+  let currentTitle;
+  try {
+    currentTitle = await tmdbFetch(titleRoute);
+    if (!box.isConnected) return;
+    const hero = document.querySelector('.hero');
+    const posterUrl = tmdbImage(currentTitle.poster_path, 'w500');
+    if (hero && posterUrl){
+      const selected = { url: posterUrl, isLogo: false };
+      hero.replaceChildren(...parseFragment(renderMedia(selected, {
+        kind: 'poster', slot: 'hero', decor: false, alt: t[2], id: t[1], tcat: KIND[t[0]], year: t[3] ? String(t[3]) : '',
+      }), false));
+      bindSoftFailImgs(hero);
+    }
+    const selectPoster = path => {
+      const url = tmdbImage(path, 'w500'); if (!url || !hero) return;
+      hero.replaceChildren(...parseFragment(renderMedia({ url, isLogo: false }, {
+        kind: 'poster', slot: 'hero', decor: false, alt: t[2], id: t[1], tcat: KIND[t[0]], year: t[3] ? String(t[3]) : '',
+      }), false));
+      bindSoftFailImgs(hero);
+    };
+    tmdbPosterChoices(postersRoot, currentTitle.posters, selectPoster);
+    tmdbCastList(castRoot, currentTitle.cast, 'No series cast was returned by TMDB.');
+    status.textContent = `TMDB cast · ${currentTitle.cast.length} people. These live records are not included in CastCrumbs exports.`;
+    if (currentTitle.media_type !== 'tv' || !Array.isArray(currentTitle.seasons) || !currentTitle.seasons.length) return;
+    seasonSelect.replaceChildren(new Option('Whole series', ''));
+    currentTitle.seasons.forEach(season => seasonSelect.add(new Option(`${season.name} · ${season.episode_count} episodes`, String(season.season_number))));
+    seasonSelect.hidden = false;
+    seasonSelect.addEventListener('change', async () => {
+      episodeSelect.replaceChildren(new Option('All episodes', '')); episodeSelect.hidden = true;
+      if (!seasonSelect.value){ tmdbCastList(castRoot, currentTitle.cast); status.textContent = `TMDB series cast · ${currentTitle.cast.length} people.`; return; }
+      const season = seasonSelect.value;
+      status.textContent = 'Loading season credits…';
+      try {
+        const result = await tmdbFetch(`/v1/tv/${currentTitle.id}/season/${season}`);
+        if (!box.isConnected || seasonSelect.value !== season) return;
+        tmdbCastList(castRoot, result.cast, 'No season cast was returned by TMDB.');
+        status.textContent = `TMDB season ${season} cast · ${result.cast.length} people.`;
+        result.episodes.forEach(episode => episodeSelect.add(new Option(`E${episode.episode_number} · ${episode.name || 'Untitled'}`, String(episode.episode_number))));
+        if (result.episodes.length) episodeSelect.hidden = false;
+      } catch (error) { status.textContent = tmdbErrorMessage(error, 'TMDB season data is unavailable right now.'); }
+    });
+    episodeSelect.addEventListener('change', async () => {
+      if (!episodeSelect.value){ seasonSelect.dispatchEvent(new Event('change')); return; }
+      const season = seasonSelect.value, episode = episodeSelect.value;
+      status.textContent = 'Loading episode credits…';
+      try {
+        const result = await tmdbFetch(`/v1/tv/${currentTitle.id}/season/${season}/episode/${episode}`);
+        if (!box.isConnected || seasonSelect.value !== season || episodeSelect.value !== episode) return;
+        tmdbCastList(castRoot, result.cast, 'No episode guest cast was returned by TMDB.');
+        status.textContent = `TMDB S${season}·E${episode} cast · ${result.cast.length} people.`;
+      } catch (error) { status.textContent = tmdbErrorMessage(error, 'TMDB episode data is unavailable right now.'); }
+    });
+  } catch (error) {
+    if (box.isConnected) status.textContent = tmdbErrorMessage(error, 'TMDB data is unavailable right now. The local catalog is still shown.');
+  }
+}
+function initTvmazePanel(t, box, onEpisodeSelect){
+  if (!box || !window.CCTVmaze) return;
+  const status = box.querySelector('[data-tvmaze-status]');
+  const loadButton = box.querySelector('[data-tvmaze-load]');
+  const searchToggle = box.querySelector('[data-tvmaze-search-toggle]');
+  const searchBox = box.querySelector('[data-tvmaze-search-box]');
+  const searchInput = box.querySelector('[data-tvmaze-query]');
+  const searchButton = box.querySelector('[data-tvmaze-search]');
+  const results = box.querySelector('[data-tvmaze-results]');
+  const seasonSelect = box.querySelector('[data-tvmaze-season]');
+  const episodeSelect = box.querySelector('[data-tvmaze-episode]');
+  const seasonField = seasonSelect.closest('label');
+  const episodeField = episodeSelect.closest('label');
+  const summary = box.querySelector('[data-tvmaze-summary]');
+  const imdb = String(t[5] || '');
+  const hasImdb = /^tt\d{5,12}$/.test(imdb);
+  let guide = null;
+  let busy = false;
+  searchInput.value = String(t[2] || '').slice(0, 120);
+  loadButton.textContent = hasImdb ? 'Load exact IMDb match' : 'Search by show title';
+  searchToggle.setAttribute('aria-expanded', 'false');
+
+  const setBusy = value => {
+    busy = value;
+    loadButton.disabled = value;
+    searchButton.disabled = value;
+    status.setAttribute('aria-busy', value ? 'true' : 'false');
+  };
+  const showManualSearch = () => {
+    searchBox.hidden = false;
+    searchToggle.setAttribute('aria-expanded', 'true');
+    searchToggle.textContent = 'Hide title search';
+    searchInput.focus();
+  };
+  const presentEpisodes = value => {
+    if (!box.isConnected) return;
+    guide = value;
+    results.replaceChildren();
+    seasonSelect.replaceChildren(new Option('Choose a season', ''));
+    episodeSelect.replaceChildren(new Option('Choose an episode', ''));
+    seasonSelect.hidden = true;
+    episodeSelect.hidden = true;
+    seasonField.hidden = true;
+    episodeField.hidden = true;
+    summary.replaceChildren();
+    const showLink = document.createElement('a');
+    showLink.href = value.show.url;
+    showLink.target = '_blank';
+    showLink.rel = 'noopener';
+    showLink.textContent = `TVmaze: ${value.show.name}${value.show.premiered ? ` · premiered ${value.show.premiered}` : ''}`;
+    summary.appendChild(showLink);
+    if (!value.episodes.length){
+      status.textContent = 'TVmaze has no episode records for this show.';
+      return;
+    }
+    const seasons = [...new Set(value.episodes.map(episode => episode.season))].sort((a, b) => a - b);
+    seasons.forEach(number => {
+      const count = value.episodes.filter(episode => episode.season === number).length;
+      seasonSelect.add(new Option(number === 0 ? `Specials · ${count} episode${count === 1 ? '' : 's'}` : `Season ${number} · ${count} episode${count === 1 ? '' : 's'}`, String(number)));
+    });
+    seasonSelect.hidden = false;
+    seasonField.hidden = false;
+    status.textContent = `TVmaze episode guide loaded · ${value.episodes.length} episodes across ${seasons.length} seasons. Choose a season and episode. Provider data stays out of the offline cast catalog and exports.`;
+  };
+  const loadExact = async () => {
+    if (busy) return;
+    setBusy(true);
+    status.textContent = 'Looking up this exact IMDb id on TVmaze…';
+    try { presentEpisodes(await window.CCTVmaze.lookupByImdb(imdb)); }
+    catch (error){
+      if (!box.isConnected) return;
+      status.textContent = error instanceof TypeError ? 'TVmaze could not be reached. Check the connection and try again.' : (error.message || 'TVmaze episode data is unavailable right now.');
+      showManualSearch();
+    } finally { setBusy(false); }
+  };
+  const chooseShow = async show => {
+    if (busy) return;
+    setBusy(true);
+    status.textContent = `Loading episodes for ${show.name}…`;
+    try { presentEpisodes(await window.CCTVmaze.lookupByShowId(show.id, show.name, show.premiered)); }
+    catch (error){
+      if (box.isConnected) status.textContent = error instanceof TypeError ? 'TVmaze could not be reached. Check the connection and try again.' : (error.message || 'TVmaze episode data is unavailable right now.');
+    } finally { setBusy(false); }
+  };
+  const search = async () => {
+    if (busy) return;
+    setBusy(true);
+    results.replaceChildren();
+    status.textContent = 'Searching TVmaze. Choose the matching show if more than one result appears…';
+    try {
+      const shows = await window.CCTVmaze.searchShows(searchInput.value);
+      if (!box.isConnected) return;
+      results.replaceChildren();
+      if (!shows.length){ status.textContent = 'TVmaze found no matching shows. Edit the title and search again.'; return; }
+      const list = document.createElement('div');
+      list.className = 'tvmaze-results';
+      shows.forEach(show => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'tvmaze-result';
+        button.textContent = `${show.name}${show.premiered ? ` · ${show.premiered.slice(0, 4)}` : ''}`;
+        button.setAttribute('aria-label', `Use TVmaze match ${show.name}${show.premiered ? `, premiered ${show.premiered}` : ''}`);
+        button.addEventListener('click', () => chooseShow(show));
+        list.appendChild(button);
+      });
+      results.appendChild(list);
+      status.textContent = `${shows.length} TVmaze match${shows.length === 1 ? '' : 'es'} found. Select the correct show to load its episode guide.`;
+    } catch (error){
+      if (box.isConnected) status.textContent = error instanceof TypeError ? 'TVmaze could not be reached. Check the connection and try again.' : (error.message || 'TVmaze search is unavailable right now.');
+    } finally { setBusy(false); }
+  };
+
+  loadButton.addEventListener('click', () => {
+    if (hasImdb) loadExact();
+    else { showManualSearch(); search(); }
+  });
+  searchToggle.addEventListener('click', () => {
+    if (searchBox.hidden) showManualSearch();
+    else {
+      searchBox.hidden = true;
+      searchToggle.setAttribute('aria-expanded', 'false');
+      searchToggle.textContent = 'Search by title instead';
+    }
+  });
+  searchButton.addEventListener('click', search);
+  searchInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter'){ event.preventDefault(); search(); }
+  });
+  seasonSelect.addEventListener('change', () => {
+    episodeSelect.replaceChildren(new Option('Choose an episode', ''));
+    episodeSelect.hidden = !seasonSelect.value;
+    episodeField.hidden = !seasonSelect.value;
+    summary.querySelector('[data-tvmaze-episode-name]')?.remove();
+    if (!seasonSelect.value || !guide) return;
+    const season = Number(seasonSelect.value);
+    guide.episodes.filter(episode => episode.season === season).forEach(episode => {
+      const label = episode.number === null
+        ? `Special · ${episode.name}`
+        : `E${episode.number} · ${episode.name}`;
+      episodeSelect.add(new Option(label, String(episode.id)));
+    });
+  });
+  episodeSelect.addEventListener('change', () => {
+    summary.querySelector('[data-tvmaze-episode-name]')?.remove();
+    if (!guide || !episodeSelect.value) return;
+    const episode = guide.episodes.find(item => item.id === Number(episodeSelect.value));
+    if (!episode) return;
+    const detail = document.createElement('p');
+    detail.dataset.tvmazeEpisodeName = '';
+    detail.className = 'hint';
+    detail.textContent = `${episode.season === 0 ? 'Special' : `Season ${episode.season}`}${episode.number === null ? '' : ` · Episode ${episode.number}`} · ${episode.name}${episode.airdate ? ` · aired ${episode.airdate}` : ''}`;
+    summary.appendChild(detail);
+    const localScope = onEpisodeSelect ? onEpisodeSelect(episode) : null;
+    status.textContent = `TVmaze episode selected · ${episode.name}${localScope === 'episode' ? ' Local cast view switched to this episode.' : localScope === 'season' ? ' Local cast view switched to this season; this exact episode is not in the offline atlas.' : ' This episode has no matching local cast entry.'}`;
+  });
+}
+const tmdbArtworkCache = new Map();
+const tmdbArtworkQueue = [];
+let tmdbArtworkActive = 0, tmdbArtworkObserver = null;
+const drainTmdbArtworkQueue = () => {
+  while (tmdbArtworkActive < 4 && tmdbArtworkQueue.length){
+    const task = tmdbArtworkQueue.shift(); tmdbArtworkActive++;
+    tmdbFetch(`/v1/art/${task.kind}/${encodeURIComponent(task.imdb)}`)
+      .then(task.resolve, () => task.resolve(null))
+      .finally(() => { tmdbArtworkActive--; drainTmdbArtworkQueue(); });
+  }
+};
+function requestTmdbArtwork(kind, imdb){
+  const key = `${kind}:${imdb}`;
+  if (tmdbArtworkCache.has(key)) return tmdbArtworkCache.get(key);
+  const promise = new Promise(resolve => { tmdbArtworkQueue.push({ kind, imdb, resolve }); drainTmdbArtworkQueue(); });
+  tmdbArtworkCache.set(key, promise);
+  return promise;
+}
+function addTmdbArtworkToCard(ti, card){
+  if (!card) return;
+  const t = D.titles[ti], kind = KIND[t[0]], imdb = String(t[5] || '');
+  if (!TMDB_PROXY_URL || !/^tt\d{5,12}$/.test(imdb) || !needsTmdbPoster(parseImgPath(t[8], M, 'poster'))) return;
+  requestTmdbArtwork(kind, imdb).then(result => {
+    if (!result || !card.isConnected) return;
+    const url = tmdbImage(result.poster_path, 'w342');
+    const tile = card.querySelector('.poster-tile');
+    if (!url || !tile) return;
+    tile.replaceWith(...parseFragment(renderMedia({ url, isLogo: false }, {
+      kind: 'poster', slot: 'card', decor: true, alt: t[2], id: t[1], tcat: kind, year: t[3] ? String(t[3]) : '',
+    }), false));
+    bindSoftFailImgs(card);
+  });
+}
+function observeTmdbArtwork(ids, grid){
+  tmdbArtworkObserver?.disconnect(); tmdbArtworkObserver = null;
+  if (!TMDB_PROXY_URL) return;
+  const candidates = ids.filter(ti => {
+    const t = D.titles[ti];
+    return /^tt\d{5,12}$/.test(String(t[5] || '')) && needsTmdbPoster(parseImgPath(t[8], M, 'poster'));
+  });
+  if (!candidates.length) return;
+  if (typeof IntersectionObserver === 'undefined'){
+    for (const ti of candidates.slice(0, 12)) addTmdbArtworkToCard(ti, grid.querySelector(`button[data-i="${ti}"]`));
+    return;
+  }
+  const observer = tmdbArtworkObserver = new IntersectionObserver(entries => {
+    for (const entry of entries){
+      if (!entry.isIntersecting) continue;
+      observer.unobserve(entry.target);
+      const button = entry.target;
+      addTmdbArtworkToCard(+button.dataset.i, button);
+    }
+  }, { rootMargin: '180px 0px' });
+  for (const ti of candidates){
+    const button = grid.querySelector(`button[data-i="${ti}"]`);
+    if (button) observer.observe(button);
+  }
+}
 
 function stats(){
   return `<div class="stats">
@@ -282,6 +609,7 @@ function renderTitles(){
     frag.appendChild(art);
   }
   grid.appendChild(frag);
+  observeTmdbArtwork(slice, grid);
   document.getElementById('q').oninput = e => { const s = e.target.selectionStart, t = e.target.selectionEnd; st.q=e.target.value; st.page=0; render(); restoreSearch('q', s, t); };
   document.getElementById('kind').onchange = e => { const v = e.target.value; withFocusId('kind', () => { st.kind=v; st.page=0; render(); }); };
   document.getElementById('lang').onchange = e => { const v = e.target.value; withFocusId('lang', () => { st.lang=v; st.page=0; render(); }); };
@@ -355,6 +683,36 @@ function renderTitle(i){
         <div class="chips" id="sSel" role="group" aria-label="Season"></div>
         <div class="chips" id="eSel" role="group" aria-label="Episode" hidden></div>
       </div>`:''}
+      ${KIND[t[0]]==='tv'?`<div class="panel tvmaze-panel" style="margin-top:12px" data-tvmaze-panel>
+        <h2>Season and episode guide</h2>
+        <p class="hint" data-tvmaze-status role="status" aria-live="polite">Episode details are requested from TVmaze when you load this guide. Choose a season and episode to update the local cast view when a matching offline entry exists.</p>
+        <div class="tvmaze-actions">
+          <button type="button" class="primary" data-tvmaze-load></button>
+          <button type="button" data-tvmaze-search-toggle>Search by title instead</button>
+        </div>
+        <div class="tvmaze-search" data-tvmaze-search-box hidden>
+          <label class="field"><span>TV show title</span><input type="search" maxlength="120" autocomplete="off" data-tvmaze-query value="${esc(t[2])}"></label>
+          <button type="button" data-tvmaze-search>Search TVmaze</button>
+          <div data-tvmaze-results></div>
+        </div>
+        <div class="tvmaze-controls">
+          <label class="field"><span>Season</span><select data-tvmaze-season hidden><option value="">Choose a season</option></select></label>
+          <label class="field"><span>Episode</span><select data-tvmaze-episode hidden><option value="">Choose an episode</option></select></label>
+        </div>
+        <div data-tvmaze-summary></div>
+        <p class="hint">TVmaze episode information stays separate from the offline cast catalog and exports. The selection switches the local cast view only when that season or episode is present in the snapshot.</p>
+      </div>`:''}
+      ${TMDB_PROXY_URL && /^tt\d{5,12}$/.test(String(t[5]||''))?`<div class="panel tmdb-panel" style="margin-top:12px" data-tmdb-panel>
+        <h2>TMDB cast and artwork</h2>
+        <p class="hint" data-tmdb-status role="status" aria-live="polite">Loading TMDB details…</p>
+        <div class="tmdb-controls">
+          <label class="field"><span>TMDB season</span><select data-tmdb-season hidden><option value="">Whole series</option></select></label>
+          <label class="field"><span>TMDB episode</span><select data-tmdb-episode hidden><option value="">All episodes</option></select></label>
+        </div>
+        <div class="tmdb-posters" data-tmdb-posters aria-label="Alternate TMDB posters" hidden></div>
+        <div class="list" data-tmdb-cast></div>
+        <p class="hint">TMDB cast and season records load when this title opens. They stay out of the local catalog and its cast-note downloads.</p>
+      </div>`:''}
       <div class="panel" style="margin-top:12px">
         <h2 id="castH">Cast</h2>
         <div class="list" id="list"></div>
@@ -373,6 +731,8 @@ function renderTitle(i){
   </div>`);
   document.getElementById('back').onclick = () => goBack(() => { st.title=null; });
   const list = document.getElementById('list');
+  const tmdbBox = document.querySelector('[data-tmdb-panel]');
+  const tvmazeBox = document.querySelector('[data-tvmaze-panel]');
   const castH = document.getElementById('castH');
   const scopeNote = document.getElementById('guide-scope');
   const sSel = document.getElementById('sSel'), eSel = document.getElementById('eSel');
@@ -435,6 +795,17 @@ function renderTitle(i){
     paintChips();
   }
   paint();
+  if (tvmazeBox) initTvmazePanel(t, tvmazeBox, episode => {
+    const localSeason = seasons.find(season => season.n === episode.season);
+    if (!localSeason) return null;
+    cur.season = episode.season;
+    const hasLocalEpisode = episode.number !== null && localSeason.eps.some(local => local[0] === episode.number);
+    cur.episode = hasLocalEpisode ? episode.number : null;
+    paintChips();
+    paint();
+    return hasLocalEpisode ? 'episode' : 'season';
+  });
+  if (tmdbBox) loadTmdbPanel(t, tmdbBox);
   list.onclick = e => {
     const tb = e.target.closest('button[data-t]');
     if (tb) return openTitle(+tb.dataset.t);
@@ -780,7 +1151,7 @@ function renderData(){
     <h2>About this data</h2>
     <p class="hint">${esc(String(M.movies))} movies, ${esc(String(M.shows))} shows, ${esc(String(M.people))} people and ${esc(String(M.credits))} cast links, built ${esc(String(M.built))}. This is a read-only snapshot that runs entirely in your browser.</p>
     <p class="hint">Season and episode data is unpacked only after you open a TV title. It is not included in the download unless it has already loaded in this tab.</p>
-    <p class="hint">Photos and artwork load from Wikimedia Commons and TVmaze when you are online (those hosts see those requests); offline, or if one fails, a fallback tile stands in. Selected TVmaze data is CC BY-SA 4.0 and is merged into this snapshot. The JSON download includes source, licence, and change notes.</p>
+    <p class="hint">Wikimedia Commons and TVmaze receive image requests when online. Loading an episode guide sends this title's IMDb id to TVmaze, or sends the entered show title when you search manually. TVmaze episode details are not included in the offline catalog or JSON download. With TMDB enabled, a visible title card without usable local poster art, including a local image marked as a logo, or an opened title sends its IMDb id to the configured CastCrumbs Worker. TMDB profile and poster images then load from TMDB's image host. Offline, or if an image fails, a fallback tile stands in. TMDB runtime records are not included in the JSON download.</p>
     <div class="dialog-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
       <button type="button" class="primary" id="dl">Download loaded data JSON</button>
     </div>
