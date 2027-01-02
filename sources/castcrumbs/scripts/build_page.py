@@ -67,11 +67,11 @@ def main():
     proxy_url, proxy_origin = tmdb_proxy_config()
     css = rd(SRC / "app.css").strip()
     boot = BOOT.replace("{{TMDB_PROXY_URL}}", json.dumps(proxy_url, ensure_ascii=True)).strip()
-    scripts = [rd(SRC / "logic.js").strip(), decoder(), boot, rd(SRC / "app.js").strip()]
+    scripts = [rd(SRC / "logic.js").strip(), decoder(), boot, rd(SRC / "tvmaze.js").strip(), rd(SRC / "app.js").strip()]
     for s in scripts:
         assert "</script" not in s.lower()
     pins = " ".join(pin(s) for s in scripts)
-    connect = "'self' " + proxy_origin if proxy_origin else "'none'"
+    connect = "'self' https://api.tvmaze.com" + (" " + proxy_origin if proxy_origin else "")
     csp = ('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src ' + pins +
            "; style-src 'unsafe-inline'; img-src data: https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org https://static.tvmaze.com https://image.tmdb.org; connect-src " + connect + "; base-uri 'none'; form-action 'none'\">")
     html = rd(SRC / "index.html")
