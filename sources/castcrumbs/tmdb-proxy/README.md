@@ -4,11 +4,12 @@ The static GitHub Pages app calls this small, read-only Cloudflare Worker. The W
 
 ## Deploy
 
-Use a Cloudflare account that is authorized to deploy the Worker. From this directory:
+Use a Cloudflare account authorized to deploy Workers. Wrangler is pinned in this directory's `package.json` and `package-lock.json` at `4.177.0`. From this directory:
 
 ```sh
-npx wrangler@latest deploy
-npx wrangler@latest secret put TMDB_API_READ_ACCESS_TOKEN
+npm ci
+npm run deploy
+npm run secret:tmdb
 ```
 
 Deploy once to create the Worker, then add the secret. Wrangler prompts for the token in the terminal. Do not put it in `wrangler.toml`, a GitHub variable, a Pages build, or a public bundle. Store the resulting HTTPS Worker URL as the repository variable `CASTCRUMBS_TMDB_PROXY_URL`; the URL is public configuration, not a secret. CastCrumbs' site build adds only that exact HTTPS origin to `connect-src`.

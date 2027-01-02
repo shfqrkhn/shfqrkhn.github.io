@@ -44,9 +44,12 @@ function parseImgPath(path, meta, kind){
     creditUrl: file ? WIKIMEDIA_FILE_BASE + file : null,
   };
 }
+function needsTmdbPoster(pic){
+  return !pic || !pic.url || pic.isLogo;
+}
 
 if (typeof module !== 'undefined' && module.exports){
-  module.exports = { parseImgPath, posterTint, initials, TVMAZE_IMG_BASE, TVMAZE_CREDIT_URL };
+  module.exports = { parseImgPath, posterTint, initials, needsTmdbPoster, TVMAZE_IMG_BASE, TVMAZE_CREDIT_URL };
   return;
 }
 if (typeof document === 'undefined') return;
@@ -312,7 +315,7 @@ function requestTmdbArtwork(kind, imdb){
 function addTmdbArtworkToCard(ti, card){
   if (!card) return;
   const t = D.titles[ti], kind = KIND[t[0]], imdb = String(t[5] || '');
-  if (!TMDB_PROXY_URL || !/^tt\d{5,12}$/.test(imdb) || parseImgPath(t[8], M, 'poster').url) return;
+  if (!TMDB_PROXY_URL || !/^tt\d{5,12}$/.test(imdb) || !needsTmdbPoster(parseImgPath(t[8], M, 'poster'))) return;
   requestTmdbArtwork(kind, imdb).then(result => {
     if (!result || !card.isConnected) return;
     const url = tmdbImage(result.poster_path, 'w342');
@@ -329,7 +332,7 @@ function observeTmdbArtwork(ids, grid){
   if (!TMDB_PROXY_URL) return;
   const candidates = ids.filter(ti => {
     const t = D.titles[ti];
-    return /^tt\d{5,12}$/.test(String(t[5] || '')) && !parseImgPath(t[8], M, 'poster').url;
+    return /^tt\d{5,12}$/.test(String(t[5] || '')) && needsTmdbPoster(parseImgPath(t[8], M, 'poster'));
   });
   if (!candidates.length) return;
   if (typeof IntersectionObserver === 'undefined'){
@@ -962,7 +965,7 @@ function renderData(){
     <h2>About this data</h2>
     <p class="hint">${esc(String(M.movies))} movies, ${esc(String(M.shows))} shows, ${esc(String(M.people))} people and ${esc(String(M.credits))} cast links, built ${esc(String(M.built))}. This is a read-only snapshot that runs entirely in your browser.</p>
     <p class="hint">Season and episode data is unpacked only after you open a TV title. It is not included in the download unless it has already loaded in this tab.</p>
-    <p class="hint">Wikimedia Commons and TVmaze receive image requests when online. With TMDB enabled, a visible title card without local art or an opened title sends its IMDb ID to the configured CastCrumbs Worker. TMDB profile and poster images then load from TMDB's image host. Offline, or if an image fails, a fallback tile stands in. TMDB runtime records are not included in the JSON download.</p>
+    <p class="hint">Wikimedia Commons and TVmaze receive image requests when online. With TMDB enabled, a visible title card without usable local poster art, including a local image marked as a logo, or an opened title sends its IMDb ID to the configured CastCrumbs Worker. TMDB profile and poster images then load from TMDB's image host. Offline, or if an image fails, a fallback tile stands in. TMDB runtime records are not included in the JSON download.</p>
     <div class="dialog-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
       <button type="button" class="primary" id="dl">Download loaded data JSON</button>
     </div>

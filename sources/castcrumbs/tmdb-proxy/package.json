@@ -1,0 +1,13 @@
+{
+  "name": "castcrumbs-tmdb-proxy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "secret:tmdb": "wrangler secret put TMDB_API_READ_ACCESS_TOKEN",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}
