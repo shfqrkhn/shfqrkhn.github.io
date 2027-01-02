@@ -1,6 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const zlib = require('node:zlib');
 const L = require('../../src/logic.js');
+const { parseImgPath, posterTint, initials, TVMAZE_IMG_BASE, TVMAZE_CREDIT_URL } = require('../../src/app.js');
 
 // people: [tmdb, name, profile, credits]; titles: [kind,tmdb,name,year,lang,imdb,rank,rating,poster,kept,status]
 const D = {
@@ -133,4 +135,142 @@ test('recent titles are kept by Wikidata id, so they survive a data refresh', ()
   assert.equal(L.titleKey(D.titles[0]), 'movie:10');
   assert.deepEqual(L.recentIndexes(D, ['movie:10', 'movie:999999', 0, null]), [0]);
   assert.deepEqual(L.recentIndexes(D, 'junk'), []);
+});
+
+test('parseImgPath supports plain Wikimedia, logo:, tm:, and rejects invalid inputs', () => {
+  const meta = { img: 'https://commons.wikimedia.org/wiki/Special:FilePath/', prof: '', post: '' };
+  assert.deepEqual(parseImgPath(0, meta, 'poster'), { url: null, isLogo: false, isTvmaze: false, creditUrl: null });
+  assert.deepEqual(parseImgPath('', meta, 'profile'), { url: null, isLogo: false, isTvmaze: false, creditUrl: null });
+  assert.deepEqual(parseImgPath(null, meta, 'profile'), { url: null, isLogo: false, isTvmaze: false, creditUrl: null });
+
+  assert.deepEqual(parseImgPath('Foo%20Bar.jpg?width=200', meta, 'profile'), {
+    url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Foo%20Bar.jpg?width=200',
+    isLogo: false,
+    isTvmaze: false,
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:Foo%20Bar.jpg',
+  });
+  assert.deepEqual(parseImgPath('Series:Title.jpg?width=200', meta, 'poster'), {
+    url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Series:Title.jpg?width=200',
+    isLogo: false,
+    isTvmaze: false,
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:Series:Title.jpg',
+  });
+  assert.deepEqual(parseImgPath('logo:Show%20Logo.svg?width=300', meta, 'poster'), {
+    url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Show%20Logo.svg?width=300',
+    isLogo: true,
+    isTvmaze: false,
+    creditUrl: 'https://commons.wikimedia.org/wiki/File:Show%20Logo.svg',
+  });
+  assert.deepEqual(parseImgPath('tm:medium_portrait/633/1584736.jpg', meta, 'poster'), {
+    url: TVMAZE_IMG_BASE + 'medium_portrait/633/1584736.jpg',
+    isLogo: false,
+    isTvmaze: true,
+    creditUrl: TVMAZE_CREDIT_URL,
+  });
+  assert.deepEqual(parseImgPath('tm:/medium_portrait/1/2.jpg', meta, 'poster'), {
+    url: TVMAZE_IMG_BASE + 'medium_portrait/1/2.jpg',
+    isLogo: false,
+    isTvmaze: true,
+    creditUrl: TVMAZE_CREDIT_URL,
+  });
+  assert.equal(parseImgPath('tm:', meta, 'poster').url, null);
+  assert.equal(parseImgPath('tm:../secret.jpg', meta, 'poster').url, null);
+  assert.equal(parseImgPath('tm:a\\b.jpg', meta, 'poster').url, null);
+  assert.equal(parseImgPath('tm:https://evil.test/x.jpg', meta, 'poster').url, null);
+  assert.equal(parseImgPath('logo:', meta, 'poster').url, null);
+  assert.equal(parseImgPath('logo:https://evil.test/x.svg', meta, 'poster').url, null);
+  assert.equal(parseImgPath('https://evil.test/x.jpg', meta, 'poster').url, null);
+  assert.equal(parseImgPath('//evil.test/x.jpg', meta, 'poster').url, null);
+  assert.equal(parseImgPath('Foo.jpg?width=200', {}, 'poster').url, null);
+  assert.equal(parseImgPath('tm:medium_portrait/1/2.jpg', {}, 'poster').url, TVMAZE_IMG_BASE + 'medium_portrait/1/2.jpg');
+
+  const metaSub = { img: 'https://commons.wikimedia.org/wiki/Special:FilePath/', prof: 'p/', post: 't/' };
+  assert.equal(parseImgPath('a.jpg', metaSub, 'profile').url, 'https://commons.wikimedia.org/wiki/Special:FilePath/p/a.jpg');
+  assert.equal(parseImgPath('logo:b.svg', metaSub, 'poster').url, 'https://commons.wikimedia.org/wiki/Special:FilePath/t/b.svg');
+});
+
+test('posterTint and initials are deterministic and bounded', () => {
+  const t1 = posterTint(1077, 'Star Trek: The Original Series');
+  const t2 = posterTint(1077, 'Star Trek: The Original Series');
+  assert.equal(t1, t2);
+  assert.ok(Number.isInteger(t1) && t1 >= 0 && t1 < 12);
+  assert.equal(initials('Star Trek: The Original Series'), 'ST');
+  assert.equal(initials(''), '');
+});
+
+test('export payload carries mixed-source credits and change notice without mutating data', () => {
+  const data = { meta: { built: '2027-01-01' }, titles: [['Neuromancer']] };
+  const exported = L.addExportMetadata(data);
+
+  assert.deepEqual(exported.titles, data.titles);
+  assert.deepEqual(data, { meta: { built: '2027-01-01' }, titles: [['Neuromancer']] });
+  assert.deepEqual(exported.exportMetadata, {
+    schema: 1,
+    built: '2027-01-01',
+    sources: [
+      { name: 'Wikidata structured data', url: 'https://www.wikidata.org/wiki/Wikidata:Licensing', license: 'CC0' },
+      { name: 'TVmaze public API', url: 'https://www.tvmaze.com/api', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' },
+      { name: 'Wikimedia Commons media', url: 'https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia', license: 'varies by file; see each Commons file page' },
+    ],
+    changes: 'Selected recent TVmaze show and cast records were filtered, matched, merged with Wikidata data, and repacked into this snapshot.',
+  });
+});
+
+test('unpackV5Core round-trips plain Wikimedia, logo:, tm:, and 0 across people and titles', () => {
+  const uvarint = (out, v) => { while (v >= 128) { out.push((v % 128) | 128); v = Math.floor(v / 128); } out.push(v); };
+  const varints = arr => { const out = []; for (const v of arr) uvarint(out, v); return Buffer.from(out); };
+  const zigzags = arr => varints(arr.map(v => v < 0 ? -v * 2 - 1 : v * 2));
+  const u24 = arr => Buffer.from([0, 8, 16].flatMap(s => arr.map(v => (v >>> s) & 255)));
+  const streams = list => Buffer.concat(list.flatMap(b => { const len = []; uvarint(len, b.length); return [Buffer.from(len), b]; }));
+
+  const P = 3, T = 4;
+  const meta = {
+    v: 5, built: '2027-01-01', img: 'https://commons.wikimedia.org/wiki/Special:FilePath/',
+    prof: '', post: '', targetCast: 5, movies: 2, shows: 2, people: P, credits: 4, episodes: 0, nRoles: 2, epTitles: [],
+  };
+  const exPathIdx = [0, 2, 3, 4, 5]; // people: 0=plain, 1=0, 2=tm:; titles(offset P=3): 3=logo:, 4=tm:, 5=plain, 6=0
+  const exPaths = [
+    'Alice.jpg?width=200',
+    'tm:medium_portrait/1/alice.jpg',
+    'logo:Show_Logo.svg?width=300',
+    'tm:medium_portrait/633/1584736.jpg',
+    'Movie_Poster.jpg?width=300',
+  ];
+  const textBytes = Buffer.from([
+    JSON.stringify(meta),
+    '\nLead',
+    'Alice\nBob\nCara',
+    'Show Logo\nShow TM\nMovie Wiki\nMovie None',
+    'en\nen\nen\nen',
+    '',
+    exPaths.join('\n'),
+  ].join('\0'), 'utf8');
+  const intsBytes = streams([
+    varints([10, 10, 10]),
+    varints([2, 1, 1]),
+    varints([1, 1, 0, 0]),
+    varints([100, 200, 300, 400]),
+    varints([2020, 2021, 2022, 2023]),
+    varints([1, 2, 3, 4]),
+    varints([0, 0, 0, 0]),
+    varints([1, 1, 1, 1]),
+    varints([2, 2, 2, 2]),
+    varints([1, 2, 3, 4]),
+    varints([]),
+    varints(exPathIdx),
+    varints([1, 1, 1, 1]),
+    u24([0, 1, 2, 0]),
+    varints([1, 0, 0, 0]),
+    zigzags([0, 0, 0, 0]),
+  ]);
+  const rawPaths = Buffer.alloc(Math.ceil(((P + T) * 161) / 8));
+  const unpacked = L.unpackV5Core(textBytes, intsBytes, rawPaths);
+  assert.deepEqual(unpacked.people.map(p => p[2]), ['Alice.jpg?width=200', 0, 'tm:medium_portrait/1/alice.jpg']);
+  assert.deepEqual(unpacked.titles.map(t => t[8]), [
+    'logo:Show_Logo.svg?width=300',
+    'tm:medium_portrait/633/1584736.jpg',
+    'Movie_Poster.jpg?width=300',
+    0,
+  ]);
+  assert.equal(zlib.brotliDecompressSync(zlib.brotliCompressSync(textBytes)).equals(textBytes), true);
 });

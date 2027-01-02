@@ -54,7 +54,7 @@ def main():
         assert "</script" not in s.lower()
     pins = " ".join(pin(s) for s in scripts)
     csp = ('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src ' + pins +
-           "; style-src 'unsafe-inline'; img-src data: https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org; connect-src 'none'; base-uri 'none'; form-action 'none'\">")
+           "; style-src 'unsafe-inline'; img-src data: https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org https://static.tvmaze.com; connect-src 'none'; base-uri 'none'; form-action 'none'\">")
     html = rd(SRC / "index.html")
     core = (DATA / "core.b64.txt").read_bytes().decode("utf-8")
     eps = (DATA / "episodes.b64.txt").read_bytes().decode("utf-8")
@@ -67,6 +67,7 @@ def main():
     for k, v in rep.items():
         assert k in html, k
         html = html.replace(k, v)  # data last-ish: values never contain {{ }} markers
+    OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_bytes(html.encode("utf-8"))
     print(f"wrote {OUT} ({len(html.encode('utf-8'))} bytes)")
 

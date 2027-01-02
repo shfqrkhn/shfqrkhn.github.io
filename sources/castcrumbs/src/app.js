@@ -1,3 +1,54 @@
+(function(){
+"use strict";
+const TVMAZE_IMG_BASE = 'https://static.tvmaze.com/uploads/images/';
+const TVMAZE_CREDIT_URL = 'https://www.tvmaze.com/';
+const WIKIMEDIA_FILE_BASE = 'https://commons.wikimedia.org/wiki/File:';
+
+const initials = name => String(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>Array.from(w)[0].toUpperCase()).join('');
+
+function posterTint(id, name){
+  const s = `${id == null ? '' : id}:${name == null ? '' : name}`;
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++){
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h % 12;
+}
+
+function parseImgPath(path, meta, kind){
+  const empty = { url: null, isLogo: false, isTvmaze: false, creditUrl: null };
+  if (!path || path === 0 || typeof path !== 'string') return empty;
+  if (path.startsWith('tm:')){
+    const rest = path.slice(3).replace(/^\/+/, '');
+    if (!rest || /[\\:]/.test(rest) || rest.split('/').some(seg => seg === '..')) return empty;
+    return { url: TVMAZE_IMG_BASE + rest, isLogo: false, isTvmaze: true, creditUrl: TVMAZE_CREDIT_URL };
+  }
+  let isLogo = false;
+  let rest = path;
+  if (path.startsWith('logo:')){
+    isLogo = true;
+    rest = path.slice(5);
+  }
+  if (!rest || /^(?:https?:)?\/\//i.test(rest) || !(meta && meta.img)){
+    return { url: null, isLogo, isTvmaze: false, creditUrl: null };
+  }
+  const prefix = kind === 'poster' ? (meta.post || '') : (meta.prof || '');
+  const file = rest.split('?')[0];
+  return {
+    url: meta.img + prefix + rest,
+    isLogo,
+    isTvmaze: false,
+    creditUrl: file ? WIKIMEDIA_FILE_BASE + file : null,
+  };
+}
+
+if (typeof module !== 'undefined' && module.exports){
+  module.exports = { parseImgPath, posterTint, initials, TVMAZE_IMG_BASE, TVMAZE_CREDIT_URL };
+  return;
+}
+if (typeof document === 'undefined') return;
+
 (async () => {
 const main = document.getElementById('main');
 const L = window.CCLogic;
@@ -56,18 +107,61 @@ const announce = msg => {
   el.textContent = msg; el.classList.add('show');
   clearTimeout(announce._t); announce._t = setTimeout(()=>el.classList.remove('show'), 1800);
 };
-/* Photos load from Wikimedia Commons when online (paths only are stored here). Offline, or when one fails,
-   an initials tile stands in. Nothing else leaves the page. */
-const initials = name => String(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>Array.from(w)[0].toUpperCase()).join('');
-const imgUrl = (path, kind) => path && path !== 0 && M.img ? M.img + (kind==='poster'?M.post:M.prof) + path : null;
-const tile = (alt, decor) => `<div class="face-tile" ${decor?'aria-hidden="true"':`role="img" aria-label="${esc(alt||'')}"`} style="aspect-ratio:2/3;display:grid;place-items:center;margin:0;background:var(--chip);color:var(--mut);font:700 1.6rem var(--type-display)">${esc(initials(alt)||'?')}</div>`;
-const img = (url, alt, decor) => url
-  ? `<img src="${esc(url)}" alt="${decor?'':esc(alt||'')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="300" height="450" data-soft-fail="1" data-alt="${esc(alt||'')}"${decor?' data-decor="1"':''}>`
-  : tile(alt, decor);
+/* Photos and artwork load from Wikimedia Commons or TVmaze when online.
+   Offline, or when one fails, a matching fallback tile stands in. Nothing else leaves the page. */
+const imgUrl = (path, kind) => parseImgPath(path, M, kind).url;
+const faceTile = (alt, decor) => `<div class="face-tile" ${decor?'aria-hidden="true"':`role="img" aria-label="${esc(alt||'')}"`}>${esc(initials(alt)||'?')}</div>`;
+const posterTile = (info, decor, slot) => {
+  const name = info && info.name != null ? String(info.name) : '';
+  const tint = posterTint(info && info.id, name);
+  const a11y = decor ? 'aria-hidden="true"' : `role="img" aria-label="${esc(name)}"`;
+  if (slot === 'row'){
+    return `<div class="poster-tile poster-tile-row" data-tint="${tint}" ${a11y}><span class="poster-bar" aria-hidden="true"></span><span class="poster-init">${esc(initials(name)||'?')}</span></div>`;
+  }
+  const kindLabel = info && info.kind === 'tv' ? 'TV' : 'Movie';
+  const yearText = info && info.year && info.year !== '0' ? String(info.year) : '';
+  return `<div class="poster-tile" data-tint="${tint}" ${a11y}><span class="poster-bar" aria-hidden="true"></span><span class="poster-top"><span class="poster-pill">${esc(kindLabel)}</span>${yearText?`<span class="poster-year">${esc(yearText)}</span>`:''}</span><span class="poster-name">${esc(name||'?')}</span></div>`;
+};
+const fallbackFromDataset = d => d.kind === 'poster'
+  ? posterTile({ id: d.tid || '', kind: d.tcat || 'movie', name: d.alt || '', year: d.year || '' }, d.decor === '1', d.slot || 'card')
+  : faceTile(d.alt || '', d.decor === '1');
+const renderMedia = (pic, opts) => {
+  const slot = opts.slot || 'card';
+  const kind = opts.kind || 'profile';
+  const decor = !!opts.decor;
+  if (!pic || !pic.url){
+    return kind === 'poster'
+      ? posterTile({ id: opts.id, kind: opts.tcat, name: opts.alt, year: opts.year }, decor, slot)
+      : faceTile(opts.alt, decor);
+  }
+  const cls = pic.isLogo ? ' class="poster-logo"' : '';
+  const w = slot === 'row' ? 48 : 300;
+  const h = slot === 'row' ? 48 : 450;
+  const loading = slot === 'hero' ? '' : ' loading="lazy"';
+  const extra = kind === 'poster'
+    ? ` data-tcat="${esc(opts.tcat||'movie')}" data-year="${esc(opts.year||'')}" data-tid="${esc(opts.id==null?'':String(opts.id))}"`
+    : '';
+  return `<img${cls} src="${esc(pic.url)}" alt="${decor?'':esc(opts.alt||'')}"${loading} decoding="async" referrerpolicy="no-referrer" width="${w}" height="${h}" data-soft-fail="1" data-kind="${esc(kind)}" data-slot="${esc(slot)}" data-alt="${esc(opts.alt||'')}"${decor?' data-decor="1"':''}${extra}>`;
+};
+const posterMedia = (t, slot, decor) => renderMedia(parseImgPath(t[8], M, 'poster'), {
+  kind: 'poster', slot, decor, alt: t[2], id: t[1], tcat: KIND[t[0]] || 'movie', year: t[3] ? String(t[3]) : '',
+});
+const personMedia = (p, slot, decor) => renderMedia(parseImgPath(p[2], M, 'profile'), {
+  kind: 'profile', slot, decor, alt: p[1],
+});
+const swapFailedImg = el => {
+  if (!el || !el.isConnected) return;
+  el.replaceWith(...parseFragment(fallbackFromDataset(el.dataset), false));
+};
 const bindSoftFailImgs = root => {
+  if (!root) return;
   root.querySelectorAll('img[data-soft-fail]').forEach(el => {
     el.removeAttribute('data-soft-fail');
-    el.addEventListener('error', () => { el.replaceWith(...parseFragment(tile(el.dataset.alt, !!el.dataset.decor), false)); }, { once: true });
+    if (el.complete && el.naturalWidth === 0){
+      swapFailedImg(el);
+    } else {
+      el.addEventListener('error', () => { swapFailedImg(el); }, { once: true });
+    }
   });
 };
 /* HTML templates are escaped at build, then parsed inertly and sanitized before they reach the page. */
@@ -86,7 +180,7 @@ function addHtml(el, html){ el.append(...parseFragment(html, false)); }
 document.getElementById('sub').textContent =
   `${M.movies} movies · ${M.shows} shows · ${M.people} people · ${M.credits} links · target cast ${M.targetCast}`;
 document.getElementById('build-meta').textContent =
-  `Wikidata films and series with an IMDb id, English original language only. Built ${M.built}. Works offline; photos load from Wikimedia Commons when online.`;
+  `Wikidata titles with selected recent TVmaze show and cast data (CC BY-SA 4.0), merged into this snapshot. Built ${M.built}. Works offline; Wikimedia Commons and TVmaze images load when online.`;
 
 function stats(){
   return `<div class="stats">
@@ -183,7 +277,7 @@ function renderTitles(){
     const rank = t[6] ? `#${t[6]} · ` : '';
     const lang = t[4] ? ` · ${t[4]}` : '';
     const short = t[10]===2 ? ' · short cast' : '';
-    setHtml(art, `<button type="button" class="face" data-i="${i}">${img(imgUrl(t[8],'poster'), t[2], 1)}
+    setHtml(art, `<button type="button" class="face" data-i="${i}">${posterMedia(t, 'card', 1)}
       <div class="meta"><strong>${esc(t[2])}</strong><div class="muted">${rank}${KIND[t[0]]} · ${t[3]||'?'}${esc(lang)} · ${byTitle[i].length} cast${short}</div></div></button>`);
     frag.appendChild(art);
   }
@@ -240,12 +334,13 @@ function renderTitle(i){
   }
   noteRecent(i);
   const t = D.titles[i];
+  const pic = parseImgPath(t[8], M, 'poster');
   const seasons = seasonsByTitle.get(i) || [];
   const cur = {season:null, episode:null};
   setHtml(main, `
   <p><button type="button" id="back">← Watch</button></p>
   <div class="detail two">
-    <div class="hero">${img(imgUrl(t[8],'poster'), t[2])}</div>
+    <div class="hero">${posterMedia(t, 'hero', 0)}</div>
     <div>
       <h2 style="font-family:var(--type-display);margin:0 0 6px;font-size:1.5rem">${esc(t[2])}</h2>
       <p class="muted">${KIND[t[0]]} · ${t[3]||'?'} ${t[6]?`· rank ${t[6]} by wiki links`:''} ${t[4]?`· ${esc(t[4])}`:''}${t[10]===2?' · short cast':''}</p>
@@ -253,6 +348,7 @@ function renderTitle(i){
       <div class="links">
         <a href="https://www.wikidata.org/wiki/Q${t[1]}" target="_blank" rel="noopener">Wikidata</a>
         ${t[5]?`<a href="https://www.imdb.com/title/${esc(t[5])}/" target="_blank" rel="noopener">IMDb</a>`:''}
+        ${pic.creditUrl?`<a href="${esc(pic.creditUrl)}" target="_blank" rel="noopener">Photo credit</a>`:''}
       </div>
       ${seasons.length?`<div class="panel" style="margin-top:12px">
         <h2>View cast by</h2>
@@ -303,7 +399,7 @@ function renderTitle(i){
       const seen = linked ? L.alsoSeenIn(D, idx, r.pi, i, 3) : [];
       const row = document.createElement('div');
       row.className = 'row';
-      setHtml(row, `${img(imgUrl(p[2],'profile'), p[1], 1)}
+      setHtml(row, `${personMedia(p, 'row', 1)}
         <div>${linked?`<button type="button" class="linkish" data-p="${r.pi}">${esc(p[1])}</button>`:`<strong>${esc(p[1])}</strong>`}
         <div class="muted">${esc(r.role||'Cast')}${extra?` · ${esc(extra)}`:''}</div>
         ${seen.length?`<div class="seen" aria-label="Also seen in"><span class="hint">Also in</span>${seen.map(ti=>`<button type="button" class="chipbtn" data-t="${ti}">${esc(D.titles[ti][2])}</button>`).join('')}</div>`:''}</div>
@@ -378,7 +474,7 @@ function renderPeople(){
     const p = D.people[i];
     const art = document.createElement('article');
     art.className = 'card';
-    setHtml(art, `<button type="button" class="face" data-i="${i}">${img(imgUrl(p[2],'profile'), p[1], 1)}
+    setHtml(art, `<button type="button" class="face" data-i="${i}">${personMedia(p, 'card', 1)}
       <div class="meta"><strong>${esc(p[1])}</strong><div class="muted">${byPerson[i].length} atlas title${byPerson[i].length===1?'':'s'}</div></div></button>`);
     frag.appendChild(art);
   }
@@ -395,6 +491,7 @@ function renderPeople(){
 
 function renderPerson(i){
   const p = D.people[i];
+  const pic = parseImgPath(p[2], M, 'profile');
   const creds = byPerson[i];
   // co-stars: people sharing a title
   const shared = new Map();
@@ -410,10 +507,10 @@ function renderPerson(i){
   setHtml(main, `
   <p><button type="button" id="back">← People</button></p>
   <div class="detail two">
-    <div class="hero">${img(imgUrl(p[2],'profile'), p[1])}</div>
+    <div class="hero">${personMedia(p, 'hero', 0)}</div>
     <div>
       <h2 style="font-family:var(--type-display);margin:0 0 6px;font-size:1.5rem">${esc(p[1])}</h2>
-      <div class="links"><a href="https://www.wikidata.org/wiki/Q${p[0]}" target="_blank" rel="noopener">Wikidata</a> ${p[2]&&p[2]!==0?`<a href="https://commons.wikimedia.org/wiki/File:${esc(p[2].split('?')[0])}" target="_blank" rel="noopener">Photo credit</a>`:''} <button type="button" id="ingraph">Show in Graph</button></div>
+      <div class="links"><a href="https://www.wikidata.org/wiki/Q${p[0]}" target="_blank" rel="noopener">Wikidata</a> ${pic.creditUrl?`<a href="${esc(pic.creditUrl)}" target="_blank" rel="noopener">Photo credit</a>`:''} <button type="button" id="ingraph">Show in Graph</button></div>
       <div class="panel" style="margin-top:12px"><h2>In this atlas (${creds.length})</h2><div class="list" id="titles"></div></div>
       <div class="panel" style="margin-top:12px"><h2>Frequent co-stars</h2><div class="list" id="shared"></div></div>
     </div>
@@ -426,7 +523,7 @@ function renderPerson(i){
     const t = D.titles[ti];
     const row = document.createElement('div');
     row.className='row';
-    setHtml(row, `${img(imgUrl(t[8],'poster'), t[2], 1)}
+    setHtml(row, `${posterMedia(t, 'row', 1)}
       <div><button type="button" class="linkish" data-t="${ti}">${esc(t[2])}</button>
       <div class="muted">${esc(D.roles[ri]||'Cast')}</div></div>
       <button type="button" data-t="${ti}">Open</button>`);
@@ -442,7 +539,7 @@ function renderPerson(i){
     const sp = D.people[pi];
     const row = document.createElement('div');
     row.className='row';
-    setHtml(row, `${img(imgUrl(sp[2],'profile'), sp[1], 1)}
+    setHtml(row, `${personMedia(sp, 'row', 1)}
       <div><button type="button" class="linkish" data-p="${pi}">${esc(sp[1])}</button>
       <div class="muted">${n} shared title${n>1?'s':''}</div></div>
       <button type="button" data-p="${pi}">Open</button>`);
@@ -515,19 +612,24 @@ function drawGraph(pi){
   const VW = compact ? 640 : 1000, VH = compact ? 720 : 680;
   const cx = VW/2, cy = VH/2;
   const FS = compact ? 17 : 13, FS_FOCUS = compact ? 21 : 16, LABELS = compact ? 10 : 22;
-  const RMAX = Math.min(VW, VH)/2 - (compact ? 46 : 60);
+  const RMAX = Math.min(VW, VH)/2 - (compact ? 64 : 68);
   svg.setAttribute('viewBox', `0 0 ${VW} ${VH}`);
   svg.style.aspectRatio = `${VW} / ${VH}`;
   const name = D.people[pi] ? D.people[pi][1] : 'Focus';
   const lbl = (x, y, txt, size, fill) => {
     const right = x >= cx;
-    const dx = (x === cx) ? 0 : (right ? 1 : -1) * (size*0.9);
-    const anchor = (x === cx) ? 'middle' : (right ? 'start' : 'end');
-    return `<text x="${(x+dx).toFixed(1)}" y="${(y+size*0.35).toFixed(1)}" text-anchor="${anchor}" fill="${fill}" font-size="${size}">${esc(txt)}</text>`;
+    const pad = compact ? 130 : 140;
+    let anchor = (x === cx) ? 'middle' : (right ? 'start' : 'end');
+    let dx = (x === cx) ? 0 : (right ? 1 : -1) * (size * 0.9);
+    if (x < pad){ anchor = 'start'; dx = size * 0.9; }
+    else if (x > VW - pad){ anchor = 'end'; dx = -size * 0.9; }
+    const lx = Math.max(8, Math.min(VW - 8, x + dx));
+    const ly = Math.max(size + 6, Math.min(VH - 8, y + size * 0.35));
+    return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${anchor}" fill="${fill}" font-size="${size}">${esc(txt)}</text>`;
   };
   let html = [0.34,0.67,1].map(f => `<circle class="ring" cx="${cx}" cy="${cy}" r="${(RMAX*f).toFixed(1)}"></circle>`).join('');
-  const focusLabel = `<text x="${cx}" y="${cy+(compact?34:30)}" text-anchor="middle" fill="var(--bg)" font-size="${FS_FOCUS}" font-weight="700">${esc(name)}</text>`;
-  const focusDot = `<circle cx="${cx}" cy="${cy}" r="${compact?16:13}" fill="var(--acc)"></circle>`;
+  const focusLabel = `<text x="${cx}" y="${cy+(compact?34:30)}" text-anchor="middle" fill="var(--map-ink)" font-size="${FS_FOCUS}" font-weight="700">${esc(name)}</text>`;
+  const focusDot = `<circle class="focus-dot" cx="${cx}" cy="${cy}" r="${compact?16:13}"></circle>`;
 
   if (st.gMode === 'titles'){
     const ring = RMAX * 0.82;
@@ -548,10 +650,10 @@ function drawGraph(pi){
       const y = cy + Math.sin(a)*ring;
       const rr = (compact?8:6) + Math.min(6, Math.floor(castN/8));
       const t = D.titles[ti];
-      html += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)" stroke-width="2"></line>
-        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr}" fill="var(--chip)" stroke="var(--acc)" stroke-width="2"><title>${esc(String(t[2]))}</title></circle>
+      html += `<line class="edge" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke-width="2"></line>
+        <circle class="node" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr}"><title>${esc(String(t[2]))}</title></circle>
         <circle class="hit" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr+12}" data-t="${ti}" role="button" tabindex="0" aria-label="${esc(String(t[2]))}"></circle>`;
-      if (i < LABELS) html += lbl(x, y, String(t[2]).slice(0,compact?16:24), FS, 'var(--bg)');
+      if (i < LABELS) html += lbl(x, y, String(t[2]).slice(0,compact?16:24), FS, 'var(--map-ink)');
     });
     html += focusDot + focusLabel;
     setSvg(svg, html);
@@ -569,7 +671,7 @@ function drawGraph(pi){
           const t = D.titles[ti];
           const row = document.createElement('div');
           row.className = 'row';
-          setHtml(row, `${img(imgUrl(t[8],'poster'), t[2], 1)}
+          setHtml(row, `${posterMedia(t, 'row', 1)}
             <div><button type="button" class="linkish" data-t="${ti}">${esc(t[2])}</button>
             <div class="muted">${KIND[t[0]]} · ${castN} cast</div></div>
             <button type="button" data-t="${ti}">Open</button>`);
@@ -628,16 +730,16 @@ function drawGraph(pi){
     const p = parent.get(n.id);
     const a = pos.get(n.id), b = pos.get(p) || pos.get(pi);
     if (!a || !b) continue;
-    html += `<line x1="${b.x.toFixed(1)}" y1="${b.y.toFixed(1)}" x2="${a.x.toFixed(1)}" y2="${a.y.toFixed(1)}" stroke="var(--line)" stroke-width="${Math.min(3,1+Math.min(3,n.shared))}"></line>`;
+    html += `<line class="edge" x1="${b.x.toFixed(1)}" y1="${b.y.toFixed(1)}" x2="${a.x.toFixed(1)}" y2="${a.y.toFixed(1)}" stroke-width="${Math.min(3,1+Math.min(3,n.shared))}"></line>`;
   }
   const labelled = new Set(byWork.slice(0, LABELS).map(n => n.id));
   for (const n of nodes){
     const a = pos.get(n.id);
     const w = a.work || byPerson[n.id].length;
     const rr = (compact?7:5) + Math.min(7, Math.floor(w/2));
-    html += `<circle cx="${a.x.toFixed(1)}" cy="${a.y.toFixed(1)}" r="${rr}" fill="var(--chip)" stroke="var(--acc)" stroke-width="2"><title>${esc(D.people[n.id][1])} · ${w} titles · ${n.dist}°</title></circle>
+    html += `<circle class="node" cx="${a.x.toFixed(1)}" cy="${a.y.toFixed(1)}" r="${rr}"><title>${esc(D.people[n.id][1])} · ${w} titles · ${n.dist}°</title></circle>
       <circle class="hit" cx="${a.x.toFixed(1)}" cy="${a.y.toFixed(1)}" r="${rr+12}" data-p="${n.id}" role="button" tabindex="0" aria-label="${esc(D.people[n.id][1])}"></circle>`;
-    if (labelled.has(n.id)) html += lbl(a.x, a.y, D.people[n.id][1].slice(0, compact?16:22), FS, 'var(--bg)');
+    if (labelled.has(n.id)) html += lbl(a.x, a.y, D.people[n.id][1].slice(0, compact?16:22), FS, 'var(--map-ink)');
   }
   html += focusDot + focusLabel;
   setSvg(svg, html);
@@ -657,7 +759,7 @@ function drawGraph(pi){
         const w = byPerson[n.id].length;
         const row = document.createElement('div');
         row.className = 'row';
-        setHtml(row, `${img(imgUrl(sp[2],'profile'), sp[1], 1)}
+        setHtml(row, `${personMedia(sp, 'row', 1)}
           <div><button type="button" class="linkish" data-p="${n.id}">${esc(sp[1])}</button>
           <div class="muted">${w} atlas title${w!==1?'s':''} · ${n.dist}°${w>=2?' · hub':''}</div></div>
           <button type="button" data-p="${n.id}">Open</button>`);
@@ -678,13 +780,13 @@ function renderData(){
     <h2>About this data</h2>
     <p class="hint">${esc(String(M.movies))} movies, ${esc(String(M.shows))} shows, ${esc(String(M.people))} people and ${esc(String(M.credits))} cast links, built ${esc(String(M.built))}. This is a read-only snapshot that runs entirely in your browser.</p>
     <p class="hint">Season and episode data is unpacked only after you open a TV title. It is not included in the download unless it has already loaded in this tab.</p>
-    <p class="hint">Photos load from Wikimedia Commons when you are online (Wikimedia sees those requests); offline, or if one fails, an initials tile stands in.</p>
+    <p class="hint">Photos and artwork load from Wikimedia Commons and TVmaze when you are online (those hosts see those requests); offline, or if one fails, a fallback tile stands in. Selected TVmaze data is CC BY-SA 4.0 and is merged into this snapshot. The JSON download includes source, licence, and change notes.</p>
     <div class="dialog-actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
       <button type="button" class="primary" id="dl">Download loaded data JSON</button>
     </div>
   </div>`);
   document.getElementById('dl').onclick = () => {
-    const blob = new Blob([JSON.stringify(D)], {type:'application/json'});
+    const blob = new Blob([JSON.stringify(L.addExportMetadata(D))], {type:'application/json'});
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'castcrumbs-packed.json';
@@ -745,7 +847,7 @@ function renderOverlap(){
       const p = D.people[pi];
       const row = document.createElement('div');
       row.className = 'row';
-      setHtml(row, `${img(imgUrl(p[2],'profile'), p[1], 1)}
+      setHtml(row, `${personMedia(p, 'row', 1)}
         <div><button type="button" class="linkish" data-p="${pi}">${esc(p[1])}</button>
         <div class="muted">${byPerson[pi].length} titles in atlas</div></div>
         <button type="button" data-p="${pi}">Open</button>`);
@@ -811,4 +913,5 @@ document.querySelector('nav').onclick = e => {
 if (location.hash) stateFromRoute(location.hash);
 render(true);
 canon();
+})();
 })();
