@@ -17,7 +17,7 @@ def day_text(day):
 
 class FrostTable(unittest.TestCase):
     def test_matches_the_calendar(self):
-        page = open(glob.glob(str(ROOT / "sources" / "apps" / "APPS-GUID-RootRoutine-v*.html"))[0], encoding="utf-8").read()
+        page = pathlib.Path(glob.glob(str(ROOT / "sources" / "apps" / "APPS-GUID-RootRoutine-v*.html"))[0]).read_text(encoding="utf-8")
         content = json.loads(re.search(r'id="garden-content">(.*?)</script>', page, re.S).group(1))
         data = json.loads(gzip.decompress((PACK / "canada-frost-dates.json.gz").read_bytes()))
         self.assertEqual(56, len(data["rows"]))
@@ -29,7 +29,7 @@ class FrostTable(unittest.TestCase):
         self.assertIn("Natural Earth", record["attribution"])
 
     def test_native_newshound_links_only(self):
-        page = open(glob.glob(str(ROOT / "sources" / "apps" / "APPS-GUID-RootRoutine-v*.html"))[0], encoding="utf-8").read()
+        page = pathlib.Path(glob.glob(str(ROOT / "sources" / "apps" / "APPS-GUID-RootRoutine-v*.html"))[0]).read_text(encoding="utf-8")
         self.assertIn("Native Newshound", page)
         for link in ("https://data.canadensys.net/vascan/", "https://nativeplantfinder.nwf.org/"):
             self.assertIn('href="%s"' % link, page)

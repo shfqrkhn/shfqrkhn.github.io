@@ -1,6 +1,7 @@
 """Vendored browser libraries (sources/vendor/) and shared Omnevum engines (sources/engine/) live once; the build inlines them where an app
 holds an @@<NAME>@@ marker in a <script> block. Kept apart from build.py so tests that load a source page can expand the same markers."""
 import os, re, hashlib, base64
+from pathlib import Path
 from paths import V
 from html_tools import parse_html
 
@@ -60,7 +61,7 @@ def inline_kit(raw, what=""):
             assert name in KIT_FILES, ("unknown kit", name, what)
             path = os.path.join(V, "kit", "KIT-" + name + ".css")
             assert os.path.isfile(path), ("kit file not found", what, path)
-            text = open(path, "rb").read().replace(b"\r\n", b"\n").rstrip(b"\n")
+            text = Path(path).read_bytes().replace(b"\r\n", b"\n").rstrip(b"\n")
             assert b"</style" not in text.lower() and b"@@KIT-CSS" not in text, ("bad kit text", path)
             return text.replace(b"\n", b"\r\n") if b"\r\n" in css else text  # keep the page's own line endings
         new = KIT_MARK.sub(body, css)
@@ -82,7 +83,7 @@ def inline_look(raw, what=""):
         return raw
     path = os.path.join(V, *LOOK_BOOT_PATH.split("/"))
     assert os.path.isfile(path), ("look bootstrap not found", what, path)
-    base = open(path, "rb").read().replace(b"\r\n", b"\n").rstrip(b"\n")
+    base = Path(path).read_bytes().replace(b"\r\n", b"\n").rstrip(b"\n")
     assert b"</script" not in base.lower(), ("look bootstrap would end the script early", path)
     pin_swaps = []
     parts = []
@@ -148,7 +149,7 @@ def inline_vendor(raw, what=""):
         key = m.group(2).decode()
         path = os.path.join(V, *VENDOR_FILES[key].split("/"))
         assert os.path.isfile(path), ("vendor file not found", what, path)
-        body = open(path, "rb").read().replace(b"\r\n", b"\n").rstrip(b"\n")
+        body = Path(path).read_bytes().replace(b"\r\n", b"\n").rstrip(b"\n")
         assert b"</script" not in body.lower(), ("vendor text would end the script early", path)
         old_inner = m.group(1).replace(b"\r\n", b"\n")
         new_inner = b"\n" + body + b"\n"
@@ -191,4 +192,4 @@ def inline_vendor(raw, what=""):
 
 def expand_source(path):
     """Return the source page at path as text with every vendor marker expanded and its script-src pins updated, as the build does."""
-    return inline_vendor(open(path, "rb").read(), path).decode("utf-8")
+    return inline_vendor(Path(path).read_bytes(), path).decode("utf-8")

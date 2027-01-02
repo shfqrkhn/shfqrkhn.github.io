@@ -1,5 +1,6 @@
 """A page beside index.html is its own document with its own policy, so the page gate must judge its inline scripts too."""
 import contextlib, importlib.util, io, os, tempfile, unittest
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -18,7 +19,7 @@ class SidecarPolicy(unittest.TestCase):
         mod = gate()
         with tempfile.TemporaryDirectory() as root:
             os.makedirs(os.path.join(root, "courses", "x"))
-            open(os.path.join(root, "courses", "x", "game.html"), "w", encoding="utf-8").write(page)
+            Path(root, "courses", "x", "game.html").write_text(page, encoding="utf-8")
             mod.ROOT = root
             out = io.StringIO()
             with contextlib.redirect_stdout(out):

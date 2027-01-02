@@ -10,6 +10,7 @@ Errors fail the check. Warnings are printed and do not.
 """
 import html, json, os, re, sys
 from html.parser import HTMLParser
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(ROOT))
@@ -22,7 +23,7 @@ JUSTIFY_SIZE = " (state measured size and reason in the PR)"
 def _big_pages():
     """Pages the worker marks large (over 5 MB) skip the app-page guideline. Read from sw.js, never hard-coded."""
     try:
-        sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
+        sw = (Path(ROOT) / "sw.js").read_text(encoding="utf-8")
         start = sw.index("const PAGES = ") + len("const PAGES = ")
         return {k for k, v in json.loads(sw[start:sw.index(";" + chr(10) + "const KEEP", start)]).items() if v.get("big")}
     except Exception:
@@ -38,7 +39,7 @@ class Scan(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.doctype = False; self.lang = None; self.title = ""; self.viewport = False; self.csp = False
         self.ids = []; self.imgs_no_alt = 0; self.external = []; self.links = []; self.unnamed = []
-        self._in_title = False; self._stack = []; self._foreign = 0
+        self._in_title = False; self._stack = []; self._foreign = 0; self._visibility = []
         self.desc = False; self.viewport_content = ""; self.headings = []; self.bad_tabindex = 0; self.bad_blank = 0
 
     def handle_decl(self, decl):
@@ -61,7 +62,9 @@ class Scan(HTMLParser):
             if a.get("name") == "description" and (a.get("content") or "").strip(): self.desc = True
             if (a.get("http-equiv") or "").lower() == "content-security-policy": self.csp = True
         if "id" in a: self.ids.append(a["id"])
-        if re.fullmatch(r"h[1-6]", tag): self.headings.append(int(tag[1]))
+        hidden_parent = self._visibility[-1][1] if self._visibility else False
+        is_hidden = hidden_parent or "hidden" in a or tag == "template"
+        if re.fullmatch(r"h[1-6]", tag) and not is_hidden: self.headings.append(int(tag[1]))
         if re.fullmatch(r"0*[1-9][0-9]*", (a.get("tabindex") or "").strip().lstrip("+")) is not None: self.bad_tabindex += 1
         if (a.get("target") or "").strip().lower() == "_blank" and not {"noopener", "noreferrer"} & set((a.get("rel") or "").lower().split()): self.bad_blank += 1
         if tag == "img" and a.get("alt") is None: self.imgs_no_alt += 1
@@ -81,6 +84,8 @@ class Scan(HTMLParser):
             self._stack.append([tag, bool(a.get("aria-label") or a.get("title") or a.get("aria-labelledby")), False, a.get("href") or a.get("id") or ""])
         elif tag == "img" and self._stack and (a.get("alt") or "").strip():
             self._stack[-1][2] = True  # an image with alt text names its control
+        if tag not in {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}:
+            self._visibility.append((tag, is_hidden))
 
     def handle_data(self, data):
         if self._in_title: self.title += data
@@ -89,6 +94,10 @@ class Scan(HTMLParser):
     def handle_endtag(self, tag):
         if tag in ("svg", "math") and self._foreign: self._foreign -= 1
         if tag == "title": self._in_title = False
+        for index in range(len(self._visibility) - 1, -1, -1):
+            if self._visibility[index][0] == tag:
+                del self._visibility[index:]
+                break
         if tag in ("a", "button") and self._stack:
             t, named, has_text, ident = self._stack.pop()
             if not (named or has_text): self.unnamed.append("%s %s" % (t, ident))
@@ -271,7 +280,7 @@ def extra_files(full, rel):
     parts = rel.replace(chr(92), "/").split("/")
     if len(parts) < 3 or parts[0] not in KINDS or os.path.splitext(parts[-1])[1].lower() not in (".html", ".htm", ".xhtml", ".xht", ".shtml", ".js", ".mjs", ".css", ".svg"):
         return
-    text = open(full, "rb").read().decode("utf-8", "replace")
+    text = Path(full).read_bytes().decode("utf-8", "replace")
     if os.path.splitext(parts[-1])[1].lower() in (".html", ".htm", ".xhtml", ".xht", ".shtml"):
         s = Scan(); s.feed(text)
         if s.external: errors.append("%s: loads from another site: %s" % ("/".join(parts), ", ".join(u for _, u in s.external[:3])))
@@ -286,7 +295,7 @@ def main():
             rel_path = os.path.relpath(os.path.join(dp, f), ROOT)
             parts = rel_path.replace("\\", "/").split("/")
             if len(parts) == 3 and parts[0] in KINDS and f.endswith(".html") and f not in ("index.html", "404.html"):
-                text = open(os.path.join(dp, f), "rb").read().decode("utf-8", "replace")
+                text = Path(dp, f).read_bytes().decode("utf-8", "replace")
                 errors.extend("/".join(parts) + ": " + g for g in csp_gaps(text))  # its own document, so its own policy
                 continue  # a lazy embed sidecar beside index.html is opened by its host, not listed in the catalog
             if (f != "index.html" and f != "404.html") or classify(rel_path)[0] is None:
@@ -297,7 +306,7 @@ def main():
             if not kind:
                 continue
             count += 1
-            raw = open(full, "rb").read()
+            raw = Path(full).read_bytes()
             text = raw.decode("utf-8", "replace")
             s = Scan(); s.feed(text)  # HTMLParser already reads script and style bodies as raw text and comments as comments
             where = rel.replace("\\", "/")

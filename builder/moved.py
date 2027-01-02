@@ -81,6 +81,7 @@ def stub_page(to, script, script_hash):
     url = html.escape("/%s/" % to)
     return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'%s\'; base-uri \'none\'; form-action \'none\'">'
+            '<meta name="description" content="This page has moved to its new address shown below.">'
             '<noscript><meta http-equiv="refresh" content="0; url=%s"></noscript><meta name="robots" content="noindex"><title>Moved</title></head>'
             '<body><main><h1>This page moved</h1><p>It is now at <a href="%s">%s</a>.</p></main><script>%s</script></body></html>\n'
             % (script_hash, url, url, url, script))
@@ -88,13 +89,26 @@ def stub_page(to, script, script_hash):
 
 def nf_script(mapping):
     """The redirect part of the 404 page. A plain string value is an alias; an object is a retired page."""
+    destinations = []
+    destination_ids = {}
+    packed = {}
+    for key, value in mapping.items():
+        if isinstance(value, dict):
+            encoded = json.dumps(value, separators=(",", ":"), sort_keys=True)
+            if encoded not in destination_ids:
+                destination_ids[encoded] = len(destinations)
+                destinations.append(value)
+            packed[key] = destination_ids[encoded]
+        else:
+            packed[key] = value
     return (
-        '(function(){var m=%s,h=Object.prototype.hasOwnProperty,s=location.pathname.split("/").filter(Boolean),k=s.slice(0,2).join("/"),j=s.slice(0,3).join("/"),'
-        't=h.call(m,j)?m[j]:h.call(m,k)?m[k]:h.call(m,s[0])?m[s[0]]:"";if(!t)return;var u=t,f=location.hash;'
+        '(function(){var d=%s,m=%s,h=Object.prototype.hasOwnProperty,s=location.pathname.split("/").filter(Boolean),k=s.slice(0,2).join("/"),j=s.slice(0,3).join("/"),'
+        'x=h.call(m,j)?m[j]:h.call(m,k)?m[k]:h.call(m,s[0])?m[s[0]]:"";if(x==="")return;var t=typeof x==="number"?d[x]:x,u=t,f=location.hash;'
         'if(typeof t==="object"){u=t.to;var id=f.slice(1).replace(/^(?:%s)/,"");'
         'if(h.call(t.hash,id)){var v=t.hash[id],i=v.indexOf("#");u=i<0?v:v.slice(0,i);f=i<0?"#"+id:v.slice(i)}'
         'else if(!f&&t.fragment)f="#"+t.fragment}location.replace("/"+u+"/"+location.search+f)})();'
-        % (json.dumps(mapping, separators=(",", ":")), "|".join(p.replace("/", "\\/") for p in PREFIXES))
+        % (json.dumps(destinations, separators=(",", ":")), json.dumps(packed, separators=(",", ":")),
+           "|".join(p.replace("/", "\\/") for p in PREFIXES))
     )
 
 
