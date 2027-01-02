@@ -178,6 +178,7 @@ jobs:
     env:
       PRIVACY_NAMES: ${{ secrets.PRIVACY_NAMES }}
       OMNEVUM_GATE_PROFILE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'deploy-fast' || 'full' }}
+      CASTCRUMBS_TMDB_PROXY_URL: ${{ vars.CASTCRUMBS_TMDB_PROXY_URL }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -189,11 +190,13 @@ jobs:
         id: site-tree
         with:
           path: site
-          key: omnevum-site-${{ env.OMNEVUM_GATE_PROFILE }}-${{ hashFiles('builder/**', 'sources/**', 'converge/**', 'requirements.txt', 'site/scripts/**', 'site/content/**', 'site/robots.txt', 'docs/**', '*.md', '.github/**', '.gitleaks.toml') }}
+          key: omnevum-site-${{ env.OMNEVUM_GATE_PROFILE }}-${{ vars.CASTCRUMBS_TMDB_PROXY_URL }}-${{ hashFiles('builder/**', 'sources/**', 'converge/**', 'requirements.txt', 'site/scripts/**', 'site/content/**', 'site/robots.txt', 'docs/**', '*.md', '.github/**', '.gitleaks.toml') }}
       - name: Build the site (full or deploy-fast gates)
         if: steps.site-tree.outputs.cache-hit != 'true'
         timeout-minutes: ${{ github.event_name == 'push' && 10 || 18 }}
-        run: python builder/build.py
+        run: |
+          python sources/castcrumbs/scripts/build_page.py
+          python builder/build.py
       - name: Cached site policy and budget gates
         if: steps.site-tree.outputs.cache-hit == 'true'
         env:

@@ -1,0 +1,14 @@
+name = "castcrumbs-tmdb"
+main = "src/index.mjs"
+compatibility_date = "2026-12-30"
+
+[vars]
+CASTCRUMBS_ALLOWED_ORIGIN = "https://shfqrkhn.github.io"
+
+[[ratelimits]]
+name = "CASTCRUMBS_RATE_LIMITER"
+namespace_id = "94051731"
+
+[ratelimits.simple]
+limit = 120
+period = 60
