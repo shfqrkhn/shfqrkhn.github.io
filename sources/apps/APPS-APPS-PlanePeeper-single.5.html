@@ -11,11 +11,13 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>PlanePeeper</title>
+    <meta name="description" content="Explore live flights on an interactive map with aircraft details, airports and weather." />
     <style>body{background:#121214;margin:0}#loading{color:#d4d4d8;text-align:center;place-items:center;padding:0 24px;font:16px system-ui,sans-serif;display:grid;position:fixed;inset:0}#root:not(:empty)~#loading{display:none}</style>
     
     
   </head>
   <body>
+    <h1 class="sr-only">PlanePeeper live aircraft map</h1>
     <div id="root"></div>
     <div id="loading" role="status">
       <p>Loading live flights…<br /><small>If this stays, update your browser (iPhone: iOS 16.4 or later).</small></p>

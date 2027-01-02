@@ -171,6 +171,16 @@ class Browser(unittest.TestCase):
         self.assertEqual(self.land(base, "/apps/host/mode/?q=1#part"), "/apps/host/?q=1#part")
         self.assertEqual(self.land(base, "/apps/host/other/"), "/apps/host/other/")
 
+    def test_identical_retired_destinations_are_stored_once(self):
+        destination = {"to": "library/guides/a", "hash": {"part": "library/guides/a#part"}}
+        table = {"guides/first": destination, "guides/second": dict(destination)}
+        script = moved.nf_script(table)
+        self.assertEqual(script.count('"to":"library/guides/a"'), 1)
+        lost = "<!doctype html><title>Lost</title><script>%s</script>" % script
+        base = Server(self, {"/library/guides/a/": "<!doctype html>home"}, lost).base
+        self.assertEqual(self.land(base, "/guides/first/#part"), "/library/guides/a/#part")
+        self.assertEqual(self.land(base, "/guides/second/#part"), "/library/guides/a/#part")
+
     def test_pins_and_recents_move_to_the_new_tile(self):
         state = {"schemaVersion": 1, "pins": ["old", "course-library", "kept"],
                  "recent": [{"id": "old", "at": "2026-02-02"}, {"id": "course-library", "at": "2026-01-01"}]}
@@ -227,6 +237,7 @@ class Stub(unittest.TestCase):
                              "/library/guides/a/": "<!doctype html>a", "/library/guides/b/": "<!doctype html>b"}).base
         fetched = self.page.request.get(base + "/guides/old/")  # what a reader without JavaScript gets
         self.assertEqual(fetched.status, 200)
+        self.assertIn('<meta name="description" content="This page has moved to its new address shown below.">', fetched.text())
         self.assertIn('<a href="/library/guides/a/">', fetched.text())
         self.assertIn('<noscript><meta http-equiv="refresh" content="0; url=/library/guides/a/">', fetched.text())
         self.page.goto(base + "/guides/old/#two")

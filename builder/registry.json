@@ -577,7 +577,7 @@
    "kind": "apps",
    "slug": "planepeeper-flight-map",
    "source": "apps/APPS-APPS-PlanePeeper-single.5.html",
-   "standalone_sha256": "503f6e720d242efeaab9f82e81c9f5138bb36c0f7b06e4553df1938ab974b1e9",
+   "standalone_sha256": "bccc49a61063b76014e1b68fbd7cb57bd5c9e57b8e43ec325ca868378e3dbf78",
    "version": "0.9.0-single.5",
    "topic": "home",
    "blurb": "Watch live flights on a map. Unofficial single-file build of Aeris. Needs a network.",

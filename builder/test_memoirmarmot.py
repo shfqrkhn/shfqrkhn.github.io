@@ -1,11 +1,13 @@
 """MemoirMarmot source page, served as is over a local port, so its own CSP applies. Synthetic data."""
 import base64
 import functools
+import gc
 import json
 import sys
 import tempfile
 import threading
 import unittest
+import warnings
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -269,6 +271,7 @@ class MemoirMarmot(unittest.TestCase):
             self.assertIn(part, said)
         self.face("Rosa <i>x</i>", "Your daughter")
         self.face("Sam", "Your neighbour")
+        self.assertEqual(self.page.locator("#faces li.face img").first.evaluate("img => getComputedStyle(img).objectPosition"), "50% 8%")
         self.record("Record voice note for Rosa <i>x</i>")
         self.assertTrue(self.mic_off())
         face = [m for m in self.media() if m["kind"] == "face"][0]
@@ -291,12 +294,20 @@ class MemoirMarmot(unittest.TestCase):
         self.page.wait_for_function("() => document.querySelectorAll('#faces li.face').length === 1")
         self.assertEqual([m["name"] for m in self.media()], ["Sam"])
 
+    def test_source_expansion_closes_all_file_reads(self):
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always", ResourceWarning)
+            expand_source(str(SOURCE))
+            gc.collect()
+        self.assertEqual([w for w in caught if issubclass(w.category, ResourceWarning)], [])
+
     def test_tap_a_photo_to_call(self):
         self.click("Faces")
         self.page.fill("#facePhone", "555-0100")
         self.face("Rosa", "Your daughter")
         self.face("Sam", "Your neighbour")
         link = self.page.locator("#callBook a")
+        self.assertEqual(link.locator("img").evaluate("img => getComputedStyle(img).objectPosition"), "50% 8%")
         self.assertEqual(link.count(), 1)
         self.assertEqual(link.get_attribute("href"), "tel:5550100")
         self.assertIn("Call Rosa", link.inner_text())
